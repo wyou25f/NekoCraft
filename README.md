@@ -11,8 +11,9 @@
 - **Честная доступность загрузчиков.** Список Forge, NeoForge, Fabric и OptiFine берётся из живых API с кэшированием: Fabric Meta, Forge promotions/maven, NeoForged maven и BMCLAPI OptiFine, а не из захардкоженного списка. Если Fabric не выпускался для 1.12.2, лаунчер прямо скажет это и не предложит его к установке. NeoForge предлагается только при наличии стабильного релиза: для 26.4 таких версий нет, и интерфейс не выдаёт beta за стабильную сборку.
 - **Профиль и скины.** Два слота скинов, импорт PNG (64×64, 64×32 и HD), загрузка по нику через Mojang API с зеркалом Crafatar/mc-heads и честной подписью NamEMC, переключение Classic/Slim, применение и удаление. Для активного Microsoft-аккаунта активный скин можно отправить прямо в профиль Minecraft (Java Edition) — его увидят другие игроки.
 - **Несколько аккаунтов.** Экран «Аккаунты» хранит список профилей: офлайн-аккаунты с собственным ником и локальным UUID и Microsoft-аккаунты. Аккаунт переключается в один клик, у каждого офлайн-ника свой UUID (Minecraft понимает разницу). Для Microsoft-аккаунта показываются официальные плащи профиля — их можно надеть или снять прямо из лаунчера.
+- **NekoID — три способа входа в одном профиле.** На экране «Аккаунты» есть карточка NekoID: вход по **NekoID и паролю** (локально, пароль хранится только как PBKDF2-хэш), через **GitHub** (Device Flow) или через **Microsoft** (Device Flow). GitHub и Microsoft можно привязать к уже активному NekoID или войти в ранее привязанный; для нового логина NekoID создаётся автоматически. Если активен Microsoft-аккаунт, режим NekoID становится `online`, иначе `offline` — это определяет ветку SkinNeko. Привязать/отвязать GitHub и Microsoft, изменить ник Minecraft и выйти из NekoID можно там же.
 - **Вход Microsoft по коду устройства.** Полный поток Microsoft → Xbox Live → XSTS → Minecraft: вход через `microsoft.com/devicelogin` (в браузере или на телефоне), без пароля внутри лаунчера. Нужен только публичный Client ID приложения Azure из настроек; токен Minecraft обновляется автоматически. Игра запускается с настоящим лицензионным токеном (`user_type=msa`, XUID).
-- **Свой каталог скинов и плащей — SkinNeko.** Отдельная вкладка «Каталог скинов» по умолчанию читает каталог из репозитория [`wyou25f/SkinNeko`](https://github.com/wyou25f/SkinNeko): ветка `online` — только для аккаунтов Microsoft, ветка `offline` — для офлайн-аккаунтов; ветка выбирается автоматически по активному аккаунту. Понравившийся скин или плащ применяется в один клик. Публикация из лаунчера через GitHub Device Flow создаёт PR в нужную ветку: PNG, запись в `catalog.json` и профиль `csl/<ник>.json` для CustomSkinLoader. На GitHub Pages работает витрина **https://wyou25f.github.io/SkinNeko/** с локальным NekoID, личным кабинетом и превью. Можно указать и свой статический каталог (папка [`skins-site`](skins-site) — готовый пример).
+- **Свой каталог скинов и плащей — SkinNeko.** Отдельная вкладка «Каталог скинов» по умолчанию читает каталог из репозитория [`wyou25f/SkinNeko`](https://github.com/wyou25f/SkinNeko): ветка `online` — только для аккаунтов Microsoft, ветка `offline` — для офлайн-аккаунтов; ветка выбирается автоматически по активному аккаунту. Понравившийся скин или плащ применяется в один клик. Публикация из лаунчера через GitHub Device Flow создаёт PR в нужную ветку: PNG, запись в `catalog.json` и профиль `csl/<ник>.json` для CustomSkinLoader. На GitHub Pages работает витрина **https://wyou25f.github.io/SkinNeko/** в светлой теме: 3D-модели скинов (вращаются мышью), каталог веток, **поиск скина по нику, UUID или ссылке NameMC** (официальный профиль Mojang: скин, плащ и модель + скачивание PNG), загрузка своего PNG прямо на сайте (через GitHub PAT и Contents API), кабинет NekoID (локально или в приватном репозитории `wyou25f/NekoID` с PBKDF2-хэшами паролей). Можно указать и свой статический каталог (папка [`skins-site`](skins-site) — готовый пример).
 - **Шейдеры и модпаки.** Вкладка «Шейдеры» ищет шейдеры и ставит их в `shaderpacks` выбранной сборки (в игре нужен Iris или OptiFine). Вкладка «Модпаки» создаёт новую сборку из `.mrpack`: скачивает файлы мода с проверкой SHA-1, распаковывает `overrides`/`client-overrides`, определяет версию и загрузчик (Fabric, Forge, NeoForge) из индекса и при необходимости уточняет его через API.
 - **Консоль в реальном времени.** Отдельная страница показывает установку, stdout/stderr игры, предупреждения и ошибки с подсветкой. Можно фильтровать, копировать лог, очистить вывод или открыть `latest.log`.
 - **Реальный прогресс загрузки.** Зелёная кнопка запуска и нижняя панель показывают проценты, мегабайты и скорость скачивания.
@@ -84,6 +85,7 @@ dotnet build NekoCraft.slnx
 | Файлы скинов | `%APPDATA%\NekoCraft\skins` |
 | Файлы плащей | `%APPDATA%\NekoCraft\capes` |
 | Сессия GitHub для публикации скинов | `%APPDATA%\NekoCraft\github.json` |
+| NekoID (хэши паролей, привязки GitHub/Microsoft) | `%APPDATA%\NekoCraft\neko-id.json` |
 | Кэш картинок, новостей и каталога скинов | `%LOCALAPPDATA%\NekoCraft\cache` |
 | Миры и моды сборки | `%APPDATA%\NekoCraft\instances\<сборка>` |
 | Общие версии, библиотеки и ресурсы | `%APPDATA%\NekoCraft\meta` |
@@ -108,19 +110,24 @@ src/NekoCraft.Launcher/
   Pages/                      Главная, Сборки, Профиль и скины, Аккаунты, Каталог скинов, Консоль, Моды,
                               Ресурспаки, Шейдеры, Модпаки, Серверы, Об игре, Настройки
   Dialogs/                    создание сборки, установка, настройки сборки, сервер, подтверждение,
-                              ввод кода устройства (Microsoft/GitHub), ввод значения
+                              ввод кода устройства (Microsoft/GitHub), ввод значения, NekoID
   Services/                   Mojang/Fabric/Forge/NeoForge/BMCLAPI/Modrinth/CurseForge/MinecraftInside,
-                              Microsoft Auth, Accounts, GitHub, SkinCatalog, Modpack, Java, загрузки,
+                              Microsoft Auth, Accounts, NekoID, GitHub, SkinCatalog, Modpack, Java, загрузки,
                               запуск, профиль, консоль, настройки, новости, обновления
   Controls/                   LaunchButton, NekoMascot, SkinView, RemoteImage, DialogBase, ToastView
   Theme/                      цвета, типографика, иконки, шаблоны контролов
   Models/                     сборки, настройки, серверы, новости, Modrinth, загрузки, профиль,
-                              аккаунты, каталог скинов
+                              аккаунты, NekoID, каталог скинов
+skinneko/main/                исходники витрины SkinNeko: index.html + app.js (светлая тема, 3D-скины,
+                              поиск по нику, загрузка PNG, NekoID) + README + MIT LICENSE
 skins-site/                   пример своего статического каталога скинов для GitHub Pages
-skinneko/                     исходники SkinNeko: main (витрина + NekoID), online и offline (каталоги веток)
-.github/workflows/pages.yml   публикация skins-site на GitHub Pages
+skinneko/online, offline/     каталоги веток SkinNeko (catalog.json, skins, capes, README)
+.github/workflows/            сборка лаунчера (build.yml) и публикация skins-site (pages.yml)
+LICENSE                       MIT (NekoCraft, 2026)
 tools/make-icon.ps1           генерация Assets/neko.ico из векторного кота
 ```
+
+Репозиторий лаунчера: **https://github.com/wyou25f/NekoCraft** (ветка `main`, MIT). Витрина скинов: **https://github.com/wyou25f/SkinNeko** (`main` — сайт, `online`/`offline` — каталоги).
 
 ## Настройка аккаунтов, скинов и модов
 
@@ -138,9 +145,12 @@ tools/make-icon.ps1           генерация Assets/neko.ico из векто
 
 ### SkinNeko: скины и плащи для игроков
 
-- Витрина: **https://wyou25f.github.io/SkinNeko/** (ветка `main` репозитория `wyou25f/SkinNeko`). Каталоги веток читаются с raw GitHub: `online/catalog.json` — только Microsoft-аккаунты, `offline/catalog.json` — не-Microsoft (офлайн).
-- **NekoID** на витрине — локальный аккаунт в браузере: регистрация, вход, режим «Онлайн/Microsoft» или «Офлайн/не-Microsoft», ник Minecraft, личный кабинет со своими PNG и ссылкой на профиль CustomSkinLoader. Публикация в ветки идёт из лаунчера через Pull Request.
-- **Видимость в игре.** Установите [CustomSkinLoader](https://www.curseforge.com/minecraft/mc-mods/customskinloader) и укажите в `CustomSkinLoader.json` корень `https://raw.githubusercontent.com/wyou25f/SkinNeko/<online|offline>/csl/` (ветка `online` для online-mode серверов, `offline` для offline-mode). При публикации из лаунчера под активным ником обновляется `csl/<ник>.json` с URL скина/плаща и моделью (`classic`/`slim`).
+- Витрина: **https://wyou25f.github.io/SkinNeko/** (ветка `main` репозитория `wyou25f/SkinNeko`, светлая тема без неона). Каталоги веток читаются с raw GitHub: `online/catalog.json` — только Microsoft-аккаунты, `offline/catalog.json` — не-Microsoft (офлайн).
+- **3D-скины.** Все скины и плащи на витрине рендерятся объёмной моделью (classic/slim, включая слои шапки/куртки и HD-текстуры); модель можно вращать мышью.
+- **Поиск скина (как NameMC).** Введите ник, UUID или вставьте ссылку `https://namemc.com/profile/…` — сайт покажет 3D-скин, плащ, модель и UUID из официального профиля Mojang (через `playerdb.co`, который проксирует Mojang API с CORS) и даст скачать PNG кнопками «Скачать скин PNG» / «Скачать плащ PNG»; найденное можно сохранить в кабинет NekoID.
+- **Добавить свой скин.** На сайте можно выбрать PNG (64×64 или HD), проверить его в 3D и опубликовать в ветку `online` или `offline` через тонкий GitHub PAT (fine-grained token с правом Contents: Read and write на `wyou25f/SkinNeko`). Сайт сам обновит `catalog.json`, положит PNG в `skins/` или `capes/` и, если указан ник, перезапишет `csl/<ник>.json` для CustomSkinLoader. Токен хранится только в вашем браузере (localStorage), его можно не запоминать.
+- **NekoID** на витрине: регистрация, вход, режим «Онлайн/Microsoft» или «Офлайн/не-Microsoft», ник Minecraft, личный кабинет со своими PNG (3D-превью, скачивание, отправка в публикацию) и ссылкой на профиль CustomSkinLoader. Пароль хранится только как PBKDF2-HMAC-SHA256-хэш (150 000 итераций, случайная соль 16 байт). По умолчанию профиль лежит в браузере; если указать GitHub-токен к приватному репозиторию [`wyou25f/NekoID`](https://github.com/wyou25f/NekoID) (Contents: Read and write), профиль сохраняется в `accounts.json` этого закрытого репозитория — только логин, режим, ник, соль и хэш пароля, без открытого пароля — и NekoID можно создать на одном устройстве, а войти на другом с тем же токеном. Отдельно NekoID есть и в лаунчере (пароль, GitHub или Microsoft).
+- **Видимость в игре.** Установите [CustomSkinLoader](https://www.curseforge.com/minecraft/mc-mods/customskinloader) и укажите в `CustomSkinLoader.json` корень `https://raw.githubusercontent.com/wyou25f/SkinNeko/<online|offline>/csl/` (ветка `online` для online-mode серверов, `offline` для offline-mode). При публикации из лаунчера или с сайта под активным ником обновляется `csl/<ник>.json` с URL скина/плаща и моделью (`classic`/`slim`).
 
 ### Свой каталог скинов на GitHub Pages
 
@@ -184,7 +194,9 @@ Self-test создаёт временные сборки, проверяет API
 - **Офлайн-скин и плащ** видны в лаунчере; ванильный Minecraft подхватывает только скин, отправленный в профиль Microsoft. Загрузка по нику использует Mojang API, а если у ника нет скина или запрос недоступен — честно сообщает об этом; резервные источники (Crafatar/mc-heads) подписаны как зеркала. Кастомные плащи в игре видны только с модом (например, CustomSkinLoader), масштабирование плаща на другие аккаунты лаунчер не делает.
 - **CurseForge** требует собственный бесплатный API-ключ (в настройках); без него поиск и установка не работают. Автор мода может запретить стороннее скачивание файла — лаунчер честно сообщит об этом и предложит скачать вручную. Установка модпаков CurseForge и совместимые проекты с CurseForge не поддерживаются (совместимые подбираются на Modrinth).
 - **Minecraft Inside** работает без ключа через HTML-разбор каталога (системный `curl.exe` с браузерными заголовками, т.к. сайт отдаёт 403 обычному HTTP-клиенту): доступны просмотр, поиск и переход на страницу проекта; автоскачивание файлов с сайта не поддерживается.
-- **SkinNeko** — каталог для игроков лаунчера. В самой ванильной игре кастомные скины/плащи других игроков видны только с модом **CustomSkinLoader** (см. инструкцию на витрине и в README репозитория `wyou25f/SkinNeko`); NekoID на витрине — локальный аккаунт браузера, а публикация в ветки `online`/`offline` идёт PR из лаунчера.
+- **SkinNeko** — каталог для игроков лаунчера. В самой ванильной игре кастомные скины/плащи других игроков видны только с модом **CustomSkinLoader** (см. инструкцию на витрине и в README репозитория `wyou25f/SkinNeko`); NekoID на витрине — локальный аккаунт браузера либо профиль в приватном репозитории `wyou25f/NekoID` по токену, NekoID в лаунчере — локальный профиль с тремя способами входа; публикация в ветки `online`/`offline` идёт PR из лаунчера либо напрямую с сайта по GitHub PAT.
+- **Поиск по нику и NameMC.** Сайт берёт официальный профиль Mojang через `playerdb.co` (тот же источник, что и NameMC): находит скин и плащ только у существующего лицензионного ника. Сам namemc.com блокирует запросы из браузера (Cloudflare), поэтому его страницы не парсятся — вместо этого можно вставить ссылку на профиль NameMC, сайт сам вытащит ник/UUID и покажет те же данные с кнопками скачивания.
+- **GitHub-токены на сайте** — тонкие PAT: один с доступом Contents: Read and write к `wyou25f/SkinNeko` (публикация), второй — к приватному `wyou25f/NekoID` (аккаунты NekoID). Оба лежат в localStorage браузера; на чужом компьютере не сохраняйте их и отзывайте в GitHub → Settings → Developer settings → Fine-grained tokens.
 - **Обязательные зависимости** (Modrinth и CurseForge) скачиваются автоматически с проверкой SHA-1; опциональные и встроенные — нет. Если мод или ресурспак уже есть в выбранной сборке, установка попросит подтвердить замену; наличие того же файла в других сборках показывается отдельным предупреждением.
 - Поддерживаются **Vanilla, Forge, Fabric, NeoForge, OptiFine и Forge + OptiFine**; Quilt не поддерживается. Загрузчик предлагается только когда для версии игры есть подходящая стабильная сборка. OptiFine — графика, а не загрузчик модов: для модов нужны Forge, NeoForge или Fabric (в связке Forge + OptiFine моды работают через Forge).
 - Метаданные и установщик OptiFine загружаются через публичное зеркало **BMCLAPI**, а не с официального сайта OptiFine. Для NeoForge используются официальные установщики с Maven NeoForged; legacy-ветка 1.20.1 ставится как форк Forge.

@@ -209,6 +209,43 @@ public static class SelfTestRunner
                    (services.SkinCatalog.LoadedFromCache ? " · из кэша" : "");
         });
 
+        await Check("neko-id", async () =>
+        {
+            var path = services.Paths.NekoIdFile;
+            var hadFile = File.Exists(path);
+            var backup = hadFile ? await File.ReadAllBytesAsync(path) : null;
+            try
+            {
+                var svc = new NekoIdService(services.Paths, services.GitHub, services.Accounts);
+                var id = "st_" + Guid.NewGuid().ToString("N")[..8];
+                const string pass = "neko-pass-1";
+                var account = await svc.RegisterAsync(id, pass, "offline", "Tester");
+                await svc.SignOutAsync();
+                account = await svc.SignInAsync(id, pass);
+                var rejectedWrong = false;
+                try { await svc.SignInAsync(id, "wrong-pass"); }
+                catch (InvalidOperationException) { rejectedWrong = true; }
+                if (!rejectedWrong) throw new InvalidOperationException("Неверный пароль NekoID был принят.");
+                account = await svc.SignInOrLinkGitHubAsync("st_gh_" + Guid.NewGuid().ToString("N")[..6]);
+                var ms = new Account { Kind = AccountKind.Microsoft, Name = "NekoTester", Uuid = Guid.NewGuid().ToString("N") };
+                account = await svc.SignInOrLinkMicrosoftAsync(ms);
+                if (!account.HasGitHub || !account.HasMicrosoft || account.Mode != "online" || !account.HasPassword)
+                    throw new InvalidOperationException("Привязки NekoID сохранились не полностью.");
+                await svc.UnlinkMicrosoftAsync(account);
+                if (account.Mode != "offline" || account.HasMicrosoft)
+                    throw new InvalidOperationException("Отвязка Microsoft не переключила режим в offline.");
+                await svc.LoadAsync();
+                if (!svc.Accounts.Any(a => a.Id == id && a.HasGitHub && !a.HasMicrosoft))
+                    throw new InvalidOperationException("NekoID не перечитался с диска.");
+                return "регистрация, пароль, GitHub, Microsoft, отвязка";
+            }
+            finally
+            {
+                if (hadFile) await File.WriteAllBytesAsync(path, backup!);
+                else if (File.Exists(path)) File.Delete(path);
+            }
+        });
+
         await Check("instance-create", async () =>
         {
             var loader = await services.Meta.GetFabricLoaderVersionAsync("1.21.4");

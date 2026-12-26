@@ -8,6 +8,7 @@ public sealed class AppServices
     public MicrosoftAuthService Microsoft { get; } = new();
     public AccountService Accounts { get; }
     public GitHubService GitHub { get; }
+    public NekoIdService NekoId { get; }
     public SkinCatalogService SkinCatalog { get; }
     public InstanceService Instances { get; }
     public ServerService Servers { get; }
@@ -34,6 +35,7 @@ public sealed class AppServices
         Accounts = new AccountService(Paths, Settings, Microsoft);
         Profile = new ProfileService(Paths, Settings);
         GitHub = new GitHubService(Paths, Settings);
+        NekoId = new NekoIdService(Paths, GitHub, Accounts);
         SkinCatalog = new SkinCatalogService(Paths, Profile, Settings, GitHub, Accounts);
         Instances = new InstanceService(Paths);
         Servers = new ServerService(Paths);
@@ -54,6 +56,7 @@ public sealed class AppServices
         await Settings.LoadAsync();
         await Accounts.LoadAsync();
         await GitHub.LoadAsync();
+        await NekoId.LoadAsync();
         await Profile.LoadAsync();
         await Instances.LoadAsync();
         await Servers.LoadAsync();

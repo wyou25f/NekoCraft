@@ -24,6 +24,8 @@ public partial class AccountsPage : UserControl
     {
         _services.Accounts.Changed += OnAccountsChanged;
         _services.Settings.Changed += OnSettingsChanged;
+        _services.NekoId.Changed += OnNekoIdChanged;
+        _services.GitHub.SessionChanged += OnNekoIdChanged;
         await RefreshAsync();
     }
 
@@ -31,7 +33,12 @@ public partial class AccountsPage : UserControl
     {
         _services.Accounts.Changed -= OnAccountsChanged;
         _services.Settings.Changed -= OnSettingsChanged;
+        _services.NekoId.Changed -= OnNekoIdChanged;
+        _services.GitHub.SessionChanged -= OnNekoIdChanged;
     }
+
+    private void OnNekoIdChanged(object? sender, EventArgs e)
+        => Dispatcher.BeginInvoke(RefreshNekoId);
 
     private void OnAccountsChanged(object? sender, EventArgs e)
         => Dispatcher.BeginInvoke(() => _ = RefreshAsync());
@@ -41,6 +48,7 @@ public partial class AccountsPage : UserControl
 
     private async Task RefreshAsync()
     {
+        RefreshNekoId();
         var clientId = _services.Accounts.MicrosoftClientId;
         if (string.IsNullOrWhiteSpace(clientId))
         {
@@ -208,7 +216,267 @@ public partial class AccountsPage : UserControl
         }
     }
 
-    private async void MicrosoftLogin_Click(object sender, RoutedEventArgs e)
+    // ===================== NekoID: три способа входа =====================
+
+    private void RefreshNekoId()
+    {
+        var active = _services.NekoId.Active;
+        NekoIdSignedOutPanel.Visibility = active is null ? Visibility.Visible : Visibility.Collapsed;
+        NekoIdSignedInPanel.Visibility = active is null ? Visibility.Collapsed : Visibility.Visible;
+        NekoIdSignOutButton.Visibility = active is null ? Visibility.Collapsed : Visibility.Visible;
+        NekoIdCard.Visibility = Visibility.Visible;
+
+        if (active is null)
+        {
+            var gh = _services.GitHub.Session;
+            var registered = _services.NekoId.Accounts.Count;
+            NekoIdHintText.Text = gh is not null
+                ? $"GitHub уже подключён как {gh.Login}: кнопка «Войти через GitHub» привяжет его к NekoID без нового кода. Сохранённых NekoID: {registered}."
+                : registered > 0
+                    ? $"Сохранённых NekoID на компьютере: {registered}. Войдите по паролю, через GitHub или Microsoft."
+                    : "NekoID хранится локально на компьютере. Вход по паролю работает без интернета; GitHub и Microsoft привязываются через вход на их сайте.";
+            return;
+        }
+
+        NekoIdInitialText.Text = active.Initial;
+        NekoIdActiveIdText.Text = active.Id;
+        NekoIdModeText.Text = $"{active.ModeText} · {active.ModeHint} · ник: {active.NickText}";
+        NekoIdGitHubText.Text = active.GitHubText;
+        NekoIdMicrosoftText.Text = active.MicrosoftText;
+        NekoIdGitHubLinkButton.Content = active.HasGitHub ? "Отвязать GitHub" : "Привязать GitHub";
+        NekoIdMicrosoftLinkButton.Content = active.HasMicrosoft ? "Отвязать Microsoft" : "Привязать Microsoft";
+        NekoIdWaysText.Text = $"Способы входа: {active.MethodsText}. Ветка SkinNeko для этого NekoID: {active.BranchText}.";
+    }
+
+    private async void NekoIdSignOut_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var id = _services.NekoId.Active?.Id;
+            await _services.NekoId.SignOutAsync();
+            _services.Ui.ShowToast("Вы вышли из NekoID", id ?? string.Empty, ToastKind.Info);
+        }
+        catch (Exception ex)
+        {
+            _services.Ui.ShowToast("Не удалось выйти из NekoID", ex.Message, ToastKind.Error);
+        }
+    }
+
+    private async void NekoLogin_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new NekoIdDialog(startRegister: false);
+        var tcs = new TaskCompletionSource<bool>();
+        dialog.Completed += (_, ok) => tcs.TrySetResult(ok);
+        _services.Ui.ShowDialog(dialog, 560);
+        if (!await tcs.Task) return;
+        try
+        {
+            var account = await _services.NekoId.SignInAsync(dialog.Id, dialog.Password);
+            _services.Ui.ShowToast("Вход по NekoID", $"{account.Id} · {account.ModeText}", ToastKind.Success);
+        }
+        catch (Exception ex)
+        {
+            _services.Ui.ShowToast("Не удалось войти", ex.Message, ToastKind.Error);
+        }
+    }
+
+    private async void NekoRegister_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new NekoIdDialog(startRegister: true);
+        var tcs = new TaskCompletionSource<bool>();
+        dialog.Completed += (_, ok) => tcs.TrySetResult(ok);
+        _services.Ui.ShowDialog(dialog, 560);
+        if (!await tcs.Task) return;
+        try
+        {
+            var account = await _services.NekoId.RegisterAsync(dialog.Id, dialog.Password, dialog.Mode, dialog.Nick);
+            _services.Ui.ShowToast("NekoID создан", $"{account.Id} · {account.ModeText}", ToastKind.Success);
+        }
+        catch (Exception ex)
+        {
+            _services.Ui.ShowToast("Не удалось создать NekoID", ex.Message, ToastKind.Error);
+        }
+    }
+
+    private async void NekoIdNick_Click(object sender, RoutedEventArgs e)
+    {
+        var active = _services.NekoId.Active;
+        if (active is null) return;
+        var value = await PromptAsync(
+            "Ник в Minecraft",
+            $"Ник для NekoID «{active.Id}»: используется в каталоге скинов и профиле CustomSkinLoader.",
+            "3–16 символов: латиница, цифры и подчёркивание. Можно оставить пустым.",
+            active.Nick,
+            "Сохранить",
+            v => v.Length > 0 && !ProfileService.IsValidNickname(v) ? "Ник: 3–16 символов — латиница, цифры и подчёркивание." : null);
+        if (value is null) return;
+        try
+        {
+            await _services.NekoId.SetNickAsync(active, value);
+            _services.Ui.ShowToast("Ник NekoID сохранён", value.Length == 0 ? "не указан" : value, ToastKind.Success);
+        }
+        catch (Exception ex)
+        {
+            _services.Ui.ShowToast("Не удалось сохранить ник", ex.Message, ToastKind.Error);
+        }
+    }
+
+    private async void NekoGitHub_Click(object sender, RoutedEventArgs e)
+    {
+        if (_services.GitHub.Session is { } session)
+        {
+            try
+            {
+                var neko = await _services.NekoId.SignInOrLinkGitHubAsync(session.Login);
+                _services.Ui.ShowToast("NekoID и GitHub", $"{neko.Id} · GitHub {session.Login}", ToastKind.Success);
+            }
+            catch (Exception ex)
+            {
+                _services.Ui.ShowToast("Не удалось привязать GitHub", ex.Message, ToastKind.Error);
+            }
+            return;
+        }
+        await StartGitHubNekoFlowAsync();
+    }
+
+    private async void NekoIdGitHubLink_Click(object sender, RoutedEventArgs e)
+    {
+        var active = _services.NekoId.Active;
+        if (active is null) return;
+        if (active.HasGitHub)
+        {
+            var confirmed = await _services.Ui.ConfirmAsync(
+                "Отвязать GitHub?",
+                $"GitHub «{active.GitHubLogin}» больше не сможет входить в NekoID «{active.Id}». Сам вход в GitHub в лаунчере останется.",
+                "Отвязать");
+            if (!confirmed) return;
+            try
+            {
+                await _services.NekoId.UnlinkGitHubAsync(active);
+                _services.Ui.ShowToast("GitHub отвязан", active.Id, ToastKind.Info);
+            }
+            catch (Exception ex)
+            {
+                _services.Ui.ShowToast("Не удалось отвязать GitHub", ex.Message, ToastKind.Warning);
+            }
+            return;
+        }
+        if (_services.GitHub.Session is { } session)
+        {
+            try
+            {
+                await _services.NekoId.SignInOrLinkGitHubAsync(session.Login);
+                _services.Ui.ShowToast("GitHub привязан", $"{session.Login} → {active.Id}", ToastKind.Success);
+            }
+            catch (Exception ex)
+            {
+                _services.Ui.ShowToast("Не удалось привязать GitHub", ex.Message, ToastKind.Error);
+            }
+            return;
+        }
+        await StartGitHubNekoFlowAsync();
+    }
+
+    private async Task StartGitHubNekoFlowAsync()
+    {
+        GitHubDeviceCode code;
+        try
+        {
+            code = await _services.GitHub.StartDeviceCodeAsync();
+        }
+        catch (Exception ex)
+        {
+            _services.Ui.ShowToast("Не удалось начать вход через GitHub", ex.Message, ToastKind.Error);
+            return;
+        }
+
+        var dialog = new DeviceCodeDialog(
+            "Вход через GitHub",
+            "Откройте страницу GitHub, введите код и разрешите доступ. После подтверждения GitHub-логин привяжется к NekoID.",
+            code.UserCode,
+            code.VerificationUri,
+            "Код готов. Ожидаем подтверждение на сайте GitHub…",
+            isGitHub: true);
+        _services.Ui.ShowDialog(dialog, 540);
+        _ = PollGitHubNekoAsync(dialog, code);
+    }
+
+    private async Task PollGitHubNekoAsync(DeviceCodeDialog dialog, GitHubDeviceCode code)
+    {
+        try
+        {
+            var session = await _services.GitHub.PollAsync(code, _services.GitHub.ClientId, text => dialog.SetStatus(text), dialog.Token);
+            var neko = await _services.NekoId.SignInOrLinkGitHubAsync(session.Login);
+            dialog.CompleteSuccess($"GitHub: {session.Login} · NekoID: {neko.Id}");
+            _services.Ui.ShowToast("NekoID и GitHub", $"{neko.Id} · GitHub {session.Login} привязан", ToastKind.Success);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            dialog.SetError(ex.Message);
+        }
+    }
+
+    private async void NekoMicrosoft_Click(object sender, RoutedEventArgs e)
+    {
+        // Если Microsoft-аккаунт уже добавлен в лаунчер — просто привязываем его к NekoID.
+        if (_services.Accounts.Active is { IsMicrosoft: true } existing)
+        {
+            try
+            {
+                var neko = await _services.NekoId.SignInOrLinkMicrosoftAsync(existing);
+                _services.Ui.ShowToast("NekoID и Microsoft", $"{neko.Id} · Microsoft {existing.Name}", ToastKind.Success);
+            }
+            catch (Exception ex)
+            {
+                _services.Ui.ShowToast("Не удалось привязать Microsoft", ex.Message, ToastKind.Error);
+            }
+            return;
+        }
+        await BeginMicrosoftFlowAsync();
+    }
+
+    private async void NekoIdMicrosoftLink_Click(object sender, RoutedEventArgs e)
+    {
+        var active = _services.NekoId.Active;
+        if (active is null) return;
+        if (active.HasMicrosoft)
+        {
+            var confirmed = await _services.Ui.ConfirmAsync(
+                "Отвязать Microsoft?",
+                $"Microsoft «{active.MicrosoftName ?? active.MicrosoftUuid}» больше не будет привязан к NekoID «{active.Id}». Аккаунт Microsoft в списке лаунчера останется.",
+                "Отвязать");
+            if (!confirmed) return;
+            try
+            {
+                await _services.NekoId.UnlinkMicrosoftAsync(active);
+                _services.Ui.ShowToast("Microsoft отвязан", $"{active.Id} · режим offline", ToastKind.Info);
+            }
+            catch (Exception ex)
+            {
+                _services.Ui.ShowToast("Не удалось отвязать Microsoft", ex.Message, ToastKind.Warning);
+            }
+            return;
+        }
+        if (_services.Accounts.Active is { IsMicrosoft: true } existing)
+        {
+            try
+            {
+                await _services.NekoId.SignInOrLinkMicrosoftAsync(existing);
+                _services.Ui.ShowToast("Microsoft привязан", $"{existing.Name} → {active.Id}", ToastKind.Success);
+            }
+            catch (Exception ex)
+            {
+                _services.Ui.ShowToast("Не удалось привязать Microsoft", ex.Message, ToastKind.Error);
+            }
+            return;
+        }
+        await BeginMicrosoftFlowAsync();
+    }
+
+    private async void MicrosoftLogin_Click(object sender, RoutedEventArgs e) => await BeginMicrosoftFlowAsync();
+
+    private async Task BeginMicrosoftFlowAsync()
     {
         var clientId = _services.Accounts.MicrosoftClientId;
         if (string.IsNullOrWhiteSpace(clientId))
@@ -244,8 +512,17 @@ public partial class AccountsPage : UserControl
         try
         {
             var account = await _services.Accounts.SignInMicrosoftAsync(code, text => dialog.SetStatus(text), dialog.Token);
-            dialog.CompleteSuccess($"Вход выполнен: {account.Name}");
-            _services.Ui.ShowToast("Microsoft-аккаунт добавлен", $"{account.Name} · теперь активен", ToastKind.Success);
+            try
+            {
+                var neko = await _services.NekoId.SignInOrLinkMicrosoftAsync(account);
+                dialog.CompleteSuccess($"Вход выполнен: {account.Name} · NekoID {neko.Id}");
+                _services.Ui.ShowToast("Microsoft-аккаунт добавлен", $"{account.Name} · NekoID {neko.Id} · режим online", ToastKind.Success);
+            }
+            catch (Exception linkEx)
+            {
+                dialog.CompleteSuccess($"Вход выполнен: {account.Name}");
+                _services.Ui.ShowToast("Microsoft-аккаунт добавлен", $"{account.Name} · NekoID не привязан: {linkEx.Message}", ToastKind.Warning);
+            }
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)

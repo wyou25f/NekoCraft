@@ -24,6 +24,7 @@ public sealed class AppPaths
     public string ProfileFile { get; private set; } = string.Empty;
     public string AccountsFile { get; private set; } = string.Empty;
     public string GitHubFile { get; private set; } = string.Empty;
+    public string NekoIdFile { get; private set; } = string.Empty;
     public string CatalogCacheFile { get; private set; } = string.Empty;
     public string UpdatesRoot { get; private set; } = string.Empty;
 
@@ -50,6 +51,7 @@ public sealed class AppPaths
         ProfileFile = Path.Combine(Root, "profile.json");
         AccountsFile = Path.Combine(Root, "accounts.json");
         GitHubFile = Path.Combine(Root, "github.json");
+        NekoIdFile = Path.Combine(Root, "neko-id.json");
         CatalogCacheFile = Path.Combine(CacheRoot, "skins-catalog.json");
         UpdatesRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NekoCraft", "updates");
 

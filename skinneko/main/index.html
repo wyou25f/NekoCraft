@@ -3,136 +3,482 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SkinNeko — скины и плащи NekoCraft</title>
+<title>SkinNeko — скины и плащи для NekoCraft</title>
+<meta name="description" content="SkinNeko: каталог скинов и плащей для лаунчера NekoCraft. Ветки online (Microsoft) и offline, 3D-предпросмотр, поиск игрока по нику, NekoID и CustomSkinLoader.">
 <style>
   :root {
-    --bg: #0a101c; --bg2: #0f1a2b; --card: #101d2e; --card2: #16273d; --line: #22364f;
-    --text: #eef7f4; --muted: #8ea8bd; --accent: #5ef0c0; --accent2: #8f7bff; --warn: #ffc36b; --danger: #ff7b8a;
+    --bg: #f3f5f7;
+    --surface: #ffffff;
+    --surface-2: #f8fafb;
+    --line: #e2e8ef;
+    --line-strong: #cbd5e1;
+    --text: #1b2735;
+    --muted: #5f6f81;
+    --muted-2: #8795a6;
+    --accent: #2f7d6a;
+    --accent-strong: #246454;
+    --accent-soft: #e7f3ef;
+    --offline: #a8622a;
+    --offline-soft: #fbf1e6;
+    --danger: #b83a3a;
+    --radius: 18px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 14px 34px -22px rgba(16, 24, 40, .28);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; }
+  html { scroll-behavior: smooth; }
   body {
-    background: radial-gradient(1100px 560px at 10% -10%, #1a3f5e 0%, transparent 60%),
-                radial-gradient(900px 500px at 95% 0%, #2a2358 0%, transparent 55%), var(--bg);
-    color: var(--text); font: 15px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh;
+    margin: 0; color: var(--text); font: 15px/1.55 "Segoe UI", system-ui, -apple-system, "Inter", sans-serif;
+    background:
+      radial-gradient(900px 480px at 92% -8%, #e4efe9 0%, transparent 62%),
+      radial-gradient(760px 420px at -6% 8%, #eef1f8 0%, transparent 60%),
+      var(--bg);
+    min-height: 100vh;
   }
-  a { color: var(--accent); }
-  code { background: #0b1624; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: #bfe9dc; font-size: 12.5px; word-break: break-all; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
-  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 30px 0 16px; flex-wrap: wrap; }
-  .brand { display: flex; align-items: center; gap: 14px; }
+  a { color: var(--accent-strong); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h1, h2, h3 { letter-spacing: -.02em; margin: 0; }
+  code {
+    background: #f1f4f7; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px;
+    font: 12.5px/1.5 Consolas, "SFMono-Regular", Menlo, monospace; color: #2b3a4a; word-break: break-all;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, .86);
+    backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+  }
+  .top-in { display: flex; align-items: center; gap: 22px; min-height: 66px; }
+  .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); }
+  .brand:hover { text-decoration: none; }
   .logo {
-    width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; font-weight: 900; font-size: 18px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #061a15; box-shadow: 0 10px 30px rgba(94,240,192,.2);
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(140deg, #3c8f7a, #276554); color: #fff; font-weight: 800; font-size: 13px;
+    letter-spacing: .02em; box-shadow: 0 6px 16px -8px rgba(39, 101, 84, .7);
   }
-  h1 { margin: 0; font-size: 28px; letter-spacing: -.4px; }
-  .sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-  .auth-zone { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 13px; font-size: 12.5px; color: var(--muted); }
-  .pill b { color: var(--text); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-  .dot.off { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+  .brand-name { font-weight: 750; font-size: 16.5px; letter-spacing: -.01em; line-height: 1.1; }
+  .brand-sub { font-size: 10.5px; color: var(--muted-2); margin-top: 2px; }
+  nav.nav { display: flex; gap: 4px; margin-left: 8px; flex-wrap: wrap; }
+  nav.nav a {
+    color: var(--muted); font-size: 13.5px; font-weight: 600; padding: 8px 11px; border-radius: 10px;
+    text-decoration: none;
+  }
+  nav.nav a:hover { color: var(--text); background: #f1f4f7; }
+  .auth-zone { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
   button, .btn {
-    font: inherit; font-size: 13px; font-weight: 700; border-radius: 11px; padding: 9px 14px; cursor: pointer;
-    border: 1px solid transparent; background: transparent; color: var(--text); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border-radius: 12px; padding: 10px 16px; font-size: 13.5px; font-weight: 650; line-height: 1.2;
+    border: 1px solid transparent; text-decoration: none; transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+    white-space: nowrap;
   }
-  .btn.primary { background: linear-gradient(135deg, var(--accent), #34c7a8); color: #05231b; }
-  .btn.violet { background: linear-gradient(135deg, var(--accent2), #6a8dff); color: #0a0f29; }
-  .btn.ghost { border-color: var(--line); background: var(--card); color: var(--text); }
-  .btn.ghost:hover { border-color: #3a5678; }
-  .btn.sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
-  .btn:disabled { opacity: .55; cursor: default; }
-  .modebar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 8px 0 18px; }
-  .seg { display: inline-flex; background: var(--bg2); border: 1px solid var(--line); border-radius: 13px; padding: 4px; gap: 4px; }
-  .seg button { border: 0; padding: 8px 16px; border-radius: 10px; color: var(--muted); font-size: 13px; }
-  .seg button.on { background: linear-gradient(135deg, #1d3a55, #243a66); color: var(--text); box-shadow: inset 0 0 0 1px #35547a; }
-  .seg button.on.online { background: linear-gradient(135deg, #123f37, #164f55); box-shadow: inset 0 0 0 1px #2b8f7d; }
-  .seg button.on.offline { background: linear-gradient(135deg, #3a2d17, #43341c); color: #ffe6b8; box-shadow: inset 0 0 0 1px #8f6d2b; }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  .tabs .tab { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 7px 16px; font-size: 13px; }
-  .tabs .tab.on { background: var(--accent); color: #05231b; border-color: transparent; }
-  .note { border: 1px solid #2a4a5f; background: rgba(24, 52, 72, .55); border-radius: 14px; padding: 12px 14px; color: #b9d6e8; font-size: 12.8px; margin-bottom: 18px; }
-  .note.warn { border-color: #6b5325; background: rgba(80, 60, 24, .45); color: #f2d6a2; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-  .card { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
-  .preview { height: 205px; display: grid; place-items: center; background: radial-gradient(280px 170px at 50% 15%, #1d3a54 0%, transparent 70%), #0c1624; }
-  .preview canvas { image-rendering: pixelated; }
-  .meta { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-  .name { font-size: 16px; font-weight: 700; }
-  .by { color: var(--muted); font-size: 12px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tag { background: #173049; color: #a9c8e0; border-radius: 999px; padding: 2px 9px; font-size: 11px; }
-  .tag.branch { background: #123f37; color: #8ff0d6; }
-  .row { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; }
-  .row > * { flex: 1; }
-  .state { color: var(--muted); text-align: center; padding: 46px 16px; grid-column: 1 / -1; }
-  section.panel { border: 1px solid var(--line); background: linear-gradient(180deg, #12233a, var(--card)); border-radius: 18px; padding: 20px 22px; margin-top: 22px; }
-  section.panel h2 { margin: 0 0 8px; font-size: 17px; }
-  section.panel p { color: var(--muted); font-size: 13px; margin: 6px 0; }
-  .auth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-  .field { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
-  .field label { font-size: 10.5px; letter-spacing: .9px; text-transform: uppercase; color: #7f9bb4; font-weight: 700; }
-  .field input, .field select {
-    background: #0c1826; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 13.5px; outline: none;
+  .btn:hover { text-decoration: none; }
+  .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 8px 18px -12px rgba(47, 125, 106, .9); }
+  .btn.primary:hover { background: var(--accent-strong); }
+  .btn.ghost { background: var(--surface); border-color: var(--line); color: var(--text); }
+  .btn.ghost:hover { border-color: var(--line-strong); background: var(--surface-2); }
+  .btn.soft { background: var(--accent-soft); color: var(--accent-strong); }
+  .btn.soft:hover { background: #dcece6; }
+  .btn.warn { background: var(--offline-soft); color: var(--offline); }
+  .btn.danger { background: #fdeeee; color: var(--danger); border-color: #f4d6d6; }
+  .btn.sm { padding: 7px 11px; font-size: 12.5px; border-radius: 10px; }
+  .btn.block { width: 100%; }
+  .btn:disabled { opacity: .55; cursor: default; pointer-events: none; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .dot.off { background: var(--offline); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface);
+    border-radius: 999px; padding: 6px 12px; font-size: 12.5px; color: var(--muted);
   }
-  .field input:focus, .field select:focus { border-color: #3f7d9e; }
-  .msg { font-size: 12.5px; margin-top: 10px; min-height: 18px; }
+  .pill b { color: var(--text); font-weight: 650; }
+
+  section.section { padding: 46px 0 6px; }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 20px; }
+  .eyebrow { font-size: 11px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .section-head h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 760; }
+  .section-head p { margin: 8px 0 0; color: var(--muted); font-size: 14px; max-width: 640px; }
+  .section-head .side { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* hero */
+  .hero { padding: 46px 0 16px; display: grid; grid-template-columns: 1.06fr .94fr; gap: 36px; align-items: center; }
+  .hero h1 { font-size: clamp(34px, 4.7vw, 54px); line-height: 1.04; font-weight: 800; letter-spacing: -.035em; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .lead { color: var(--muted); font-size: 16px; margin: 18px 0 24px; max-width: 520px; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero .btn { padding: 12px 18px; font-size: 14px; border-radius: 13px; }
+  .hero-stats { display: flex; gap: 26px; margin-top: 30px; flex-wrap: wrap; }
+  .hero-stats .s b { display: block; font-size: 22px; font-weight: 760; letter-spacing: -.02em; }
+  .hero-stats .s span { font-size: 12px; color: var(--muted-2); }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .hero-card { padding: 12px; position: relative; }
+  .stage {
+    position: relative; border-radius: 14px; overflow: hidden; height: 340px;
+    background:
+      radial-gradient(300px 220px at 50% 18%, #ffffff 0%, transparent 70%),
+      linear-gradient(180deg, #f6f8fa 0%, #e9eef3 100%);
+    border: 1px solid var(--line);
+  }
+  .stage canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  .stage canvas:active { cursor: grabbing; }
+  .stage .badge { position: absolute; left: 12px; top: 12px; }
+  .stage .hint { position: absolute; right: 12px; bottom: 10px; font-size: 11px; color: var(--muted-2); background: rgba(255, 255, 255, .78); padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); }
+  .hero-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 6px 4px; flex-wrap: wrap; }
+  .hero-card-foot .t b { display: block; font-size: 13.5px; font-weight: 700; }
+  .hero-card-foot .t span { font-size: 11.5px; color: var(--muted-2); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+    text-transform: uppercase; background: var(--accent-soft); color: var(--accent-strong);
+    padding: 4px 9px; border-radius: 999px;
+  }
+  .badge.offline { background: var(--offline-soft); color: var(--offline); }
+
+  /* controls */
+  .seg { display: inline-flex; background: #e9edf2; border-radius: 13px; padding: 4px; gap: 3px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 650; }
+  .seg button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(16, 24, 40, .14); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabs .tab { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 650; }
+  .tabs .tab.on { background: var(--text); border-color: var(--text); color: #fff; }
+  .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .toolbar .grow { flex: 1; min-width: 200px; }
+  input[type=text], input[type=password], input[type=search], select, textarea {
+    font: inherit; font-size: 13.5px; color: var(--text); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 11px; padding: 10px 13px; min-height: 42px; width: 100%;
+    outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted-2); }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47, 125, 106, .14); }
+  select { cursor: pointer; }
+  label.fld { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .01em; }
+  label.fld small { font-weight: 500; color: var(--muted-2); font-size: 11.5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .note { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 12.8px; color: var(--muted); }
+  .note.warn { background: #fdf6ec; border-color: #f1dfc2; color: #7a5320; }
+  .note.ok { background: var(--accent-soft); border-color: #cfe6dd; color: var(--accent-strong); }
+  .muted { color: var(--muted); }
+  .small { font-size: 12.5px; }
+  .msg { min-height: 18px; font-size: 12.5px; margin-top: 8px; }
   .msg.err { color: var(--danger); }
-  .msg.ok { color: var(--accent); }
-  .cab-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .avatar { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-weight: 900; background: linear-gradient(135deg, var(--accent2), #5a8dff); color: #0b1030; font-size: 18px; }
-  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 14px; }
-  .kv .box { border: 1px solid var(--line); background: #0d1a2b; border-radius: 12px; padding: 10px 12px; }
-  .kv .k { font-size: 10.5px; letter-spacing: .8px; color: #7f9bb4; text-transform: uppercase; }
-  .kv .v { font-size: 13.5px; margin-top: 2px; word-break: break-word; }
-  .upload-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-  .upload-row input[type=file] { color: var(--muted); font-size: 12.5px; }
-  .mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
-  .mini { border: 1px solid var(--line); background: #0d1a2b; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-  .mini canvas { width: 100%; height: 120px; background: #0a1422; border-radius: 10px; image-rendering: pixelated; }
-  pre { background: #081220; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; overflow-x: auto; font-size: 12px; color: #c7e6db; margin: 10px 0 0; }
-  footer { color: #5f7a90; font-size: 12px; padding: 32px 0 44px; }
-  dialog { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 18px; padding: 0; width: min(480px, 92vw); }
-  dialog::backdrop { background: rgba(4, 10, 18, .72); backdrop-filter: blur(4px); }
-  .dlg { padding: 20px 22px 22px; }
-  .dlg h2 { margin: 0 0 4px; font-size: 18px; }
-  .dlg .close { float: right; }
+  .msg.ok { color: var(--accent-strong); }
+
+  /* catalog */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+  .item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: transform .18s, box-shadow .18s; }
+  .item:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(16, 24, 40, .04), 0 22px 40px -24px rgba(16, 24, 40, .34); }
+  .item .preview {
+    position: relative; height: 232px; border-bottom: 1px solid var(--line);
+    background: radial-gradient(260px 200px at 50% 25%, #ffffff 0%, transparent 70%), linear-gradient(180deg, #f7f9fb, #edf1f5);
+  }
+  .item .preview canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  .item .preview canvas:active { cursor: grabbing; }
+  .item .preview .badge { position: absolute; left: 11px; top: 11px; }
+  .item .preview img.cape {
+    width: 168px; height: auto; image-rendering: pixelated; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%); filter: drop-shadow(0 10px 14px rgba(16, 24, 40, .18));
+    border-radius: 6px;
+  }
+  .item .meta { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .item .name { font-size: 15.5px; font-weight: 720; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+  .item .by { font-size: 12.5px; color: var(--muted); }
+  .item .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  .tag { background: #f1f4f7; color: #51606f; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 600; }
+  .tag.model { background: var(--accent-soft); color: var(--accent-strong); }
+  .item .actions { display: flex; gap: 7px; margin-top: auto; padding-top: 13px; }
+  .item .actions .btn { flex: 1; }
+  .state { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 46px 16px; background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--radius); }
+
+  /* lookup */
+  .panel { padding: 22px; }
+  .lookup-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .lookup-bar label.fld { flex: 1; min-width: 220px; }
+  .lookup-result { margin-top: 18px; }
+  .lookup-card { display: grid; grid-template-columns: 280px 1fr; gap: 22px; align-items: center; padding: 18px; }
+  .lookup-card .stage { height: 280px; }
+  .lookup-card h3 { font-size: 24px; font-weight: 780; letter-spacing: -.02em; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 14px 0; }
+  .kv .box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; }
+  .kv .k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-2); font-weight: 700; }
+  .kv .v { font-size: 12.5px; margin-top: 2px; word-break: break-word; }
+  .lookup-card .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+
+  /* add / publish */
+  .add-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 20px; align-items: start; }
+  .pub-form { padding: 22px; display: flex; flex-direction: column; gap: 13px; }
+  .pub-preview { padding: 16px; position: sticky; top: 84px; }
+  .pub-preview .stage { height: 300px; }
+  .pub-preview .pname { font-weight: 700; font-size: 14px; margin: 10px 6px 2px; }
+  .pub-preview .pnote { font-size: 12px; color: var(--muted-2); margin: 0 6px 8px; word-break: break-word; }
+  .file-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .file-row input[type=file] { font-size: 12.5px; color: var(--muted); max-width: 100%; }
+  .token-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .token-row input[type=password] { flex: 1; min-width: 200px; }
+  .check { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); cursor: pointer; user-select: none; }
+  .check input { width: 15px; height: 15px; accent-color: var(--accent); }
+  .pending-box { background: var(--accent-soft); border: 1px solid #cfe6dd; color: var(--accent-strong); border-radius: 12px; padding: 9px 12px; font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+  /* neko id */
+  .neko-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .way { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .way .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+  .way h3 { font-size: 15.5px; font-weight: 720; }
+  .way p { margin: 0; font-size: 12.8px; color: var(--muted); flex: 1; }
+  .cab-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .cab-user { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 18px; background: var(--accent-soft); color: var(--accent-strong); }
+  .cab-user .who { font-size: 18px; font-weight: 760; letter-spacing: -.01em; line-height: 1.15; }
+  .cab-user .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .cab-section { padding: 18px; margin-top: 14px; }
+  .cab-section h3 { font-size: 15.5px; font-weight: 720; display: flex; align-items: center; gap: 8px; }
+  .cab-section h3 .cnt { font-size: 11px; background: #f1f4f7; color: var(--muted); padding: 2px 8px; border-radius: 999px; font-weight: 650; }
+  .cab-section > p { margin: 6px 0 12px; font-size: 12.8px; color: var(--muted); }
+  .work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; margin-top: 12px; }
+  .work { border: 1px solid var(--line); background: var(--surface-2); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .work .thumb { height: 132px; border-radius: 10px; background: linear-gradient(180deg, #f7f9fb, #ebf0f4); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; }
+  .work .thumb canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  .work .thumb img { max-width: 100%; max-height: 108px; image-rendering: pixelated; }
+  .work .wname { font-size: 12.8px; font-weight: 680; display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+  .work .wsub { font-size: 11px; color: var(--muted-2); margin-top: -4px; }
+  .work .wbtns { display: flex; gap: 6px; }
+  .work .wbtns .btn { flex: 1; padding: 6px 8px; font-size: 11.5px; }
+
+  /* howto */
+  .howto { padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .howto h3 { font-size: 17px; margin-bottom: 8px; }
+  .howto p { font-size: 13px; color: var(--muted); margin: 6px 0; }
+  pre {
+    background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; overflow-x: auto;
+    font: 12.5px/1.55 Consolas, "SFMono-Regular", Menlo, monospace; color: #2d3a48; margin: 12px 0 0;
+  }
+  .branch-table { width: 100%; border-collapse: collapse; font-size: 12.8px; margin-top: 6px; }
+  .branch-table td, .branch-table th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .branch-table th { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted-2); }
+  .branch-table tr:last-child td { border-bottom: 0; }
+
+  footer.footer { margin-top: 44px; border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; }
+  .footer-in { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+
+  /* dialog */
+  dialog {
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 20px; padding: 0;
+    width: min(460px, 92vw); box-shadow: 0 24px 70px -20px rgba(16, 24, 40, .45);
+  }
+  dialog::backdrop { background: rgba(20, 30, 42, .42); backdrop-filter: blur(3px); }
+  .dlg { padding: 24px; }
+  .dlg h2 { margin: 0 0 4px; font-size: 20px; font-weight: 760; letter-spacing: -.02em; }
+  .dlg .close { float: right; margin: -4px -4px 0 8px; }
+  .dlg .form { display: flex; flex-direction: column; gap: 11px; margin-top: 14px; }
+  .dlg .tabs { margin-top: 14px; }
+  .sync-box { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
   .hidden { display: none !important; }
+
+  @media (max-width: 940px) {
+    .hero, .add-grid, .howto, .lookup-card { grid-template-columns: 1fr; }
+    .hero { gap: 26px; padding-top: 30px; }
+    .hero .stage { height: 300px; }
+    .pub-preview { position: static; }
+    nav.nav { display: none; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 0 16px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .toolbar .seg { width: 100%; justify-content: space-between; }
+    .lookup-card { padding: 14px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <div class="logo">SN</div>
-      <div>
-        <h1>SkinNeko</h1>
-        <p class="sub">Скины и плащи NekoCraft · ветки <code>online</code> и <code>offline</code> · NekoID</p>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="SkinNeko">
+      <span class="logo">SN</span>
+      <span>
+        <span class="brand-name">SkinNeko</span>
+        <span class="brand-sub" style="display:block">скины и плащи NekoCraft</span>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="#catalog">Каталог</a>
+      <a href="#lookup">Поиск по нику</a>
+      <a href="#add">Добавить скин</a>
+      <a href="#neko">NekoID</a>
+      <a href="#howto">Как увидеть в игре</a>
+    </nav>
+    <div class="auth-zone" id="authZone"></div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="wrap hero">
+    <div>
+      <div class="eyebrow">Витрина скинов и плащей</div>
+      <h1>Твой скин — <em>в 3D</em>, в каталоге и в игре</h1>
+      <p class="lead">SkinNeko — общий каталог скинов и плащей для игроков NekoCraft. Смотри модели в 3D, находи скин по нику, добавляй свой и показывай его друзьям через CustomSkinLoader.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#catalog">Открыть каталог</a>
+        <a class="btn ghost" href="#add">Добавить свой скин</a>
+      </div>
+      <div class="hero-stats">
+        <div class="s"><b id="statSkins">—</b><span>скинов в каталоге</span></div>
+        <div class="s"><b id="statCapes">—</b><span>плащей</span></div>
+        <div class="s"><b>2</b><span>ветки: online / offline</span></div>
+        <div class="s"><b>3D</b><span>предпросмотр</span></div>
       </div>
     </div>
-    <div class="auth-zone" id="authZone"></div>
-  </header>
-
-  <div class="modebar">
-    <div class="seg" id="modeSeg">
-      <button type="button" data-branch="online" class="on online">Онлайн · Microsoft</button>
-      <button type="button" data-branch="offline">Офлайн · не-Microsoft</button>
+    <div class="card hero-card">
+      <div class="stage">
+        <span class="badge" id="heroBadge">SkinNeko</span>
+        <canvas id="heroCanvas" aria-label="3D-предпросмотр скина"></canvas>
+        <span class="hint">потяните, чтобы повернуть</span>
+      </div>
+      <div class="hero-card-foot">
+        <div class="t"><b id="heroTitle">Neko Mint</b><span id="heroCaption">загружаем каталог…</span></div>
+        <a class="btn soft sm" href="#lookup">Найти скин по нику</a>
+      </div>
     </div>
-    <div class="pill" id="branchPill"><span class="dot"></span><span></span></div>
-  </div>
+  </section>
 
-  <div class="tabs" id="tabs">
-    <button type="button" class="tab on" data-tab="skins">Скины</button>
-    <button type="button" class="tab" data-tab="capes">Плащи</button>
-    <button type="button" class="tab" data-tab="cabinet">Кабинет NekoID</button>
-  </div>
+  <!-- CATALOG -->
+  <section class="wrap section" id="catalog">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Каталог</div>
+        <h2>Скины и плащи игроков</h2>
+        <p id="catalogNote">Ветка online — для аккаунтов Microsoft, offline — для офлайн-аккаунтов.</p>
+      </div>
+      <div class="side">
+        <div class="seg" id="modeSeg" role="tablist" aria-label="Ветка каталога">
+          <button type="button" data-branch="online" class="on"><span class="dot"></span> Онлайн · Microsoft</button>
+          <button type="button" data-branch="offline"><span class="dot off"></span> Офлайн · не-Microsoft</button>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="tabs" id="kindTabs">
+        <button type="button" class="tab on" data-tab="skins">Скины</button>
+        <button type="button" class="tab" data-tab="capes">Плащи</button>
+      </div>
+      <div class="grow"><input type="search" id="catalogSearch" placeholder="Поиск по названию, автору или тегу…" aria-label="Поиск по каталогу"></div>
+      <span class="pill" id="catalogCount">загрузка…</span>
+    </div>
+    <div class="grid" id="catalogContent"><div class="state">Загружаем каталог…</div></div>
+  </section>
 
-  <div id="content"><div class="state">Загружаем каталог…</div></div>
+  <!-- LOOKUP -->
+  <section class="wrap section" id="lookup">
+    <div class="card panel">
+      <div class="section-head" style="margin-bottom:14px">
+        <div>
+          <div class="eyebrow">Поиск игрока</div>
+          <h2 style="font-size:clamp(22px,2.6vw,28px)">Скин и плащ по нику, UUID или с NameMC</h2>
+          <p>Введите ник Minecraft, UUID или вставьте ссылку на профиль NameMC — покажем 3D-модель, скин и плащ из официального профиля Mojang (те же данные, что на NameMC) и дадим скачать PNG.</p>
+        </div>
+      </div>
+      <form class="lookup-bar" id="lookupForm" autocomplete="off">
+        <label class="fld">Ник, UUID или ссылка NameMC
+          <input type="text" id="lookupNick" maxlength="160" placeholder="Например, Notch, UUID или https://namemc.com/profile/Notch" spellcheck="false">
+        </label>
+        <button class="btn primary" type="submit" id="lookupBtn">Найти скин</button>
+      </form>
+      <div class="msg" id="lookupStatus"></div>
+      <div class="lookup-result" id="lookupResult"></div>
+    </div>
+  </section>
 
-  <section class="panel" id="howto">
-    <h2>Видеть скины других игроков в игре</h2>
-    <p>Ванильный Minecraft не умеет брать скины с GitHub. Чтобы игроки NekoCraft видели скины и плащи друг друга, установите мод <b>CustomSkinLoader</b> (Forge / Fabric / NeoForge) и добавьте API-корень нужной ветки в <code>CustomSkinLoader.json</code> → <code>loadlist[].extraList[]</code>:</p>
-    <pre>{
+  <!-- ADD -->
+  <section class="wrap section" id="add">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Свой скин</div>
+        <h2>Добавить скин или плащ в каталог</h2>
+        <p>Загрузите PNG, выберите ветку и опубликуйте прямо с сайта — файл, запись в каталоге и профиль CustomSkinLoader обновятся в репозитории SkinNeko.</p>
+      </div>
+    </div>
+    <div class="add-grid">
+      <div class="card pub-form">
+        <div id="pubPendingHost"></div>
+        <div class="grid2">
+          <label class="fld">Что публикуем
+            <select id="pubType">
+              <option value="skins">Скин</option>
+              <option value="capes">Плащ</option>
+            </select>
+          </label>
+          <label class="fld">Ветка
+            <select id="pubBranch">
+              <option value="online">online — Microsoft</option>
+              <option value="offline">offline — офлайн-аккаунты</option>
+            </select>
+          </label>
+        </div>
+        <label class="fld">PNG-файл
+          <span class="file-row">
+            <input type="file" id="pubFile" accept="image/png">
+          </span>
+          <small id="pubFileName">Скин: PNG 64×64 (classic / slim) или HD-квадрат. Плащ: PNG 64×32, 22×17 или HD.</small>
+        </label>
+        <div class="grid2">
+          <label class="fld">Название
+            <input type="text" id="pubName" maxlength="40" placeholder="Например, Mint Cat">
+          </label>
+          <label class="fld" id="pubModelWrap">Модель скина
+            <select id="pubModel">
+              <option value="classic">classic — широкие руки</option>
+              <option value="slim">slim — тонкие руки (Alex)</option>
+            </select>
+          </label>
+        </div>
+        <label class="fld">Теги <small>через запятую, необязательно</small>
+          <input type="text" id="pubTags" maxlength="80" placeholder="кот, мятный, классика">
+        </label>
+        <label class="fld">Ник в Minecraft <small>для профиля CustomSkinLoader csl/&lt;ник&gt;.json, необязательно</small>
+          <input type="text" id="pubNick" maxlength="16" placeholder="Steve" spellcheck="false">
+        </label>
+        <label class="fld">GitHub-токен <small>fine-grained PAT только для wyou25f/SkinNeko с правом Contents: Read and write</small>
+          <span class="token-row">
+            <input type="password" id="pubToken" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+            <label class="check"><input type="checkbox" id="pubRemember"> запомнить в браузере</label>
+          </span>
+        </label>
+        <div class="note">
+          Токен отправляется только в GitHub API и хранится лишь в вашем браузере (если включили «запомнить»). Можно также опубликовать скин из лаунчера NekoCraft — он сам откроет Pull Request в нужную ветку.
+        </div>
+        <button class="btn primary block" type="button" id="pubSubmit">Опубликовать в SkinNeko</button>
+        <div class="msg" id="pubStatus"></div>
+      </div>
+      <div class="card pub-preview">
+        <div class="stage">
+          <span class="badge" id="pubBadge">Предпросмотр</span>
+          <canvas id="pubPreview" aria-label="3D-предпросмотр вашего скина"></canvas>
+        </div>
+        <div class="pname" id="pubPreviewName">Файл ещё не выбран</div>
+        <div class="pnote" id="pubPreviewNote">Выберите PNG — здесь появится 3D-модель. Потяните мышкой, чтобы повернуть.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEKO ID -->
+  <section class="wrap section" id="neko">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">NekoID</div>
+        <h2>Личный кабинет и витрина</h2>
+        <p>NekoID — профиль витрины SkinNeko: вход по паролю, через GitHub или Microsoft. В кабинете хранятся ваши скины и плащи.</p>
+      </div>
+      <div class="side" id="nekoHeadActions"></div>
+    </div>
+    <div id="cabinetArea"></div>
+  </section>
+
+  <!-- HOWTO -->
+  <section class="wrap section" id="howto">
+    <div class="card howto">
+      <div>
+        <div class="eyebrow">В игре</div>
+        <h3>Как увидеть скины других игроков</h3>
+        <p>Ванильный Minecraft не загружает скины с GitHub. Установите мод <b>CustomSkinLoader</b> (Forge / Fabric / NeoForge) и добавьте API-корень нужной ветки в <code>CustomSkinLoader.json</code> → <code>loadlist[].extraList[]</code>.</p>
+        <pre id="cslSnippet">{
   "loadlist": [
     {
       "name": "SkinNeko",
@@ -141,520 +487,97 @@
     }
   ]
 }</pre>
-    <p>Для серверов с <b>online-mode=true</b> (аккаунты Microsoft) используйте ветку <code>online</code>, для <b>offline-mode</b> — ветку <code>offline</code>. Профиль <code>csl/&lt;ник&gt;.json</code> обновляется автоматически, когда вы публикуете скин или плащ из лаунчера NekoCraft в той же ветке.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn ghost sm" type="button" data-copy="https://raw.githubusercontent.com/wyou25f/SkinNeko/online/csl/">Копировать online</button>
+          <button class="btn ghost sm" type="button" data-copy="https://raw.githubusercontent.com/wyou25f/SkinNeko/offline/csl/">Копировать offline</button>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow">Ветки</div>
+        <h3>online и offline — в чём разница</h3>
+        <table class="branch-table">
+          <tr><th>Ветка</th><th>Кому</th><th>Серверы</th></tr>
+          <tr><td><span class="badge">online</span></td><td>Аккаунты Microsoft</td><td><code>online-mode=true</code></td></tr>
+          <tr><td><span class="badge offline">offline</span></td><td>Офлайн-аккаунты (не-Microsoft)</td><td><code>online-mode=false</code></td></tr>
+        </table>
+        <p style="margin-top:14px">Профиль игрока лежит по адресу <code>csl/&lt;ник&gt;.json</code> в ветке и обновляется, когда вы публикуете скин или плащ под этим ником. Лаунчер NekoCraft сам выбирает ветку по активному аккаунту: Microsoft → <code>online</code>, офлайн → <code>offline</code>.</p>
+        <div class="note" style="margin-top:12px">
+          <b>Совет:</b> чтобы скины и плащи было видно другим игрокам на сервере, все участники должны использовать одну ветку CustomSkinLoader и мод должен быть установлен у каждого.
+        </div>
+      </div>
+    </div>
   </section>
+</main>
 
-  <footer>SkinNeko · репозиторий <a href="https://github.com/wyou25f/SkinNeko" target="_blank" rel="noopener">wyou25f/SkinNeko</a> · ветка online — только Microsoft-аккаунты, offline — офлайн-аккаунты</footer>
-</div>
+<footer class="footer">
+  <div class="wrap footer-in">
+    <span>SkinNeko · витрина скинов для <a href="https://github.com/wyou25f/NekoCraft" target="_blank" rel="noopener">NekoCraft</a></span>
+    <span>Репозиторий: <a href="https://github.com/wyou25f/SkinNeko" target="_blank" rel="noopener">wyou25f/SkinNeko</a> · ветки <code>main</code>, <code>online</code>, <code>offline</code></span>
+  </div>
+</footer>
 
 <dialog id="authDialog">
   <div class="dlg">
     <button type="button" class="btn ghost sm close" id="authClose">Закрыть</button>
     <h2 id="authTitle">Вход по NekoID</h2>
-    <p class="sub" id="authSubtitle">NekoID — локальный аккаунт витрины SkinNeko в вашем браузере.</p>
-
-    <div id="loginForm">
-      <div class="field"><label>NekoID</label><input id="loginId" autocomplete="username" placeholder="neko_user" maxlength="16"></div>
-      <div class="field"><label>Пароль</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
-      <div class="msg err" id="loginMsg"></div>
-      <button type="button" class="btn primary" id="loginBtn" style="width:100%">Войти</button>
-      <p class="sub" style="margin-top:12px">Нет NekoID? <a href="#" id="toRegister">Зарегистрироваться</a></p>
+    <div class="small muted" id="authSubtitle">NekoID — профиль витрины SkinNeko, хранится в вашем браузере.</div>
+    <div class="tabs" id="authTabs">
+      <button type="button" class="tab on" id="tabLogin" data-mode="login">Вход</button>
+      <button type="button" class="tab" id="tabRegister" data-mode="register">Регистрация</button>
     </div>
 
-    <div id="registerForm" class="hidden">
-      <div class="field"><label>NekoID (3–16: латиница, цифры, _)</label><input id="regId" autocomplete="username" placeholder="neko_user" maxlength="16"></div>
-      <div class="field"><label>Пароль (минимум 6 символов)</label><input id="regPass" type="password" autocomplete="new-password" placeholder="••••••••"></div>
-      <div class="field"><label>Повторите пароль</label><input id="regPass2" type="password" autocomplete="new-password" placeholder="••••••••"></div>
-      <div class="field"><label>Режим аккаунта</label>
-        <select id="regMode">
-          <option value="online">Онлайн — аккаунт Microsoft (ветка online)</option>
-          <option value="offline">Офлайн — не-Microsoft (ветка offline)</option>
-        </select>
+    <form class="form" id="loginPanel" autocomplete="off">
+      <label class="fld">NekoID
+        <input type="text" id="loginId" maxlength="16" placeholder="neko_user" spellcheck="false">
+      </label>
+      <label class="fld">Пароль
+        <input type="password" id="loginPass" maxlength="64" placeholder="••••••••">
+      </label>
+      <div class="msg err" id="loginMsg"></div>
+      <button type="submit" class="btn primary block" id="loginBtn">Войти</button>
+      <div class="small muted" style="text-align:center">Нет NekoID? <a href="#" id="toRegister">Зарегистрироваться</a></div>
+    </form>
+
+    <form class="form hidden" id="registerPanel" autocomplete="off">
+      <label class="fld">NekoID <small>3–16 символов: латиница, цифры, подчёркивание</small>
+        <input type="text" id="regId" maxlength="16" placeholder="neko_user" spellcheck="false">
+      </label>
+      <div class="grid2">
+        <label class="fld">Пароль <small>минимум 6 символов</small>
+          <input type="password" id="regPass" maxlength="64" placeholder="••••••••">
+        </label>
+        <label class="fld">Повторите пароль
+          <input type="password" id="regPass2" maxlength="64" placeholder="••••••••">
+        </label>
       </div>
-      <div class="field"><label>Ник в Minecraft (необязательно)</label><input id="regNick" placeholder="Steve" maxlength="32"></div>
+      <div class="grid2">
+        <label class="fld">Режим аккаунта
+          <select id="regMode">
+            <option value="online">Онлайн — Microsoft (ветка online)</option>
+            <option value="offline">Офлайн — не-Microsoft (ветка offline)</option>
+          </select>
+        </label>
+        <label class="fld">Ник в Minecraft <small>необязательно</small>
+          <input type="text" id="regNick" maxlength="16" placeholder="Steve" spellcheck="false">
+        </label>
+      </div>
       <div class="msg err" id="regMsg"></div>
-      <button type="button" class="btn primary" id="regBtn" style="width:100%">Создать NekoID</button>
-      <p class="sub" style="margin-top:12px">Уже есть NekoID? <a href="#" id="toLogin">Войти</a></p>
+      <button type="submit" class="btn primary block" id="regBtn">Создать NekoID</button>
+      <div class="small muted" style="text-align:center">Уже есть NekoID? <a href="#" id="toLogin">Войти</a></div>
+    </form>
+
+    <div class="sync-box">
+      <label class="fld">Приватный репозиторий NekoID <small>необязательно · GitHub-токен с доступом Contents: Read and write к wyou25f/NekoID</small>
+        <span class="token-row">
+          <input type="password" id="nekoToken" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+          <label class="check"><input type="checkbox" id="nekoRememberToken"> запомнить</label>
+        </span>
+      </label>
+      <div class="small muted">С токеном аккаунты NekoID хранятся в приватном репозитории <a href="https://github.com/wyou25f/NekoID" target="_blank" rel="noopener">wyou25f/NekoID</a>: пароль хранится только как PBKDF2-хэш (SHA-256, 150 000 итераций, случайная соль). Без токена — локально в этом браузере.</div>
     </div>
   </div>
 </dialog>
 
-<script>
-(() => {
-  const REPO = 'wyou25f/SkinNeko';
-  const RAW = 'https://raw.githubusercontent.com/' + REPO;
-  const USERS_KEY = 'skinneko_users_v1';
-  const SESSION_KEY = 'skinneko_session_v1';
-
-  const state = {
-    branch: localStorage.getItem('skinneko_branch') === 'offline' ? 'offline' : 'online',
-    tab: 'skins',
-    catalogs: {},
-    user: null,
-    authMode: 'login'
-  };
-
-  const $ = (id) => document.getElementById(id);
-  const content = $('content');
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-  // ---------- NekoID (локальные аккаунты витрины) ----------
-  function loadUsers() {
-    try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}') || {}; } catch { return {}; }
-  }
-  function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
-
-  async function hashPassword(salt, password) {
-    const data = new TextEncoder().encode(salt + ':' + password);
-    if (window.crypto && crypto.subtle) {
-      const buf = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-    let h = 5381;
-    for (const b of data) h = ((h << 5) + h + b) >>> 0;
-    return 'djb2-' + h.toString(16);
-  }
-  function randomSalt() {
-    const arr = new Uint8Array(12);
-    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
-    else for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
-    return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-  function currentUser() {
-    const id = localStorage.getItem(SESSION_KEY);
-    if (!id) return null;
-    const users = loadUsers();
-    return users[id] ? { id, ...users[id] } : null;
-  }
-  function saveUserRecord(id, record) {
-    const users = loadUsers();
-    users[id] = record;
-    saveUsers(users);
-  }
-  function branchForMode(mode) { return mode === 'offline' ? 'offline' : 'online'; }
-  function modeLabel(mode) { return mode === 'offline' ? 'Офлайн · не-Microsoft' : 'Онлайн · Microsoft'; }
-
-  function renderAuthZone() {
-    const zone = $('authZone');
-    const u = state.user;
-    if (u) {
-      zone.innerHTML = `
-        <span class="pill"><span class="dot ${u.mode === 'offline' ? 'off' : ''}"></span>NekoID: <b>${esc(u.id)}</b></span>
-        <button class="btn ghost sm" id="openCabinetBtn">Кабинет</button>
-        <button class="btn ghost sm" id="logoutBtn">Выйти</button>`;
-      $('openCabinetBtn').onclick = () => { state.tab = 'cabinet'; render(); };
-      $('logoutBtn').onclick = () => { localStorage.removeItem(SESSION_KEY); state.user = null; if (state.tab === 'cabinet') state.tab = 'skins'; renderAuthZone(); render(); };
-    } else {
-      zone.innerHTML = `
-        <button class="btn primary sm" id="loginOpenBtn">Войти по NekoID</button>
-        <button class="btn ghost sm" id="registerOpenBtn">Регистрация</button>`;
-      $('loginOpenBtn').onclick = () => openAuth('login');
-      $('registerOpenBtn').onclick = () => openAuth('register');
-    }
-  }
-
-  function openAuth(mode) {
-    state.authMode = mode;
-    $('authTitle').textContent = mode === 'login' ? 'Вход по NekoID' : 'Регистрация NekoID';
-    $('loginForm').classList.toggle('hidden', mode !== 'login');
-    $('registerForm').classList.toggle('hidden', mode !== 'register');
-    $('loginMsg').textContent = '';
-    $('regMsg').textContent = '';
-    $('authDialog').showModal();
-  }
-  $('authClose').onclick = () => $('authDialog').close();
-  $('toRegister').onclick = (e) => { e.preventDefault(); openAuth('register'); };
-  $('toLogin').onclick = (e) => { e.preventDefault(); openAuth('login'); };
-
-  $('regBtn').onclick = async () => {
-    const id = $('regId').value.trim();
-    const pass = $('regPass').value;
-    const pass2 = $('regPass2').value;
-    const mode = $('regMode').value;
-    const nick = $('regNick').value.trim();
-    const msg = $('regMsg');
-    msg.className = 'msg err';
-    if (!/^[A-Za-z0-9_]{3,16}$/.test(id)) { msg.textContent = 'NekoID: 3–16 символов, латиница, цифры и _.'; return; }
-    if (pass.length < 6) { msg.textContent = 'Пароль должен быть минимум 6 символов.'; return; }
-    if (pass !== pass2) { msg.textContent = 'Пароли не совпадают.'; return; }
-    const users = loadUsers();
-    if (users[id]) { msg.textContent = 'Этот NekoID уже занят в этом браузере.'; return; }
-    const salt = randomSalt();
-    const hash = await hashPassword(salt, pass);
-    saveUserRecord(id, {
-      salt, hash, mode, nick, createdAt: new Date().toISOString(),
-      cabinet: { skins: [], capes: [] }
-    });
-    localStorage.setItem(SESSION_KEY, id);
-    state.user = currentUser();
-    state.branch = branchForMode(mode);
-    localStorage.setItem('skinneko_branch', state.branch);
-    $('authDialog').close();
-    $('regId').value = ''; $('regPass').value = ''; $('regPass2').value = ''; $('regNick').value = '';
-    renderAuthZone();
-    render();
-    loadCatalog(state.branch);
-  };
-
-  $('loginBtn').onclick = async () => {
-    const id = $('loginId').value.trim();
-    const pass = $('loginPass').value;
-    const msg = $('loginMsg');
-    msg.className = 'msg err';
-    const users = loadUsers();
-    const rec = users[id];
-    if (!rec) { msg.textContent = 'NekoID не найден в этом браузере. Зарегистрируйтесь.'; return; }
-    const hash = await hashPassword(rec.salt, pass);
-    if (hash !== rec.hash) { msg.textContent = 'Неверный пароль.'; return; }
-    localStorage.setItem(SESSION_KEY, id);
-    state.user = currentUser();
-    if (state.user && state.user.mode) {
-      state.branch = branchForMode(state.user.mode);
-      localStorage.setItem('skinneko_branch', state.branch);
-    }
-    $('authDialog').close();
-    $('loginPass').value = '';
-    renderAuthZone();
-    render();
-    loadCatalog(state.branch);
-  };
-
-  // ---------- Отрисовка скинов/плащей ----------
-  function loadImage(src) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('Не удалось загрузить ' + src));
-      img.src = src;
-    });
-  }
-  function drawSkin(canvas, img, slim) {
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const factor = Math.max(1, Math.round(img.width / 64));
-    const s = factor;
-    const arm = slim ? 3 : 4;
-    const totalW = 16 + arm * 2;
-    const scale = Math.min(canvas.width / (totalW * s), canvas.height / (32 * s));
-    const px = s * scale;
-    const ox = Math.round((canvas.width - totalW * px) / 2);
-    const oy = Math.round((canvas.height - 32 * px) / 2);
-    const part = (sx, sy, sw, sh, dx, dy) => ctx.drawImage(img, sx * s, sy * s, sw * s, sh * s, ox + dx * px, oy + dy * px, sw * px, sh * px);
-    part(4, 20, 4, 12, 4, 20);
-    part(20, 52, 4, 12, 8, 20);
-    part(20, 20, 8, 12, 4, 8);
-    part(44, 20, arm, 12, 0, 8);
-    part(36, 52, arm, 12, 12 + arm, 8);
-    part(8, 8, 8, 8, 4, 0);
-    part(40, 8, 8, 8, 4, 0);
-    if (!slim) part(44, 36, 4, 12, 0, 8);
-    if (slim) part(52, 52, 3, 12, 12 + arm, 8);
-  }
-  function drawCape(canvas, img) {
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const factor = Math.max(1, Math.round(img.width / 64));
-    const w = 10 * factor, h = 16 * factor;
-    const scale = Math.min(canvas.width / w, canvas.height / h);
-    const dw = w * scale, dh = h * scale;
-    ctx.drawImage(img, factor, factor, w, h, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
-  }
-
-  function branchBase(branch) { return RAW + '/' + branch; }
-  function catalogUrl(branch) { return branchBase(branch) + '/catalog.json?t=' + Date.now(); }
-
-  async function loadCatalog(branch, force) {
-    if (!force && state.catalogs[branch]) return state.catalogs[branch];
-    const res = await fetch(catalogUrl(branch), { cache: 'no-store' });
-    if (!res.ok) {
-      if (res.status === 404) return { schema: 1, name: 'SkinNeko', skins: [], capes: [], missing: true };
-      throw new Error('HTTP ' + res.status);
-    }
-    const data = await res.json();
-    state.catalogs[branch] = data;
-    return data;
-  }
-
-  function card(item, isCape, branch) {
-    const el = document.createElement('article');
-    el.className = 'card';
-    const model = isCape ? '' : (String(item.model || 'classic').toLowerCase() === 'slim' ? 'slim' : 'classic');
-    const url = branchBase(branch) + '/' + String(item.file || '').replace(/^\/+/, '');
-    const displayName = item.name || item.id;
-    const artist = item.author || 'неизвестный автор';
-    el.innerHTML = `
-      <div class="preview"><canvas width="240" height="196"></canvas></div>
-      <div class="meta">
-        <div class="row" style="padding:0;margin:0;align-items:center">
-          <div class="name" style="flex:1">${esc(displayName)}</div>
-          <span class="tag branch">${branch === 'online' ? 'online' : 'offline'}</span>
-        </div>
-        <div class="by">${esc(artist)}${isCape ? '' : ' · ' + model}</div>
-        <div class="tags">${(item.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-        <div class="row">
-          <a class="btn primary sm" href="${esc(url)}" target="_blank" rel="noopener">Скачать PNG</a>
-          <button class="btn ghost sm" type="button">Ссылка</button>
-        </div>
-      </div>`;
-    const canvas = el.querySelector('canvas');
-    loadImage(url).then(img => {
-      if (isCape) drawCape(canvas, img); else drawSkin(canvas, img, model === 'slim');
-    }).catch(() => {});
-    el.querySelector('button').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(url); el.querySelector('button').textContent = 'Скопировано'; }
-      catch { el.querySelector('button').textContent = 'Не вышло'; }
-      setTimeout(() => { el.querySelector('button').textContent = 'Ссылка'; }, 1500);
-    });
-    return el;
-  }
-
-  async function renderCatalog() {
-    content.innerHTML = '<div class="state">Загружаем каталог ветки ' + state.branch + '…</div>';
-    let data;
-    try {
-      data = await loadCatalog(state.branch, true);
-    } catch (err) {
-      content.innerHTML = `<div class="state">Не удалось загрузить каталог: ${esc(err.message)}</div>`;
-      return;
-    }
-    if (state.tab === 'cabinet') { renderCabinet(); return; }
-    const isCape = state.tab === 'capes';
-    const items = (isCape ? data.capes : data.skins) || [];
-    content.innerHTML = '';
-    const note = document.createElement('div');
-    note.className = 'note';
-    note.innerHTML = state.branch === 'online'
-      ? 'Ветка <b>online</b> — скины и плащи только для аккаунтов <b>Microsoft</b>. Публикация из лаунчера идёт Pull Request\'ом именно в эту ветку.'
-      : 'Ветка <b>offline</b> — скины и плащи для <b>офлайн-аккаунтов</b> (не-Microsoft). Публикация из лаунчера идёт Pull Request\'ом именно в эту ветку.';
-    content.appendChild(note);
-    if (!items.length) {
-      const empty = document.createElement('div');
-      empty.className = 'state';
-      empty.textContent = data.missing
-        ? 'Ветка каталога ещё не создана или пуста.'
-        : (isCape ? 'Плащей пока нет — станьте первым!' : 'Скинов пока нет — станьте первым!');
-      content.appendChild(empty);
-      return;
-    }
-    const grid = document.createElement('div');
-    grid.className = 'grid';
-    items.forEach(item => grid.appendChild(card(item, isCape, state.branch)));
-    content.appendChild(grid);
-  }
-
-  // ---------- Кабинет NekoID ----------
-  function renderCabinet() {
-    const u = state.user;
-    if (!u) {
-      content.innerHTML = `
-        <div class="state">
-          <p>Кабинет доступен после входа по NekoID.</p>
-          <button class="btn primary" id="cabLogin">Войти по NekoID</button>
-          <button class="btn ghost" id="cabRegister">Зарегистрироваться</button>
-        </div>`;
-      $('cabLogin').onclick = () => openAuth('login');
-      $('cabRegister').onclick = () => openAuth('register');
-      return;
-    }
-    const nick = (u.nick || '').trim();
-    const safeNick = nick.replace(/[^A-Za-z0-9_-]/g, '');
-    const cslUrl = safeNick ? `${RAW}/${branchForMode(u.mode)}/csl/${encodeURIComponent(safeNick)}.json` : '';
-    const skins = (u.cabinet && u.cabinet.skins) || [];
-    const capes = (u.cabinet && u.cabinet.capes) || [];
-
-    content.innerHTML = `
-      <section class="panel" style="margin-top:0">
-        <div class="cab-head">
-          <div style="display:flex;align-items:center;gap:12px">
-            <div class="avatar">${esc(u.id[0].toUpperCase())}</div>
-            <div>
-              <div class="name">${esc(u.id)}</div>
-              <div class="by">NekoID · ${esc(modeLabel(u.mode))} · ветка <code>${branchForMode(u.mode)}</code></div>
-            </div>
-          </div>
-          <button class="btn ghost sm" id="cabLogout">Выйти</button>
-        </div>
-        <div class="kv">
-          <div class="box"><div class="k">Ник в Minecraft</div><div class="v">${esc(nick || 'не указан')}</div></div>
-          <div class="box"><div class="k">Профиль CustomSkinLoader</div><div class="v">${cslUrl ? `<code>${esc(cslUrl)}</code>` : 'укажите ник, чтобы получить ссылку'}</div></div>
-          <div class="box"><div class="k">Режим</div><div class="v">${u.mode === 'online' ? 'Только Microsoft-аккаунты' : 'Офлайн-аккаунты (не-Microsoft)'}</div></div>
-        </div>
-        <div class="note warn" style="margin:14px 0 0">
-          NekoID — локальный аккаунт витрины: логин, пароль и файлы кабинета хранятся только в вашем браузере. Публикация в ветку <code>${branchForMode(u.mode)}</code> и обновление <code>csl/&lt;ник&gt;.json</code> происходят из лаунчера NekoCraft через Pull Request (нужен вход через GitHub).
-        </div>
-        <div class="field" style="max-width:340px">
-          <label>Ник в Minecraft для CustomSkinLoader</label>
-          <input id="cabNick" value="${esc(nick)}" maxlength="32" placeholder="Steve">
-        </div>
-        <div class="upload-row">
-          <button class="btn ghost sm" id="saveNickBtn">Сохранить ник</button>
-          ${cslUrl ? `<button class="btn ghost sm" id="copyCslBtn">Скопировать ссылку csl</button>` : ''}
-        </div>
-        <div class="msg ok" id="cabMsg"></div>
-      </section>
-
-      <section class="panel">
-        <h2>Мои скины в кабинете <span class="pill" style="margin-left:6px">${skins.length}</span></h2>
-        <p>Загрузите PNG 64×64 (classic/slim) или HD — файл сохранится в кабинете NekoID для предпросмотра и скачивания. Чтобы добавить его в общий каталог, примените скин в лаунчере и нажмите «Опубликовать».</p>
-        <div class="upload-row">
-          <input type="file" id="skinFile" accept="image/png">
-          <input id="skinName" placeholder="Название скина" maxlength="40">
-          <select id="skinModel" style="background:#0c1826;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px">
-            <option value="classic">classic</option><option value="slim">slim</option>
-          </select>
-          <button class="btn primary sm" id="addSkinBtn">Добавить скин</button>
-        </div>
-        <div class="mini-grid" id="skinList"></div>
-      </section>
-
-      <section class="panel">
-        <h2>Мои плащи в кабинете <span class="pill" style="margin-left:6px">${capes.length}</span></h2>
-        <p>PNG 64×32 (или 22×17 / HD). Плащ из кабинета можно скачать и надеть в лаунчере.</p>
-        <div class="upload-row">
-          <input type="file" id="capeFile" accept="image/png">
-          <input id="capeName" placeholder="Название плаща" maxlength="40">
-          <button class="btn primary sm" id="addCapeBtn">Добавить плащ</button>
-        </div>
-        <div class="mini-grid" id="capeList"></div>
-      </section>`;
-
-    $('cabLogout').onclick = () => { localStorage.removeItem(SESSION_KEY); state.user = null; state.tab = 'skins'; renderAuthZone(); render(); };
-    $('saveNickBtn').onclick = () => {
-      const rec = loadUsers()[u.id];
-      rec.nick = $('cabNick').value.trim();
-      saveUserRecord(u.id, rec);
-      state.user = currentUser();
-      $('cabMsg').textContent = 'Ник сохранён.';
-      renderCabinet();
-    };
-    const copyCsl = $('copyCslBtn');
-    if (copyCsl) copyCsl.onclick = async () => {
-      try { await navigator.clipboard.writeText(cslUrl); $('cabMsg').textContent = 'Ссылка профиля скопирована.'; }
-      catch { $('cabMsg').textContent = 'Не удалось скопировать — скопируйте вручную.'; }
-    };
-
-    $('addSkinBtn').onclick = () => addWork('skins', 'skinFile', 'skinName', 'skinModel');
-    $('addCapeBtn').onclick = () => addWork('capes', 'capeFile', 'capeName', null);
-    renderCabinetList('skins', skins);
-    renderCabinetList('capes', capes);
-  }
-
-  async function addWork(kind, fileId, nameId, modelId) {
-    const file = $(fileId).files && $(fileId).files[0];
-    const msg = $('cabMsg');
-    if (msg) msg.textContent = '';
-    if (!file) { alert('Выберите PNG-файл.'); return; }
-    if (file.size > 512 * 1024) { alert('Файл слишком большой (максимум 512 КБ).'); return; }
-    const dataUrl = await new Promise((resolve, reject) => {
-      const fr = new FileReader();
-      fr.onload = () => resolve(fr.result);
-      fr.onerror = () => reject(new Error('Не удалось прочитать файл'));
-      fr.readAsDataURL(file);
-    });
-    const img = await loadImage(dataUrl);
-    const okSkin = img.width === 64 && (img.height === 64 || img.height === 32);
-    const okCape = img.width === 64 && (img.height === 32 || img.height === 17) || (img.width === 22 && img.height === 17);
-    if (kind === 'skins' && !(okSkin || (img.width >= 64 && img.width % 64 === 0 && img.height === img.width))) {
-      alert('Скин должен быть PNG 64×64 (или HD-кратный размеру).'); return;
-    }
-    if (kind === 'capes' && !(okCape || (img.width >= 64 && img.width % 64 === 0 && img.height >= 32 && img.height % 32 === 0))) {
-      alert('Плащ должен быть PNG 64×32 (или 22×17 / HD).'); return;
-    }
-    const u = state.user;
-    const users = loadUsers();
-    const rec = users[u.id];
-    rec.cabinet = rec.cabinet || { skins: [], capes: [] };
-    rec.cabinet[kind] = rec.cabinet[kind] || [];
-    const name = ($(nameId).value || '').trim() || (kind === 'skins' ? 'Мой скин' : 'Мой плащ');
-    const entry = {
-      id: 'w-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
-      name, model: modelId ? $(modelId).value : '',
-      dataUrl, createdAt: new Date().toISOString()
-    };
-    try {
-      rec.cabinet[kind].unshift(entry);
-      saveUserRecord(u.id, rec);
-    } catch (err) {
-      alert('Не удалось сохранить в браузере (хранилище переполнено). Удалите старые работы.');
-      return;
-    }
-    state.user = currentUser();
-    renderCabinet();
-  }
-
-  function renderCabinetList(kind, items) {
-    const host = $(kind === 'skins' ? 'skinList' : 'capeList');
-    if (!host) return;
-    host.innerHTML = '';
-    if (!items.length) {
-      host.innerHTML = '<div class="state" style="padding:18px">Пока пусто</div>';
-      return;
-    }
-    items.forEach(item => {
-      const el = document.createElement('div');
-      el.className = 'mini';
-      const isCape = kind === 'capes';
-      el.innerHTML = `
-        <canvas width="220" height="160"></canvas>
-        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
-          <div>
-            <div style="font-weight:700;font-size:13px">${esc(item.name)}</div>
-            <div class="by">${isCape ? 'плащ' : esc(item.model || 'classic')}</div>
-          </div>
-          <button class="btn ghost sm" title="Удалить">✕</button>
-        </div>
-        <div class="row" style="padding:0">
-          <a class="btn ghost sm" href="${item.dataUrl}" download="${esc(item.name)}.png">Скачать</a>
-        </div>`;
-      const canvas = el.querySelector('canvas');
-      loadImage(item.dataUrl).then(img => {
-        if (isCape) drawCape(canvas, img); else drawSkin(canvas, img, String(item.model).toLowerCase() === 'slim');
-      }).catch(() => {});
-      el.querySelector('button').onclick = () => {
-        if (!confirm('Удалить «' + item.name + '» из кабинета?')) return;
-        const users = loadUsers();
-        const rec = users[state.user.id];
-        rec.cabinet[kind] = (rec.cabinet[kind] || []).filter(w => w.id !== item.id);
-        saveUserRecord(state.user.id, rec);
-        state.user = currentUser();
-        renderCabinet();
-      };
-      host.appendChild(el);
-    });
-  }
-
-  // ---------- Общий рендер ----------
-  function render() {
-    document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.branch === state.branch));
-    document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
-    const pill = $('branchPill');
-    pill.querySelector('.dot').classList.toggle('off', state.branch === 'offline');
-    pill.querySelector('span:last-child').innerHTML = state.branch === 'online'
-      ? '<b>online</b> · только Microsoft-аккаунты'
-      : '<b>offline</b> · офлайн-аккаунты (не-Microsoft)';
-    $('howto').classList.toggle('hidden', state.tab === 'cabinet');
-    if (state.tab === 'cabinet') renderCabinet(); else renderCatalog();
-  }
-
-  document.querySelectorAll('#modeSeg button').forEach(btn => btn.addEventListener('click', () => {
-    state.branch = btn.dataset.branch;
-    localStorage.setItem('skinneko_branch', state.branch);
-    if (state.tab === 'cabinet') state.tab = 'skins';
-    render();
-  }));
-  document.querySelectorAll('#tabs .tab').forEach(btn => btn.addEventListener('click', () => {
-    state.tab = btn.dataset.tab;
-    render();
-  }));
-
-  state.user = currentUser();
-  if (state.user && state.user.mode) state.branch = branchForMode(state.user.mode);
-  renderAuthZone();
-  render();
-})();
-</script>
+<script src="app.js"></script>
 </body>
 </html>

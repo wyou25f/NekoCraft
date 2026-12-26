@@ -66,6 +66,128 @@
 
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
             <StackPanel Margin="0,0,6,10">
+                <!-- NekoID: три способа входа -->
+                <Border x:Name="NekoIdCard" Style="{StaticResource CardStyle}" Padding="18,16" Margin="0,0,0,14">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}">
+                                    <Path Data="{StaticResource IconAccount}" Width="16" Height="16" Stretch="Uniform"
+                                          Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="NekoID" Style="{StaticResource CardTitleText}"/>
+                                    <TextBlock x:Name="NekoIdSubtitle" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0"
+                                               Text="Единый профиль лаунчера: три способа входа — NekoID с паролем, GitHub или Microsoft."/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Button x:Name="NekoIdSignOutButton" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Style="{StaticResource TonalButtonStyle}" Height="32" Padding="12,0"
+                                    Content="Выйти из NekoID" Click="NekoIdSignOut_Click" Visibility="Collapsed"/>
+                        </Grid>
+
+                        <!-- не вошли -->
+                        <StackPanel x:Name="NekoIdSignedOutPanel" Margin="0,14,0,0">
+                            <WrapPanel>
+                                <Button x:Name="NekoLoginButton" Style="{StaticResource SmallAccentButtonStyle}" Height="34" Padding="14,0"
+                                        Margin="0,0,8,8" Click="NekoLogin_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconLock}" Width="12" Height="12" Stretch="Uniform"
+                                              Fill="{DynamicResource OnAccentBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Войти по NekoID" Margin="7,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="NekoRegisterButton" Style="{StaticResource TonalButtonStyle}" Height="34" Padding="14,0"
+                                        Margin="0,0,8,8" Click="NekoRegister_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconPlus}" Width="12" Height="12" Stretch="Uniform"
+                                              Fill="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Регистрация NekoID" Margin="7,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="NekoGitHubButton" Style="{StaticResource TonalButtonStyle}" Height="34" Padding="14,0"
+                                        Margin="0,0,8,8" Click="NekoGitHub_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconCode}" Width="12" Height="12" Stretch="Uniform"
+                                              Fill="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Войти через GitHub" Margin="7,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="NekoMicrosoftButton" Style="{StaticResource TonalButtonStyle}" Height="34" Padding="14,0"
+                                        Margin="0,0,8,8" Click="NekoMicrosoft_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconMicrosoft}" Width="12" Height="12" Stretch="Uniform"
+                                              Fill="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Войти через Microsoft" Margin="7,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                            <TextBlock x:Name="NekoIdHintText" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"
+                                       Text="NekoID хранится локально на компьютере. Вход по паролю работает без интернета; GitHub и Microsoft привязываются через вход на их сайте."/>
+                        </StackPanel>
+
+                        <!-- вошли -->
+                        <StackPanel x:Name="NekoIdSignedInPanel" Margin="0,14,0,0" Visibility="Collapsed">
+                            <Border Background="#0AFFFFFF" BorderBrush="#20FFFFFF" BorderThickness="1" CornerRadius="14" Padding="14,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="42" Height="42" CornerRadius="13" Background="{StaticResource InstanceGradient0}">
+                                        <TextBlock x:Name="NekoIdInitialText" Text="N" FontFamily="{StaticResource DisplayFont}"
+                                                   FontSize="18" FontWeight="Black" Foreground="#EDFFF8"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock x:Name="NekoIdActiveIdText" Text="NekoID" FontFamily="{StaticResource DisplayFont}"
+                                                       FontSize="15.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            <Border Margin="8,0,0,0" Background="{DynamicResource AccentSoftBrush}"
+                                                    BorderBrush="#334BE3B0" BorderThickness="1" CornerRadius="10" Padding="7,2" VerticalAlignment="Center">
+                                                <TextBlock Text="АКТИВЕН" FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock x:Name="NekoIdModeText" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="NekoIdNickButton" Style="{StaticResource TonalButtonStyle}" Height="30" Padding="11,0"
+                                                Content="Изменить ник" Click="NekoIdNick_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Background="#08FFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="12" Padding="12,9">
+                                    <StackPanel>
+                                        <TextBlock Text="GITHUB" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
+                                        <TextBlock x:Name="NekoIdGitHubText" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"
+                                                   Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        <Button x:Name="NekoIdGitHubLinkButton" Style="{StaticResource TonalButtonStyle}" Height="28" Padding="10,0"
+                                                Margin="0,8,0,0" HorizontalAlignment="Left" Content="Привязать GitHub" Click="NekoIdGitHubLink_Click"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Background="#08FFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="12" Padding="12,9">
+                                    <StackPanel>
+                                        <TextBlock Text="MICROSOFT" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
+                                        <TextBlock x:Name="NekoIdMicrosoftText" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"
+                                                   Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        <Button x:Name="NekoIdMicrosoftLinkButton" Style="{StaticResource TonalButtonStyle}" Height="28" Padding="10,0"
+                                                Margin="0,8,0,0" HorizontalAlignment="Left" Content="Привязать Microsoft" Click="NekoIdMicrosoftLink_Click"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="NekoIdWaysText" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="2,10,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
                 <ItemsControl x:Name="AccountsList">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
