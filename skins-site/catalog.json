@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "name": "NekoCraft Skins",
+  "description": "Открытый каталог скинов и плащей для лаунчера NekoCraft. Добавить свой скин можно через Pull Request из лаунчера.",
+  "skins": [
+    {
+      "id": "neko-classic",
+      "name": "Neko Mint",
+      "author": "NekoCraft",
+      "file": "skins/neko-classic.png",
+      "model": "classic",
+      "tags": ["кот", "мятный", "классика"],
+      "downloads": 0
+    },
+    {
+      "id": "sakura-slim",
+      "name": "Sakura",
+      "author": "NekoCraft",
+      "file": "skins/sakura-slim.png",
+      "model": "slim",
+      "tags": ["сакура", "slim", "розовый"],
+      "downloads": 0
+    }
+  ],
+  "capes": [
+    {
+      "id": "mint-cat",
+      "name": "Mint Cat",
+      "author": "NekoCraft",
+      "file": "capes/mint-cat.png",
+      "tags": ["кот", "мятный"],
+      "downloads": 0
+    },
+    {
+      "id": "night-sky",
+      "name": "Night Sky",
+      "author": "NekoCraft",
+      "file": "capes/night-sky.png",
+      "tags": ["ночь", "звёзды"],
+      "downloads": 0
+    }
+  ]
+}

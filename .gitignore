@@ -1,0 +1,37 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+artifacts/
+publish/
+*.nupkg
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+*_wpftmp.csproj
+
+# Tests / screenshots / temporary files
+TestResults/
+shots/
+.tmp/
+*.tmp
+*.log
+
+# Local secrets and runtime data (never commit)
+github.json
+accounts.json
+settings.json
+profile.json
+secrets.json
+.env
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

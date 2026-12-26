@@ -1,0 +1,45 @@
+<UserControl x:Class="NekoCraft.Launcher.Controls.LaunchButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root"
+             Height="64" Cursor="Hand" SnapsToDevicePixels="True">
+    <Grid>
+        <Border x:Name="Plate" CornerRadius="16" Background="{DynamicResource AccentGradientHorizontalBrush}">
+            <Grid ClipToBounds="True">
+                <Border x:Name="Shine" Background="#18FFFFFF" Opacity="0" CornerRadius="16"/>
+                <Border CornerRadius="16" BorderBrush="#33FFFFFF" BorderThickness="1" IsHitTestVisible="False"/>
+                <Grid Margin="14,0,18,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="38" Height="38" CornerRadius="19" Background="#2B06140F" VerticalAlignment="Center">
+                        <Path x:Name="PlayIcon" Data="{StaticResource IconPlay}" Fill="{DynamicResource OnAccentBrush}"
+                              Width="16" Height="16" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="TitleText" Text="Играть"
+                                   FontFamily="{StaticResource DisplayFont}" FontSize="16.5" FontWeight="ExtraBold"
+                                   Foreground="{DynamicResource OnAccentBrush}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="SubtitleText" Text="Minecraft"
+                                   FontSize="11" FontWeight="Medium" Foreground="#B806140F" Margin="0,1,0,0"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Path Grid.Column="2" Data="{StaticResource IconArrowRight}" Width="17" Height="17" Stretch="Uniform"
+                          Fill="{DynamicResource OnAccentBrush}" Opacity="0.7" VerticalAlignment="Center"/>
+                </Grid>
+                <ProgressBar x:Name="Progress" Height="4" VerticalAlignment="Bottom"
+                             Background="#2B06140F" Foreground="#E606140F" Visibility="Collapsed"/>
+            </Grid>
+        </Border>
+        <Button x:Name="HitButton" Background="Transparent" BorderThickness="0" Cursor="Hand"
+                FocusVisualStyle="{x:Null}" Click="HitButton_Click">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent"/>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+    </Grid>
+</UserControl>

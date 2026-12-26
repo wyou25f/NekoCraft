@@ -1,0 +1,195 @@
+<controls:DialogBase x:Class="NekoCraft.Launcher.Dialogs.InstanceSettingsDialog"
+                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:controls="clr-namespace:NekoCraft.Launcher.Controls">
+    <Border Style="{StaticResource DialogCardStyle}">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="HeaderIcon" Width="48" Height="48" CornerRadius="15"
+                        Background="{StaticResource InstanceGradient0}" VerticalAlignment="Top">
+                    <TextBlock x:Name="HeaderInitials" Text="MC" FontFamily="{StaticResource DisplayFont}"
+                               FontSize="17" FontWeight="Bold" Foreground="#F0FFFA"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="13,0,10,0" VerticalAlignment="Center">
+                    <TextBlock Text="Настройки сборки" Style="{StaticResource DialogTitleStyle}" FontSize="21"/>
+                    <TextBlock x:Name="HeaderVersionText" Text="Minecraft" FontSize="10.5"
+                               Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"/>
+                </StackPanel>
+                <Button Grid.Column="2" Style="{StaticResource SmallIconButtonStyle}" Width="30" Height="30"
+                        VerticalAlignment="Top" Click="Close_Click" ToolTip="Закрыть">
+                    <Path Data="{StaticResource IconClose}" Width="10" Height="10" Stretch="Uniform"
+                          Fill="{StaticResource TextMutedBrush}"/>
+                </Button>
+            </Grid>
+
+            <Border Height="1" Background="{StaticResource DividerBrush}" Margin="0,16,0,14"/>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          MaxHeight="532" Focusable="False" Padding="0,0,4,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="218"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="НАЗВАНИЕ" Style="{StaticResource FormLabelStyle}"/>
+                            <TextBox x:Name="NameBox" MaxLength="32" Tag="Название сборки"
+                                     TextChanged="NameBox_TextChanged"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="ВЕРСИЯ" Style="{StaticResource FormLabelStyle}"/>
+                            <Border Height="42" Background="#0E1420" BorderBrush="{StaticResource StrokeBrush}"
+                                    BorderThickness="1" CornerRadius="12" Padding="13,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="VersionText" Text="1.21.4" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <Border x:Name="LoaderBadge" Background="{DynamicResource AccentGhostBrush}"
+                                            CornerRadius="6" Padding="6,2" Margin="7,0,0,0">
+                                        <TextBlock x:Name="LoaderText" Text="Vanilla" FontSize="8.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="ЗАМЕТКА" Style="{StaticResource FormLabelStyle}" Margin="2,14,0,7"/>
+                    <TextBox x:Name="NoteBox" MaxLength="180" AcceptsReturn="True" Height="62"
+                             Tag="Пара слов о сборке для себя" TextWrapping="Wrap"/>
+
+                    <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource StrokeSoftBrush}"
+                            BorderThickness="1" CornerRadius="14" Padding="15" Margin="0,15,0,0">
+                        <StackPanel>
+                            <CheckBox x:Name="MemoryOverrideCheck" Content="Своя память для этой сборки"
+                                      Checked="MemoryOverride_Changed" Unchecked="MemoryOverride_Changed"/>
+                            <Grid Margin="0,9,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid>
+                                    <TextBlock x:Name="MemoryValueText" Text="4 ГБ" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentBrush}" FontFamily="{StaticResource DisplayFont}"/>
+                                    <TextBlock Text="Цель: не больше половины ОЗУ" FontSize="9.5"
+                                               Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                                <Slider x:Name="MemorySlider" Grid.Row="1" Margin="0,4,0,0" IsSnapToTickEnabled="True"
+                                        TickFrequency="256" ValueChanged="MemorySlider_ValueChanged"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource StrokeSoftBrush}"
+                            BorderThickness="1" CornerRadius="14" Padding="15" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Java для запуска" Style="{StaticResource FormLabelStyle}" Margin="2,0,0,7"/>
+                            <ComboBox x:Name="JavaCombo" Height="42" SelectionChanged="JavaCombo_SelectionChanged">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="9.5"
+                                                       Foreground="{StaticResource TextMutedBrush}"
+                                                       VerticalAlignment="Center" Margin="9,0,0,0"
+                                                       TextTrimming="CharacterEllipsis" MaxWidth="330"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock x:Name="JavaHintText" Text="Java подберётся автоматически под версию игры."
+                                       FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" Margin="2,6,0,0"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource StrokeSoftBrush}"
+                            BorderThickness="1" CornerRadius="14" Padding="15" Margin="0,12,0,0">
+                        <StackPanel>
+                            <CheckBox x:Name="JvmOverrideCheck" Content="Свои JVM-аргументы"
+                                      Checked="JvmOverride_Changed" Unchecked="JvmOverride_Changed"/>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="218"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="PresetCombo" Height="40"
+                                          SelectionChanged="PresetCombo_SelectionChanged">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock x:Name="JvmGlobalHint" Grid.Column="1" Margin="12,0,0,0"
+                                           Text="Используются глобальные настройки из раздела «Настройки»."
+                                           FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock x:Name="PresetDescriptionText" Text="" FontSize="9.5"
+                                       Foreground="{StaticResource TextMutedBrush}" Margin="2,7,0,0"
+                                       TextWrapping="Wrap"/>
+                            <TextBox x:Name="ArgsBox" Height="98" Margin="0,9,0,0" AcceptsReturn="True"
+                                     TextWrapping="Wrap" FontFamily="{StaticResource MonoFont}" FontSize="10.5"
+                                     VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
+                                     TextChanged="ArgsBox_TextChanged"/>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Margin="0,15,0,2">
+                        <TextBlock Text="ЦВЕТ ИКОНКИ" Style="{StaticResource FormLabelStyle}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="Icon0" Style="{StaticResource AccentSwatchStyle}" Tag="0"
+                                         Background="{StaticResource InstanceGradient0}" GroupName="instanceIcon"
+                                         Checked="Icon_Checked" Width="38" Height="38"/>
+                            <RadioButton x:Name="Icon1" Style="{StaticResource AccentSwatchStyle}" Tag="1"
+                                         Background="{StaticResource InstanceGradient1}" GroupName="instanceIcon"
+                                         Checked="Icon_Checked" Width="38" Height="38"/>
+                            <RadioButton x:Name="Icon2" Style="{StaticResource AccentSwatchStyle}" Tag="2"
+                                         Background="{StaticResource InstanceGradient2}" GroupName="instanceIcon"
+                                         Checked="Icon_Checked" Width="38" Height="38"/>
+                            <RadioButton x:Name="Icon3" Style="{StaticResource AccentSwatchStyle}" Tag="3"
+                                         Background="{StaticResource InstanceGradient3}" GroupName="instanceIcon"
+                                         Checked="Icon_Checked" Width="38" Height="38"/>
+                            <RadioButton x:Name="Icon4" Style="{StaticResource AccentSwatchStyle}" Tag="4"
+                                         Background="{StaticResource InstanceGradient4}" GroupName="instanceIcon"
+                                         Checked="Icon_Checked" Width="38" Height="38"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock x:Name="ErrorText" Text="" FontSize="10.5" Foreground="{StaticResource DangerBrush}"
+                               Margin="2,10,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Style="{StaticResource DialogFooterStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="FooterNote" Text="Изменения применятся к новой сессии игры."
+                           FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource TonalButtonStyle}" Height="40" Content="Отмена"
+                        Click="Cancel_Click"/>
+                <Button x:Name="SaveButton" Grid.Column="3" Style="{StaticResource AccentButtonStyle}" Height="40"
+                        Padding="24,0" Click="Save_Click">
+                    <TextBlock x:Name="SaveButtonText" Text="Сохранить"/>
+                </Button>
+            </Grid>
+        </StackPanel>
+    </Border>
+</controls:DialogBase>

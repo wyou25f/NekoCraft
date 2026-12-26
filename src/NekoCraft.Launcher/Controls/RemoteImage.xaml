@@ -1,0 +1,17 @@
+<UserControl x:Class="NekoCraft.Launcher.Controls.RemoteImage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root"
+             ClipToBounds="True">
+    <Grid>
+        <Border x:Name="FallbackBox" Background="{StaticResource Surface3Brush}" CornerRadius="{Binding CornerRadius, ElementName=Root}">
+            <TextBlock x:Name="FallbackLabel" Text="N"
+                       FontFamily="{StaticResource DisplayFont}"
+                       FontSize="{Binding FallbackFontSize, ElementName=Root}"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <Image x:Name="ImageHost" Stretch="UniformToFill" Opacity="0"/>
+    </Grid>
+</UserControl>

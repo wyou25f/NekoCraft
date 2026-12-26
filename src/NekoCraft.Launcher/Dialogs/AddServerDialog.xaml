@@ -1,0 +1,86 @@
+<controls:DialogBase x:Class="NekoCraft.Launcher.Dialogs.AddServerDialog"
+                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:controls="clr-namespace:NekoCraft.Launcher.Controls">
+    <Border Style="{StaticResource DialogCardStyle}">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="46" Height="46" CornerRadius="15" Background="{DynamicResource AccentGhostBrush}"
+                        BorderBrush="{DynamicResource AccentSoftBrush}" BorderThickness="1">
+                    <Path Data="{StaticResource IconServer}" Width="21" Height="21" Stretch="Uniform"
+                          Fill="{DynamicResource AccentBrush}"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="13,0,10,0" VerticalAlignment="Center">
+                    <TextBlock Text="Добавить сервер" Style="{StaticResource DialogTitleStyle}"/>
+                    <TextBlock Text="Сервер появится в списке — можно сразу проверить пинг."
+                               Style="{StaticResource DialogBodyStyle}" Margin="0,3,0,0"/>
+                </StackPanel>
+                <Button Grid.Column="2" Style="{StaticResource SmallIconButtonStyle}" Width="30" Height="30"
+                        VerticalAlignment="Top" Click="Close_Click" ToolTip="Закрыть">
+                    <Path Data="{StaticResource IconClose}" Width="10" Height="10" Stretch="Uniform"
+                          Fill="{StaticResource TextMutedBrush}"/>
+                </Button>
+            </Grid>
+
+            <Border Height="1" Background="{StaticResource DividerBrush}" Margin="0,18,0,18"/>
+
+            <TextBlock Text="НАЗВАНИЕ" Style="{StaticResource FormLabelStyle}"/>
+            <TextBox x:Name="NameBox" MaxLength="32" Tag="Например, «Друзья»"/>
+
+            <TextBlock Text="АДРЕС СЕРВЕРА" Style="{StaticResource FormLabelStyle}" Margin="2,16,0,7"/>
+            <TextBox x:Name="AddressBox" MaxLength="120" Tag="play.example.net или play.example.net:25565"
+                     TextChanged="AddressBox_TextChanged"/>
+            <TextBlock Text="Можно указать порт через двоеточие. По умолчанию используется 25565."
+                       FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="2,5,0,0"/>
+
+            <Border x:Name="CheckPanel" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource StrokeSoftBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,14,0,0"
+                    Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="CheckIconBox" Width="30" Height="30" CornerRadius="9"
+                            Background="{StaticResource WarningSoftBrush}">
+                        <Path x:Name="CheckIcon" Data="{StaticResource IconRefresh}" Width="13" Height="13"
+                              Stretch="Uniform" Fill="{StaticResource WarningBrush}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="CheckTitle" Text="Проверяем сервер…" FontSize="11.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock x:Name="CheckDetail" Text="" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
+                                   Margin="0,2,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TextBlock x:Name="ErrorText" Text="" FontSize="10.5" Foreground="{StaticResource DangerBrush}"
+                       Margin="2,12,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+
+            <Grid Style="{StaticResource DialogFooterStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Поддерживаются Java-серверы Minecraft."
+                           FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                <Button x:Name="TestButton" Grid.Column="1" Style="{StaticResource TonalButtonStyle}" Height="40"
+                        Content="Проверить" Click="TestServer_Click"/>
+                <Button Grid.Column="3" Style="{StaticResource TonalButtonStyle}" Height="40" Content="Отмена"
+                        Click="Cancel_Click"/>
+                <Button Grid.Column="5" Style="{StaticResource AccentButtonStyle}" Height="40" Padding="22,0"
+                        Content="Добавить" Click="Add_Click"/>
+            </Grid>
+        </StackPanel>
+    </Border>
+</controls:DialogBase>
