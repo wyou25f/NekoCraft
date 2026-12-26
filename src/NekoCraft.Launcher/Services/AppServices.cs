@@ -57,6 +57,7 @@ public sealed class AppServices
         await Accounts.LoadAsync();
         await GitHub.LoadAsync();
         await NekoId.LoadAsync();
+        NekoId.StartBackgroundSync();
         await Profile.LoadAsync();
         await Instances.LoadAsync();
         await Servers.LoadAsync();

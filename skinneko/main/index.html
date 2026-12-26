@@ -171,8 +171,9 @@
     background: radial-gradient(260px 200px at 50% 25%, #ffffff 0%, transparent 70%), linear-gradient(180deg, #f7f9fb, #edf1f5);
   }
   .item .preview canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  .item .preview canvas.live-view { position: absolute; inset: 0; z-index: 1; }
   .item .preview canvas:active { cursor: grabbing; }
-  .item .preview .badge { position: absolute; left: 11px; top: 11px; }
+  .item .preview .badge { position: absolute; left: 11px; top: 11px; z-index: 2; }
   .item .preview img.cape {
     width: 168px; height: auto; image-rendering: pixelated; position: absolute; left: 50%; top: 50%;
     transform: translate(-50%, -50%); filter: drop-shadow(0 10px 14px rgba(16, 24, 40, .18));
@@ -578,6 +579,7 @@
   </div>
 </dialog>
 
+<script src="skinview3d.bundle.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

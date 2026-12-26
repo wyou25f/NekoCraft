@@ -200,10 +200,9 @@ function buildModel(slim) {
 }
 
 /**
- * 3D-просмотрщик скина. canvas растягивается по CSS, рендер идёт в 2D-контекст:
- * перспектива, освещение, второй слой (шляпа/куртка/рукава/штанины), вращение мышью.
+ * Запасной программный 3D-рендер на 2D canvas (используется, только если WebGL/skinview3d недоступны).
  */
-function mountSkinView(canvas, opts = {}) {
+function mountSoftSkinView(canvas, opts = {}) {
   const ctx = canvas.getContext('2d');
   const homeYaw = opts.yaw ?? -0.48;
   const homePitch = opts.pitch ?? 0.1;
@@ -398,6 +397,346 @@ function mountSkinView(canvas, opts = {}) {
 
   ensureLoop();
   return { setImage, setAuto, clearView, destroy, render };
+}
+
+// =====================================================================
+//  3D-просмотрщик скинов на skinview3d (WebGL: перспектива, FXAA, анимация)
+//  Публичный API тот же: mountSkinView(canvas, { auto, yaw, zoom, bg })
+// =====================================================================
+
+const SKIN_BG = '#edf2f4';
+let skinWebGLProbe = null;
+
+function skinWebGLReady() {
+  if (skinWebGLProbe !== null) return skinWebGLProbe;
+  try {
+    skinWebGLProbe = !!(window.skinview3d && typeof window.skinview3d.SkinViewer === 'function' &&
+      document.createElement('canvas').getContext('webgl'));
+  } catch { skinWebGLProbe = false; }
+  return skinWebGLProbe;
+}
+
+function mountWebGLSkinView(canvas, opts = {}) {
+  const sv = window.skinview3d;
+  const viewer = new sv.SkinViewer({
+    canvas,
+    width: 300,
+    height: 340,
+    zoom: opts.zoom ?? 0.84,
+    fov: 45,
+    background: opts.bg || SKIN_BG,
+    preserveDrawingBuffer: true,
+    renderPaused: true
+  });
+  const initialYaw = opts.yaw ?? -0.55;
+  viewer.autoRotateSpeed = 0.55;
+  viewer.playerWrapper.rotation.y = initialYaw;
+  if (viewer.controls) {
+    viewer.controls.enableZoom = false;
+    viewer.controls.enablePan = false;
+  }
+
+  const st = { auto: !!opts.auto, hover: false, drag: false, dead: false };
+  let kickLeft = 0, kickRaf = 0;
+
+  function active() { return st.auto || st.hover || st.drag; }
+  function cancelKick() {
+    if (kickRaf) cancelAnimationFrame(kickRaf);
+    kickRaf = 0; kickLeft = 0;
+  }
+  function syncLoop() {
+    if (st.dead) return;
+    if (active()) {
+      cancelKick();
+      viewer.autoRotate = true;
+      viewer.autoRotateSpeed = st.auto ? 0.55 : 0.8;
+      if (viewer.renderPaused) viewer.renderPaused = false;
+    } else {
+      viewer.autoRotate = false;
+      if (!viewer.renderPaused) viewer.renderPaused = true;
+    }
+  }
+  function kick(frames) {
+    if (st.dead) return;
+    try { viewer.animation = new sv.IdleAnimation(); } catch { /* ignored */ }
+    if (active()) { viewer.autoRotate = true; if (viewer.renderPaused) viewer.renderPaused = false; return; }
+    viewer.autoRotate = false;
+    if (viewer.renderPaused) viewer.renderPaused = false;
+    kickLeft = Math.max(kickLeft, frames || 2);
+    if (!kickRaf) {
+      const step = () => {
+        kickRaf = 0;
+        if (st.dead) return;
+        if (active()) { kickLeft = 0; return; }
+        kickLeft--;
+        if (kickLeft <= 0) {
+          viewer.autoRotate = false;
+          viewer.renderPaused = true;
+          return;
+        }
+        kickRaf = requestAnimationFrame(step);
+      };
+      kickRaf = requestAnimationFrame(step);
+    }
+  }
+
+  function resize() {
+    if (st.dead) return;
+    const r = canvas.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    const pr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(120, Math.round(r.width));
+    const h = Math.max(120, Math.round(r.height));
+    if (viewer.width !== w || viewer.height !== h || viewer.pixelRatio !== pr) {
+      viewer.pixelRatio = pr;
+      viewer.width = w;
+      viewer.height = h;
+      // skinview3d выставляет inline-размеры в px — возвращаем растяжение по CSS
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      if (active()) syncLoop(); else kick(2);
+    }
+  }
+
+  const onEnter = () => { st.hover = true; syncLoop(); };
+  const onLeave = () => { st.hover = false; syncLoop(); };
+  const onStart = () => { st.drag = true; syncLoop(); };
+  const onEnd = () => { st.drag = false; syncLoop(); };
+  if (opts.hover !== false) canvas.addEventListener('pointerenter', onEnter);
+  if (opts.hover !== false) canvas.addEventListener('pointerleave', onLeave);
+  try {
+    viewer.controls.addEventListener('start', onStart);
+    viewer.controls.addEventListener('end', onEnd);
+  } catch { /* ignored */ }
+
+  const onDbl = () => {
+    try {
+      viewer.resetCameraPose();
+      viewer.playerWrapper.rotation.y = initialYaw;
+      kick(2);
+    } catch { /* ignored */ }
+  };
+  canvas.addEventListener('dblclick', onDbl);
+
+  function setImage(image, slim) {
+    if (st.dead || !image) return Promise.resolve();
+    try {
+      viewer.resetCape();
+      const p = viewer.loadSkin(image, { model: slim ? 'slim' : 'default' });
+      if (p && typeof p.then === 'function') {
+        return p.then(() => { kick(3); }).catch(() => { kick(2); });
+      }
+      kick(3);
+    } catch { kick(2); }
+    return Promise.resolve();
+  }
+  function setCape(image) {
+    if (st.dead || !image) return Promise.resolve();
+    try {
+      const p = viewer.loadCape(image, { backEquipment: 'cape' });
+      if (p && typeof p.then === 'function') {
+        return p.then(() => { kick(3); }).catch(() => { kick(2); });
+      }
+      kick(3);
+    } catch { kick(2); }
+    return Promise.resolve();
+  }
+  function resetCape() {
+    if (st.dead) return;
+    try { viewer.resetCape(); kick(2); } catch { /* ignored */ }
+  }
+  function setYaw(y) {
+    if (st.dead) return;
+    try { viewer.playerWrapper.rotation.y = y; kick(2); } catch { /* ignored */ }
+  }
+  function setAuto(value) {
+    st.auto = !!value;
+    syncLoop();
+  }
+  function clearView() {
+    try { viewer.resetSkin(); } catch { /* ignored */ }
+    kick(2);
+  }
+  function render() { kick(2); }
+  function destroy() {
+    if (st.dead) return;
+    st.dead = true;
+    cancelKick();
+    canvas.removeEventListener('pointerenter', onEnter);
+    canvas.removeEventListener('pointerleave', onLeave);
+    canvas.removeEventListener('dblclick', onDbl);
+    try {
+      viewer.controls.removeEventListener('start', onStart);
+      viewer.controls.removeEventListener('end', onEnd);
+    } catch { /* ignored */ }
+    if (ro) ro.disconnect();
+    try { viewer.dispose(); } catch { /* ignored */ }
+  }
+
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+  if (ro) ro.observe(canvas);
+  else window.addEventListener('resize', resize);
+
+  resize();
+  if (st.auto) syncLoop(); else kick(2);
+
+  return { setImage, setCape, resetCape, setYaw, setAuto, clearView, destroy, render };
+}
+
+function mountSkinView(canvas, opts = {}) {
+  if (skinWebGLReady()) {
+    try { return mountWebGLSkinView(canvas, opts); }
+    catch (err) {
+      try { console.warn('SkinNeko WebGL 3D недоступен, включаю запасной рендер:', err); } catch { /* ignored */ }
+      skinWebGLProbe = false;
+    }
+  }
+  return mountSoftSkinView(canvas, opts);
+}
+
+// Общий WebGL-рендер для статичных превью в каталоге (один контекст на все карточки)
+const skinThumbs = { viewer: null, queue: Promise.resolve() };
+
+// Манекен для 3D-показа плащей (классическая раскладка 64×64, спокойные тона)
+let mannequinPromise = null;
+function getMannequinImage() {
+  if (mannequinPromise) return mannequinPromise;
+  mannequinPromise = new Promise((resolve) => {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    const rect = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+    rect(0, 0, 32, 16, '#eef3f7');   // голова
+    rect(16, 16, 24, 16, '#d5e0ea'); // корпус
+    rect(40, 16, 16, 16, '#d5e0ea'); // правая рука
+    rect(32, 48, 16, 16, '#d5e0ea'); // левая рука
+    rect(0, 16, 16, 16, '#bccad9');  // правая нога
+    rect(16, 48, 16, 16, '#bccad9'); // левая нога
+    // лёгкие тени, чтобы манекен не был плоским пятном
+    g.fillStyle = 'rgba(92, 112, 134, .16)';
+    g.fillRect(0, 15, 32, 1);
+    g.fillRect(0, 31, 16, 1);
+    g.fillRect(40, 31, 16, 1);
+    g.fillRect(16, 63, 16, 1);
+    g.fillRect(32, 63, 16, 1);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(img);
+    img.src = c.toDataURL('image/png');
+  });
+  return mannequinPromise;
+}
+
+function renderThumbOnViewer(canvas, yaw, setup) {
+  if (!skinWebGLReady()) return Promise.resolve();
+  const sv = window.skinview3d;
+  skinThumbs.queue = skinThumbs.queue.then(async () => {
+    if (!canvas.isConnected) return;
+    if (!skinThumbs.viewer) {
+      const c = document.createElement('canvas');
+      const v = new sv.SkinViewer({
+        canvas: c,
+        width: 320,
+        height: 360,
+        zoom: 0.84,
+        fov: 45,
+        background: SKIN_BG,
+        preserveDrawingBuffer: true,
+        renderPaused: true
+      });
+      if (v.controls) v.controls.enabled = false;
+      v.autoRotate = false;
+      skinThumbs.viewer = v;
+    }
+    const v = skinThumbs.viewer;
+    const r = canvas.getBoundingClientRect();
+    const cssW = Math.max(140, Math.round(r.width || 300));
+    const cssH = Math.max(140, Math.round(r.height || 360));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    v.pixelRatio = dpr;
+    v.width = cssW;
+    v.height = cssH;
+    v.playerWrapper.rotation.set(0, yaw, 0);
+    v.playerObject.position.set(0, 0, 0);
+    v.playerObject.rotation.set(0, 0, 0);
+    try { v.animation = new sv.IdleAnimation(); } catch { /* ignored */ }
+    v.renderPaused = false;
+    await setup(v, sv);
+    await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+    v.renderPaused = true;
+    if (!canvas.isConnected) return;
+    const bw = v.canvas.width, bh = v.canvas.height;
+    if (!bw || !bh) return;
+    canvas.width = bw;
+    canvas.height = bh;
+    const g = canvas.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, bw, bh);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(v.canvas, 0, 0);
+  }).catch(() => {});
+  return skinThumbs.queue;
+}
+
+function renderSkinThumb(canvas, image, slim, opts = {}) {
+  if (!skinWebGLReady() || !image) return Promise.resolve();
+  return renderThumbOnViewer(canvas, opts.yaw ?? -0.55, async (v, sv) => {
+    try { v.resetCape(); } catch { /* ignored */ }
+    await v.loadSkin(image, { model: slim ? 'slim' : 'default' });
+  });
+}
+
+// Плащ показываем на манекене со спины — так видно, как он выглядит в игре
+const CAPE_BACK_YAW = Math.PI - 0.42;
+function renderCapeThumb(canvas, capeImage, opts = {}) {
+  if (!skinWebGLReady() || !capeImage) return Promise.resolve();
+  return renderThumbOnViewer(canvas, opts.yaw ?? CAPE_BACK_YAW, async (v) => {
+    const mannequin = await getMannequinImage();
+    await v.loadSkin(mannequin, { model: 'default' });
+    await v.loadCape(capeImage, { backEquipment: 'cape' });
+  });
+}
+
+// Один общий «живой» 3D-просмотрщик для карточек при наведении (без утечки WebGL-контекстов)
+const skinHover = { view: null, canvas: null, host: null, token: 0 };
+
+function startCardHover(preview, url, slim, isCape) {
+  if (!skinWebGLReady()) return;
+  if (!skinHover.view) {
+    const c = document.createElement('canvas');
+    c.className = 'live-view';
+    skinHover.canvas = c;
+    skinHover.view = mountSkinView(c, { yaw: isCape ? CAPE_BACK_YAW : -0.55, auto: false, hover: false, bg: SKIN_BG, zoom: 0.84 });
+  }
+  if (skinHover.host && skinHover.host !== preview) stopCardHover(skinHover.host);
+  skinHover.host = preview;
+  preview.appendChild(skinHover.canvas);
+  skinHover.view.setAuto(true);
+  const view = skinHover.view;
+  if (view.setYaw) view.setYaw(isCape ? CAPE_BACK_YAW : -0.55);
+  const token = ++skinHover.token;
+  loadImage(url).then(async (img) => {
+    if (token !== skinHover.token || skinHover.view !== view) return;
+    if (isCape) {
+      const mannequin = await getMannequinImage();
+      if (token !== skinHover.token) return;
+      if (view.resetCape) view.resetCape();
+      await view.setImage(mannequin, false);
+      if (token !== skinHover.token) return;
+      if (view.setCape) view.setCape(img);
+    } else {
+      if (view.resetCape) view.resetCape();
+      view.setImage(img, slim);
+    }
+  }).catch(() => {});
+}
+
+function stopCardHover(preview) {
+  if (skinHover.host !== preview) return;
+  skinHover.token++;
+  if (skinHover.canvas && skinHover.canvas.parentNode === preview) preview.removeChild(skinHover.canvas);
+  skinHover.host = null;
+  if (skinHover.view) skinHover.view.setAuto(false);
 }
 
 // =====================================================================
@@ -924,9 +1263,10 @@ function renderWorkList(kind, items, host) {
     const el = document.createElement('div');
     el.className = 'work';
     const isCape = kind === 'capes';
+    const showCanvas = !isCape || skinWebGLReady();
     const src = item.dataUrl || item.url || '';
     el.innerHTML =
-      '<div class="thumb">' + (isCape ? '<img alt="">' : '<canvas></canvas>') + '</div>' +
+      '<div class="thumb">' + (showCanvas ? '<canvas></canvas>' : '<img alt="">') + '</div>' +
       '<div class="wname"><span>' + esc(item.name || (isCape ? 'Плащ' : 'Скин')) + '</span></div>' +
       '<div class="wsub">' + (isCape ? 'плащ' : esc(item.model || 'classic')) + '</div>' +
       '<div class="wbtns">' +
@@ -935,13 +1275,19 @@ function renderWorkList(kind, items, host) {
         '<button type="button" class="btn ghost sm" data-act="del" title="Удалить" style="flex:0 0 auto;padding:6px 9px">✕</button>' +
       '</div>';
     const thumb = el.querySelector('.thumb');
-    if (isCape) {
+    if (isCape && !skinWebGLReady()) {
       const im = thumb.querySelector('img');
       im.src = src;
+    } else if (isCape) {
+      const canvas = thumb.querySelector('canvas');
+      loadImage(src).then((img) => { if (canvas.isConnected) renderCapeThumb(canvas, img); }).catch(() => {});
     } else {
       const canvas = thumb.querySelector('canvas');
-      const view = mountSkinView(canvas, { yaw: -0.48 });
-      loadImage(src).then((img) => view.setImage(img, String(item.model).toLowerCase() === 'slim')).catch(() => {});
+      const isSlim = String(item.model).toLowerCase() === 'slim';
+      loadImage(src).then((img) => {
+        if (skinWebGLReady()) renderSkinThumb(canvas, img, isSlim, { yaw: -0.5 });
+        else mountSoftSkinView(canvas, { yaw: -0.48 }).setImage(img, isSlim);
+      }).catch(() => {});
     }
     el.querySelector('[data-act="pub"]').onclick = () => {
       if (hooks.queuePublish) hooks.queuePublish(kind, item);
@@ -1082,7 +1428,7 @@ function makeItemCard(item, kind, branch) {
   el.innerHTML =
     '<div class="preview">' +
       '<span class="badge' + (branch === 'offline' ? ' offline' : '') + '">' + branch + '</span>' +
-      (isCape ? '<img class="cape" alt="">' : '<canvas></canvas>') +
+      (isCape && !skinWebGLReady() ? '<img class="cape" alt="">' : '<canvas></canvas>') +
     '</div>' +
     '<div class="meta">' +
       '<div class="name">' + esc(item.name || item.id || 'Без названия') + '</div>' +
@@ -1096,18 +1442,43 @@ function makeItemCard(item, kind, branch) {
 
   const preview = el.querySelector('.preview');
   if (isCape) {
-    const im = preview.querySelector('img');
-    im.src = url;
-    im.alt = item.name || 'Плащ';
+    if (skinWebGLReady()) {
+      const canvas = preview.querySelector('canvas');
+      loadImage(url).then((img) => {
+        if (canvas.isConnected) renderCapeThumb(canvas, img);
+      }).catch(() => {});
+      preview.addEventListener('pointerenter', () => startCardHover(preview, url, false, true));
+      preview.addEventListener('pointerleave', () => stopCardHover(preview));
+    } else {
+      const im = preview.querySelector('img.cape');
+      im.src = url;
+      im.alt = item.name || 'Плащ';
+    }
   } else {
     const canvas = preview.querySelector('canvas');
-    const view = mountSkinView(canvas, { yaw: -0.55, pitch: 0.08 });
-    loadImage(url).then((img) => view.setImage(img, model === 'slim')).catch(() => {});
-    canvas.addEventListener('pointerenter', () => view.setAuto(true));
-    canvas.addEventListener('pointerleave', () => view.setAuto(false));
+    const isSlim = model === 'slim';
+    if (skinWebGLReady()) {
+      loadImage(url).then((img) => {
+        if (canvas.isConnected) renderSkinThumb(canvas, img, isSlim, { yaw: -0.55 });
+      }).catch(() => {});
+      preview.addEventListener('pointerenter', () => startCardHover(preview, url, isSlim, false));
+      preview.addEventListener('pointerleave', () => stopCardHover(preview));
+    } else {
+      const view = mountScriptFallbackView(canvas);
+      loadImage(url).then((img) => view.setImage(img, isSlim)).catch(() => {});
+      canvas.addEventListener('pointerenter', () => view.setAuto(true));
+      canvas.addEventListener('pointerleave', () => view.setAuto(false));
+    }
   }
   copyButton(el.querySelector('[data-copy]'), url);
   return el;
+}
+
+function mountScriptFallbackView(canvas) {
+  const view = mountSoftSkinView(canvas, { yaw: -0.55, pitch: 0.08 });
+  canvas.addEventListener('pointerenter', () => view.setAuto(true));
+  canvas.addEventListener('pointerleave', () => view.setAuto(false));
+  return view;
 }
 
 async function renderCatalog() {
@@ -1562,10 +1933,19 @@ async function refreshPubPreview() {
   try {
     const img = await loadImage(src.dataUrl);
     if (kind === 'capes') {
-      pubView.clearView();
       pubView.setAuto(false);
-      drawCapeOnCanvas($('pubPreview'), img);
+      if (skinWebGLReady() && pubView.setCape) {
+        const mannequin = await getMannequinImage();
+        if (pubView.setYaw) pubView.setYaw(CAPE_BACK_YAW);
+        await pubView.setImage(mannequin, false);
+        await pubView.setCape(img);
+      } else {
+        pubView.clearView();
+        drawCapeOnCanvas($('pubPreview'), img);
+      }
     } else {
+      if (pubView.resetCape) pubView.resetCape();
+      if (pubView.setYaw) pubView.setYaw(-0.45);
       pubView.setAuto(true);
       pubView.setImage(img, $('pubModel').value === 'slim');
     }

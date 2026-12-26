@@ -38,7 +38,7 @@
                 <Border Background="#0C77C7FF" BorderBrush="#2677C7FF" BorderThickness="1" CornerRadius="12"
                         Padding="11,9" Margin="0,14,0,0">
                     <TextBlock FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="15"
-                               Text="NekoID хранится только на этом компьютере: пароль — в виде PBKDF2-хэша, без отправки в сеть. Нет NekoID? Создайте его во вкладке «Регистрация» или войдите через GitHub / Microsoft."/>
+                               Text="NekoID хранится в облаке wyou25f/NekoID: в облачный репозиторий уходит только PBKDF2-хэш пароля, без открытого пароля. Нет NekoID? Создайте его во вкладке «Регистрация» или войдите через GitHub / Microsoft."/>
                 </Border>
             </StackPanel>
 

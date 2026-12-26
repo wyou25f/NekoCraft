@@ -226,15 +226,21 @@ public partial class AccountsPage : UserControl
         NekoIdSignOutButton.Visibility = active is null ? Visibility.Collapsed : Visibility.Visible;
         NekoIdCard.Visibility = Visibility.Visible;
 
+        var cloud = _services.NekoId;
+        NekoIdCloudStatusText.Text = cloud.CloudStatusLabel;
+        NekoIdCloudDetailText.Text = cloud.CloudMessage +
+            (cloud.HasCloudToken ? $" Источник токена: {cloud.CloudTokenSource}." : string.Empty) +
+            " Аккаунты NekoID из лаунчера и сайта SkinNeko общие.";
+
         if (active is null)
         {
             var gh = _services.GitHub.Session;
-            var registered = _services.NekoId.Accounts.Count;
+            var registered = cloud.Accounts.Count;
             NekoIdHintText.Text = gh is not null
-                ? $"GitHub уже подключён как {gh.Login}: кнопка «Войти через GitHub» привяжет его к NekoID без нового кода. Сохранённых NekoID: {registered}."
+                ? $"GitHub уже подключён как {gh.Login}: кнопка «Войти через GitHub» привяжет его к NekoID без нового кода. Для облака wyou25f/NekoID нужен доступ к приватному репозиторию (scope repo); если сессия старая — перевойдите через GitHub или укажите PAT ниже. Сохранённых NekoID: {registered}."
                 : registered > 0
-                    ? $"Сохранённых NekoID на компьютере: {registered}. Войдите по паролю, через GitHub или Microsoft."
-                    : "NekoID хранится локально на компьютере. Вход по паролю работает без интернета; GitHub и Microsoft привязываются через вход на их сайте.";
+                    ? $"Сохранённых NekoID на компьютере: {registered}. Войдите по паролю, через GitHub или Microsoft; для облака wyou25f/NekoID подключите GitHub или PAT ниже."
+                    : "NekoID хранится в облаке wyou25f/NekoID: вход по паролю, через GitHub или Microsoft. Чтобы синхронизация заработала, войдите через GitHub с доступом к приватному репозиторию или укажите PAT ниже.";
             return;
         }
 
@@ -259,6 +265,54 @@ public partial class AccountsPage : UserControl
         catch (Exception ex)
         {
             _services.Ui.ShowToast("Не удалось выйти из NekoID", ex.Message, ToastKind.Error);
+        }
+    }
+
+    private async void NekoIdCloudTokenSave_Click(object sender, RoutedEventArgs e)
+    {
+        var token = NekoIdCloudTokenBox.Password.Trim();
+        if (token.Length == 0)
+        {
+            _services.Ui.ShowToast("Нужен токен", "Вставьте fine-grained PAT с правом Contents: Read and write на wyou25f/NekoID.", ToastKind.Warning);
+            return;
+        }
+        try
+        {
+            await _services.NekoId.SetCloudTokenAsync(token);
+            NekoIdCloudTokenBox.Password = string.Empty;
+            var (pulled, pushed) = await _services.NekoId.SyncAsync();
+            _services.Ui.ShowToast("Облако NekoID подключено", $"Получено из wyou25f/NekoID: {pulled}, отправлено: {pushed}", ToastKind.Success);
+        }
+        catch (Exception ex)
+        {
+            NekoIdCloudTokenBox.Password = string.Empty;
+            _services.Ui.ShowToast("Не удалось подключить облако NekoID", ex.Message, ToastKind.Error);
+        }
+    }
+
+    private async void NekoIdCloudSync_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var (pulled, pushed) = await _services.NekoId.SyncAsync();
+            _services.Ui.ShowToast("NekoID синхронизирован", $"wyou25f/NekoID · получено {pulled}, отправлено {pushed}", ToastKind.Success);
+        }
+        catch (Exception ex)
+        {
+            _services.Ui.ShowToast("Не удалось синхронизировать NekoID", ex.Message, ToastKind.Error);
+        }
+    }
+
+    private async void NekoIdCloudTokenClear_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await _services.NekoId.ClearCloudTokenAsync();
+            _services.Ui.ShowToast("Токен облака удалён", "Сохранённый PAT очищен.", ToastKind.Info);
+        }
+        catch (Exception ex)
+        {
+            _services.Ui.ShowToast("Не удалось убрать токен", ex.Message, ToastKind.Error);
         }
     }
 

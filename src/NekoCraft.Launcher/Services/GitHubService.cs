@@ -61,7 +61,7 @@ public sealed class GitHubService
         request.Content = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["client_id"] = clientId,
-            ["scope"] = "public_repo"
+            ["scope"] = "repo"
         });
 
         try

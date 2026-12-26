@@ -11,6 +11,9 @@ public sealed class NekoIdAccount
     public string Mode { get; set; } = "offline";
     public string? PasswordSalt { get; set; }
     public string? PasswordHash { get; set; }
+    /// <summary>PBKDF2-SHA256 для облачных записей; null — старый локальный формат лаунчера.</summary>
+    public string? PasswordAlg { get; set; }
+    public int? PasswordIterations { get; set; }
     public string? GitHubLogin { get; set; }
     public string? MicrosoftUuid { get; set; }
     public string? MicrosoftName { get; set; }
@@ -48,4 +51,11 @@ public sealed class NekoIdState
     public int SchemaVersion { get; set; } = 1;
     public string? ActiveId { get; set; }
     public List<NekoIdAccount> Accounts { get; set; } = new();
+}
+
+/// <summary>Токен доступа к приватному репозиторию wyou25f/NekoID (fine-grained PAT).</summary>
+public sealed class NekoIdCloudToken
+{
+    public string Token { get; set; } = string.Empty;
+    public DateTime SavedUtc { get; set; } = DateTime.UtcNow;
 }

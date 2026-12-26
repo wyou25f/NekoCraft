@@ -78,7 +78,7 @@
                                 <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="NekoID" Style="{StaticResource CardTitleText}"/>
                                     <TextBlock x:Name="NekoIdSubtitle" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0"
-                                               Text="Единый профиль лаунчера: три способа входа — NekoID с паролем, GitHub или Microsoft."/>
+                                               Text="Единый профиль лаунчера в облаке wyou25f/NekoID: пароль (PBKDF2-хэш), GitHub или Microsoft."/>
                                 </StackPanel>
                             </StackPanel>
                             <Button x:Name="NekoIdSignOutButton" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -123,7 +123,7 @@
                                 </Button>
                             </WrapPanel>
                             <TextBlock x:Name="NekoIdHintText" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"
-                                       Text="NekoID хранится локально на компьютере. Вход по паролю работает без интернета; GitHub и Microsoft привязываются через вход на их сайте."/>
+                                       Text="NekoID хранится в облаке: приватный репозиторий wyou25f/NekoID (логин, режим, ник и PBKDF2-хэш пароля). GitHub и Microsoft привязываются через вход на их сайте."/>
                         </StackPanel>
 
                         <!-- вошли -->
@@ -185,6 +185,32 @@
                             </Grid>
                             <TextBlock x:Name="NekoIdWaysText" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="2,10,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
+
+                        <!-- Облако NekoID: приватный репозиторий wyou25f/NekoID -->
+                        <Border Background="#08FFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="ОБЛАКО NEKOID" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock x:Name="NekoIdCloudStatusText" HorizontalAlignment="Right" FontSize="10" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextSecondaryBrush}" Text="локально"/>
+                                </Grid>
+                                <TextBlock x:Name="NekoIdCloudDetailText" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"
+                                           TextWrapping="Wrap" Margin="0,5,0,0"
+                                           Text="Аккаунты NekoID хранятся в приватном репозитории wyou25f/NekoID (accounts.json): логин, режим, ник и PBKDF2-хэш пароля — без открытого пароля."/>
+                                <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                                    <PasswordBox x:Name="NekoIdCloudTokenBox" Width="280" Height="32" MinHeight="32" Padding="10,0"
+                                                 FontSize="11.5" MaxLength="400" VerticalAlignment="Center"/>
+                                    <Button x:Name="NekoIdCloudTokenSaveButton" Style="{StaticResource TonalButtonStyle}" Height="32" Padding="11,0"
+                                            Margin="8,0,0,0" Content="Сохранить токен" Click="NekoIdCloudTokenSave_Click"/>
+                                    <Button x:Name="NekoIdCloudSyncButton" Style="{StaticResource TonalButtonStyle}" Height="32" Padding="11,0"
+                                            Margin="6,0,0,0" Content="Синхронизировать" Click="NekoIdCloudSync_Click"/>
+                                    <Button x:Name="NekoIdCloudTokenClearButton" Style="{StaticResource TonalButtonStyle}" Height="32" Padding="11,0"
+                                            Margin="6,0,0,0" Content="Убрать токен" Click="NekoIdCloudTokenClear_Click"/>
+                                </StackPanel>
+                                <TextBlock FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                           Text="Обычно хватает входа через GitHub (нужен доступ к приватному репозиторию). Токен — только если GitHub-сессия без доступа: fine-grained PAT с правом Contents: Read and write на wyou25f/NekoID."/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </Border>
 

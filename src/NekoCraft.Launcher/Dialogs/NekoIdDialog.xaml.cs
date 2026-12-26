@@ -41,7 +41,7 @@ public partial class NekoIdDialog : DialogBase
         RegisterTab.Style = (Style)FindResource(register ? "AccentButtonStyle" : "TonalButtonStyle");
         TitleText.Text = register ? "Регистрация NekoID" : "Вход по NekoID";
         SubtitleText.Text = register
-            ? "NekoID, пароль и режим. Пароль хранится только как хэш на этом компьютере."
+            ? "NekoID, пароль и режим. Пароль хранится только как PBKDF2-хэш в облаке wyou25f/NekoID (или локально, пока облако не подключено)."
             : "Введите NekoID и пароль. Или закройте окно и войдите через GitHub / Microsoft.";
         OkText.Text = register ? "Создать NekoID" : "Войти";
         ErrorText.Visibility = Visibility.Collapsed;
