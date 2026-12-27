@@ -1,26 +1,25 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
+using Avalonia.Media.Imaging;
 
 namespace NekoCraft.Launcher.Services;
 
 public sealed class ImageCacheService
 {
     private readonly AppPaths _paths;
-    private readonly ConcurrentDictionary<string, Task<BitmapImage?>> _cache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, Task<Bitmap?>> _cache = new(StringComparer.OrdinalIgnoreCase);
 
     public ImageCacheService(AppPaths paths) => _paths = paths;
 
-    public Task<BitmapImage?> GetAsync(string? url, int decodeWidth = 1000)
+    public Task<Bitmap?> GetAsync(string? url, int decodeWidth = 1000)
     {
-        if (string.IsNullOrWhiteSpace(url)) return Task.FromResult<BitmapImage?>(null);
+        if (string.IsNullOrWhiteSpace(url)) return Task.FromResult<Bitmap?>(null);
         var key = decodeWidth + "|" + url;
         return _cache.GetOrAdd(key, _ => LoadAsync(url, decodeWidth));
     }
 
-    private async Task<BitmapImage?> LoadAsync(string url, int decodeWidth)
+    private async Task<Bitmap?> LoadAsync(string url, int decodeWidth)
     {
         try
         {
@@ -33,15 +32,7 @@ public sealed class ImageCacheService
                 await File.WriteAllBytesAsync(file, bytes);
             }
 
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-            bitmap.DecodePixelWidth = Math.Max(64, decodeWidth);
-            bitmap.UriSource = new Uri(file, UriKind.Absolute);
-            bitmap.EndInit();
-            bitmap.Freeze();
-            return bitmap;
+            return DecodeFile(file, decodeWidth);
         }
         catch
         {
@@ -49,7 +40,32 @@ public sealed class ImageCacheService
         }
     }
 
-    public static ImageSource? DecodeBase64Png(string? data)
+    private static Bitmap? DecodeFile(string file, int decodeWidth)
+    {
+        try
+        {
+            using var fs = File.OpenRead(file);
+            using var ms = new MemoryStream();
+            fs.CopyTo(ms);
+            ms.Position = 0;
+            try
+            {
+                var width = Math.Max(64, decodeWidth);
+                return Bitmap.DecodeToWidth(ms, width, BitmapInterpolationMode.MediumQuality);
+            }
+            catch
+            {
+                ms.Position = 0;
+                return new Bitmap(ms);
+            }
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public static Avalonia.Media.IImage? DecodeBase64Png(string? data)
     {
         if (string.IsNullOrWhiteSpace(data)) return null;
         try
@@ -59,14 +75,7 @@ public sealed class ImageCacheService
             var bytes = Convert.FromBase64String(raw);
             if (bytes.Length == 0 || bytes.Length > 2_000_000) return null;
             using var ms = new MemoryStream(bytes);
-            var bmp = new BitmapImage();
-            bmp.BeginInit();
-            bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.StreamSource = ms;
-            bmp.DecodePixelWidth = 128;
-            bmp.EndInit();
-            bmp.Freeze();
-            return bmp;
+            return Bitmap.DecodeToWidth(ms, 128);
         }
         catch
         {

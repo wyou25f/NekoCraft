@@ -1,13 +1,18 @@
 using System.Diagnostics;
 using System.IO;
-using System.Windows;
 using NekoCraft.Launcher.Models;
+using NekoCraft.Launcher.Views;
 
 namespace NekoCraft.Launcher.Services;
 
 /// <summary>Режим разработчика: --selftest [log] проверяет API, загрузку, создание и удаление сборки.</summary>
 public static class SelfTestRunner
 {
+    private sealed class SelfTestSkipException : Exception
+    {
+        public SelfTestSkipException(string message) : base(message) { }
+    }
+
     public static async Task<int> RunAsync(MainWindow window, string[] args)
     {
         var services = window.Services;
@@ -18,6 +23,7 @@ public static class SelfTestRunner
 
         window.Hide();
 
+        var warned = 0;
         async Task Check(string name, Func<Task<string>> body)
         {
             var started = DateTime.UtcNow;
@@ -26,6 +32,11 @@ public static class SelfTestRunner
                 var detail = await body();
                 var elapsed = (DateTime.UtcNow - started).TotalMilliseconds;
                 log.Add($"PASS  {name,-18} {elapsed,7:0} ms  {detail}");
+            }
+            catch (SelfTestSkipException ex)
+            {
+                warned++;
+                log.Add($"WARN  {name,-18} {ex.Message}");
             }
             catch (Exception ex)
             {
@@ -194,6 +205,28 @@ public static class SelfTestRunner
             if (search.Hits.Count == 0) throw new InvalidOperationException("Поиск Minecraft Inside пуст.");
             var first = search.Hits[0];
             return $"раздел {section.Hits.Count}, поиск {search.Hits.Count}, первая: {first.Title} ({first.Author})";
+        });
+
+        await Check("curseforge-search", async () =>
+        {
+            ModrinthSearchResult result;
+            try
+            {
+                result = await services.CurseForge.SearchAsync(new ModrinthSearchQuery
+                {
+                    Query = "jei",
+                    Kind = CatalogKind.Mod,
+                    GameVersion = "1.20.1",
+                    Loader = LoaderKind.Forge,
+                    Limit = 5
+                });
+            }
+            catch (CurseForgeException ex) when (ex.Message.Contains("403") || ex.Message.Contains("401"))
+            {
+                throw new SelfTestSkipException("API-ключ CurseForge отклонён сервером (403) — проверьте ключ в настройках.");
+            }
+            if (result.Hits.Count == 0) throw new InvalidOperationException("Поиск CurseForge пуст.");
+            return $"{result.TotalHits} совпадений, первый: {result.Hits[0].Title}";
         });
 
         await Check("instance-create", async () =>
@@ -685,7 +718,9 @@ public static class SelfTestRunner
             try { await services.Instances.SaveAsync(); } catch { /* ignored */ }
         }
 
-        log.Add(failed == 0 ? "RESULT: OK" : $"RESULT: FAILED ({failed})");
+        log.Add(failed == 0
+            ? (warned == 0 ? "RESULT: OK" : $"RESULT: OK ({warned} warn)")
+            : $"RESULT: FAILED ({failed})");
 
         var output = ResolveLogPath(services, args);
         try

@@ -1,0 +1,28 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:NekoCraft.Launcher.Controls"
+        x:Class="NekoCraft.Launcher.Dialogs.ConfirmDialog"
+        Title="Подтверждение" Width="472" SizeToContent="Height" KeyDown="Window_KeyDown">
+  <Grid Margin="24">
+    <Border Classes="dialogcard" Width="424" Padding="24,22,24,22">
+      <StackPanel Spacing="14">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <Border x:Name="IconChip" Width="40" Height="40" CornerRadius="11" Background="{StaticResource DangerSoftBrush}">
+            <c:Icon x:Name="IconGlyph" Glyph="alert-triangle" Width="20" Height="20"
+                    Foreground="{StaticResource DangerBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock x:Name="TitleText" Grid.Column="1" Classes="h2" FontSize="19" TextWrapping="Wrap" VerticalAlignment="Center"/>
+          <Button Grid.Column="2" Classes="iconbtn" Click="Cancel_Click" ToolTip.Tip="Закрыть (Esc)" VerticalAlignment="Top">
+            <c:Icon Glyph="x" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+          </Button>
+        </Grid>
+        <TextBlock x:Name="MessageText" Classes="secondary" TextWrapping="Wrap" FontSize="13" LineHeight="19"/>
+        <Border Height="1" Background="{StaticResource StrokeSoftBrush}" Margin="0,2,0,0"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+          <Button Content="Отмена" Click="Cancel_Click" Padding="18,9"/>
+          <Button x:Name="ConfirmButton" Content="Продолжить" Click="Confirm_Click" Padding="18,9"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</c:DialogWindow>

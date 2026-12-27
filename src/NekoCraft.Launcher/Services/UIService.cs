@@ -1,40 +1,46 @@
 using System.Diagnostics;
-using System.Windows;
-using System.Windows.Controls;
+using Avalonia.Threading;
 using NekoCraft.Launcher.Models;
 
 namespace NekoCraft.Launcher.Services;
 
+/// <summary>UI-фасад: сервисы не знают о конкретных окнах, а лишь поднимают события.</summary>
 public sealed class UIService
 {
-    private MainWindow? _window;
+    public string? CurrentPageKey { get; set; }
 
-    public void Attach(MainWindow window) => _window = window;
+    public event Action<string>? NavigateRequested;
+    public event Action<string?>? OpenElyRequested;
+    public event Action<GameInstance?>? ShowConsoleRequested;
+    public event Action<string, string, ToastKind>? ToastRequested;
+    public event Action? MinimizeRequested;
 
-    public void Navigate(string key) => _window?.NavigateTo(key);
+    public Func<string, string, string, bool, Task<bool>>? ConfirmHandler { get; set; }
 
-    public void ShowConsole(GameInstance? instance) => _window?.ShowConsole(instance);
+    public void Navigate(string key)
+    {
+        CurrentPageKey = key;
+        NavigateRequested?.Invoke(key);
+    }
 
-    public void ShowDialog(UserControl content, double width = 620)
-        => _window?.ShowDialogContent(content, width);
+    public void OpenEly(string? url = null) => OpenElyRequested?.Invoke(url);
 
-    public void CloseDialog() => _window?.CloseDialog();
+    public void ShowConsole(GameInstance? instance) => ShowConsoleRequested?.Invoke(instance);
 
-    public string? CurrentPageKey => _window?.CurrentPageKey;
+    public void CloseDialog() { }
 
     public void ShowToast(string title, string message, ToastKind kind = ToastKind.Info)
-        => _window?.ShowToast(title, message, kind);
+        => ToastRequested?.Invoke(title, message, kind);
 
-    public Task<bool> ConfirmAsync(string title, string message, string confirmText = "Удалить", bool danger = true)
-        => _window?.ShowConfirmAsync(title, message, confirmText, danger) ?? Task.FromResult(false);
+    public Task<bool> ConfirmAsync(string title, string message, string confirmText = "Продолжить", bool danger = true)
+        => ConfirmHandler?.Invoke(title, message, confirmText, danger) ?? Task.FromResult(false);
 
-    public void Minimize() { if (_window is not null) _window.WindowState = WindowState.Minimized; }
+    public void Minimize() => MinimizeRequested?.Invoke();
 
     public void Post(Action action)
     {
-        var dispatcher = Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.CheckAccess()) action();
-        else dispatcher.BeginInvoke(action);
+        if (Dispatcher.UIThread.CheckAccess()) action();
+        else Dispatcher.UIThread.Post(action);
     }
 
     public static void OpenUrl(string? url)

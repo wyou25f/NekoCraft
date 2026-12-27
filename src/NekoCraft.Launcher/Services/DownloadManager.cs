@@ -1,13 +1,13 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
-using System.Windows;
+using Avalonia.Threading;
 using NekoCraft.Launcher.Models;
 
 namespace NekoCraft.Launcher.Services;
 
 public sealed record DownloadRequest(string Url, string Destination, long? ExpectedSize = null, string? Sha1 = null);
 
-public sealed class DownloadManager : ObservableObject
+public sealed class DownloadManager : ObservableModel
 {
     private readonly SettingsService _settings;
     private readonly SemaphoreSlim _runGate = new(1, 1);
@@ -91,9 +91,8 @@ public sealed class DownloadManager : ObservableObject
 
     internal void Post(Action action)
     {
-        var dispatcher = Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.CheckAccess()) action();
-        else dispatcher.BeginInvoke(action);
+        if (Dispatcher.UIThread.CheckAccess()) action();
+        else Dispatcher.UIThread.Post(action);
     }
 
     private static string Simplify(string message)

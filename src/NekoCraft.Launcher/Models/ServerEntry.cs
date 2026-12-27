@@ -1,5 +1,5 @@
-using System.Text.Json.Serialization;
-using System.Windows.Media;
+﻿using System.Text.Json.Serialization;
+using Avalonia.Media;
 using NekoCraft.Launcher.Services;
 
 namespace NekoCraft.Launcher.Models;
@@ -12,7 +12,7 @@ public enum ServerState
     Offline
 }
 
-public sealed class ServerEntry : ObservableObject
+public sealed class ServerEntry : ObservableModel
 {
     private ServerStatus _status = new();
 
@@ -31,7 +31,7 @@ public sealed class ServerEntry : ObservableObject
     [JsonIgnore] public string Initial => string.IsNullOrEmpty(Name) ? "S" : Name[..1].ToUpperInvariant();
 }
 
-public sealed class ServerStatus : ObservableObject
+public sealed class ServerStatus : ObservableModel
 {
     private ServerState _state = ServerState.Unknown;
     private string _motd = "Нажмите «Обновить», чтобы проверить сервер";
@@ -40,7 +40,7 @@ public sealed class ServerStatus : ObservableObject
     private int _latency;
     private string _version = string.Empty;
     private string _error = string.Empty;
-    private ImageSource? _favicon;
+    private IImage? _favicon;
 
     public ServerState State
     {
@@ -48,7 +48,7 @@ public sealed class ServerStatus : ObservableObject
         set
         {
             if (Set(ref _state, value))
-                Raise(nameof(IsOnline), nameof(IsPinging), nameof(StateText), nameof(StateBrushKey));
+                Raise(nameof(IsOnline), nameof(IsPinging), nameof(StateText), nameof(StateBrushKey), nameof(StateBrush));
         }
     }
 
@@ -88,7 +88,7 @@ public sealed class ServerStatus : ObservableObject
         set => Set(ref _error, value);
     }
 
-    public ImageSource? Favicon
+    public IImage? Favicon
     {
         get => _favicon;
         set => Set(ref _favicon, value);
@@ -113,4 +113,15 @@ public sealed class ServerStatus : ObservableObject
         ServerState.Offline => "DangerBrush",
         _ => "TextMutedBrush"
     };
+
+    [JsonIgnore]
+    public IBrush StateBrush => State switch
+    {
+        ServerState.Online => new SolidColorBrush(Color.Parse("#4BE3B0")),
+        ServerState.Pinging => new SolidColorBrush(Color.Parse("#D99B26")),
+        ServerState.Offline => new SolidColorBrush(Color.Parse("#E05A5A")),
+        _ => new SolidColorBrush(Color.Parse("#8B93A1"))
+    };
+
+    public void RaiseStateBrush() => OnPropertyChanged(nameof(StateBrush));
 }

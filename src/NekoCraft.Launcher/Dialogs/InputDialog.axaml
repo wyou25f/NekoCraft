@@ -1,0 +1,33 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:NekoCraft.Launcher.Controls"
+        x:Class="NekoCraft.Launcher.Dialogs.InputDialog"
+        Title="Ввод" Width="478" SizeToContent="Height" KeyDown="Window_KeyDown" Opened="Window_Opened">
+  <Grid Margin="24">
+    <Border Classes="dialogcard" Width="430" Padding="24,22,24,22">
+      <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <Border Width="40" Height="40" CornerRadius="11" Background="{DynamicResource AccentSoftBrush}">
+            <c:Icon Glyph="edit" Width="19" Height="19" Foreground="{DynamicResource AccentBrush}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock x:Name="TitleText" Grid.Column="1" Classes="h2" FontSize="19" TextWrapping="Wrap" VerticalAlignment="Center"/>
+          <Button Grid.Column="2" Classes="iconbtn" Click="Cancel_Click" ToolTip.Tip="Закрыть (Esc)" VerticalAlignment="Top">
+            <c:Icon Glyph="x" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+          </Button>
+        </Grid>
+        <TextBlock x:Name="SubtitleText" Classes="secondary" TextWrapping="Wrap" FontSize="12.5" LineHeight="18"/>
+        <TextBox x:Name="InputBox" Margin="0,2,0,0" MinHeight="42" TextChanged="Input_Changed"/>
+        <TextBlock x:Name="HintText" Classes="caption" TextWrapping="Wrap" Margin="0,-4,0,0"/>
+        <Border x:Name="ErrorBox" Classes="errorbox" Padding="11,8" IsVisible="False">
+          <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
+        </Border>
+        <Border Height="1" Background="{StaticResource StrokeSoftBrush}" Margin="0,4,0,0"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+          <Button Content="Отмена" Click="Cancel_Click" Padding="18,9"/>
+          <Button x:Name="OkButton" Classes="primary" Content="ОК" Click="Ok_Click" Padding="20,9"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</c:DialogWindow>

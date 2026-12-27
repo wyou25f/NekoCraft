@@ -15,6 +15,7 @@ public sealed class AccountService
     private readonly AppPaths _paths;
     private readonly SettingsService _settings;
     private readonly MicrosoftAuthService _microsoft;
+    private readonly ElyByAuthService _elyBy = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     public ObservableCollection<Account> Accounts { get; } = new();
@@ -185,6 +186,68 @@ public sealed class AccountService
         Active = account;
         await SaveCoreAsync();
         return account;
+    }
+
+    /// <summary>Вход в аккаунт Ely.by по логину/email и паролю (Yggdrasil authserver.ely.by).</summary>
+    public async Task<Account> SignInElyByAsync(string login, string password, CancellationToken ct = default)
+    {
+        var session = await _elyBy.AuthenticateAsync(login, password, ct);
+        var uuid = session.Uuid.Replace("-", string.Empty).ToLowerInvariant();
+        var account = Accounts.FirstOrDefault(a => a.Kind == AccountKind.ElyBy &&
+                                                   string.Equals(a.Uuid.Replace("-", string.Empty), uuid, StringComparison.OrdinalIgnoreCase));
+        if (account is null)
+        {
+            account = new Account { Kind = AccountKind.ElyBy };
+            Accounts.Add(account);
+        }
+        account.Kind = AccountKind.ElyBy;
+        account.Name = session.Name;
+        account.Uuid = uuid;
+        account.AccessToken = session.AccessToken;
+        account.RefreshToken = session.ClientToken;
+        account.ExpiresUtc = null;
+        account.Xuid = null;
+        account.LastUsedUtc = DateTime.UtcNow;
+        Active = account;
+        await ApplyActiveNicknameAsync();
+        await SaveCoreAsync();
+        return account;
+    }
+
+    /// <summary>Обновляет accessToken Ely.by перед запуском игры. Бросает исключение, если сессия истекла.</summary>
+    public async Task<string?> EnsureElyByTokenAsync(Account account, bool force = false, CancellationToken ct = default)
+    {
+        if (account.Kind != AccountKind.ElyBy) return null;
+        if (!force && !string.IsNullOrWhiteSpace(account.AccessToken)) return account.AccessToken;
+        if (string.IsNullOrWhiteSpace(account.AccessToken) || string.IsNullOrWhiteSpace(account.RefreshToken))
+            throw new ElyByAuthException("Сессия Ely.by истекла. Войдите через Ely.by заново на экране «Аккаунты».");
+        ElyBySession session;
+        try
+        {
+            session = await _elyBy.RefreshAsync(account.AccessToken, account.RefreshToken, ct);
+        }
+        catch (ElyByAuthException)
+        {
+            account.AccessToken = null;
+            await SaveCoreAsync();
+            throw;
+        }
+        account.AccessToken = session.AccessToken;
+        account.RefreshToken = session.ClientToken;
+        account.Name = session.Name;
+        account.Uuid = session.Uuid;
+        await SaveCoreAsync();
+        return account.AccessToken;
+    }
+
+    public async Task SignOutElyByAsync(Account account, CancellationToken ct = default)
+    {
+        if (account.Kind != AccountKind.ElyBy) return;
+        if (!string.IsNullOrWhiteSpace(account.AccessToken) && !string.IsNullOrWhiteSpace(account.RefreshToken))
+            await _elyBy.InvalidateAsync(account.AccessToken, account.RefreshToken, ct);
+        account.AccessToken = null;
+        account.RefreshToken = null;
+        await SaveCoreAsync();
     }
 
     /// <summary>Возвращает актуальный токен Minecraft; при необходимости обновляет его через refresh_token.</summary>

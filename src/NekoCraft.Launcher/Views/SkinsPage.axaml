@@ -1,0 +1,155 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NekoCraft.Launcher.Views.SkinsPage">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="28,22,28,28" Spacing="16">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,4,0">
+        <StackPanel>
+          <TextBlock Text="СКИНЫ И ПЛАЩИ" Classes="overline"/>
+          <TextBlock Text="Ваш образ в игре" Classes="h1" FontSize="30" Margin="0,2,0,2"/>
+          <TextBlock Text="Локальная библиотека скинов и плащей, загрузка по нику и отправка в профиль Microsoft."
+                     Classes="secondary" FontSize="13"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Content="Открыть Ely.by" Click="OpenEly_Click" Padding="14,10"/>
+          <Button x:Name="MsSendButton" Classes="primary" Content="Отправить скин в Microsoft" Click="SendMs_Click" Padding="16,10"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- Подсказка по аккаунту -->
+      <Border Classes="card" Padding="16">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <Border x:Name="AccountBadge" Width="40" Height="40" CornerRadius="11" Background="{DynamicResource AccentBrush}">
+            <TextBlock x:Name="AccountBadgeText" Text="?" FontFamily="{StaticResource DisplayFont}" FontSize="20"
+                       FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock x:Name="AccountTitleText" Text="Офлайн-профиль" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+            <TextBlock x:Name="AccountHintText" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Два слота скинов -->
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+        <!-- Слот 1 -->
+        <Border Grid.Column="0" Classes="card" Padding="16">
+          <Grid ColumnDefinitions="170,*" ColumnSpacing="16">
+            <Border Grid.Column="0" Height="206" CornerRadius="12" Background="{StaticResource InputBrush}"
+                    BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" ClipToBounds="True">
+              <Grid>
+                <TextBlock x:Name="PreviewEmpty1" Text="Нет скина" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Image x:Name="Preview1" Stretch="Uniform" Margin="16" RenderOptions.BitmapInterpolationMode="None"/>
+              </Grid>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Слот 1" Classes="overline"/>
+                <Border x:Name="SlotBadge1" Classes="pill" Padding="8,2" Background="{DynamicResource AccentSoftBrush}"
+                        BorderBrush="Transparent" IsVisible="False">
+                  <TextBlock Text="АКТИВЕН" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                </Border>
+              </StackPanel>
+              <TextBlock x:Name="SlotName1" Text="Скин не выбран" FontSize="15.5" FontWeight="SemiBold"
+                         Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="SlotCaption1" Classes="caption" TextWrapping="Wrap"/>
+              <CheckBox x:Name="Slim1" Content="Slim-модель (3 пикселя)" Click="Slim_Click" Tag="0" FontSize="12" Margin="0,4,0,0"/>
+              <StackPanel Spacing="7" Margin="0,4,0,0">
+                <Button x:Name="UploadSkin1" Classes="primary" Content="Загрузить PNG" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" Click="PickSkin_Click" Tag="0"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="7">
+                  <Button x:Name="ActivateSkin1" Grid.Column="0" Classes="ghost" Content="Активировать" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" Click="ActivateSlot_Click" Tag="0" Padding="8,8"/>
+                  <Button x:Name="DeleteSkin1" Grid.Column="1" Classes="danger" Content="Удалить" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" Click="DeleteSlot_Click" Tag="0" Padding="8,8"/>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Слот 2 -->
+        <Border Grid.Column="1" Classes="card" Padding="16">
+          <Grid ColumnDefinitions="170,*" ColumnSpacing="16">
+            <Border Grid.Column="0" Height="206" CornerRadius="12" Background="{StaticResource InputBrush}"
+                    BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" ClipToBounds="True">
+              <Grid>
+                <TextBlock x:Name="PreviewEmpty2" Text="Нет скина" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Image x:Name="Preview2" Stretch="Uniform" Margin="16" RenderOptions.BitmapInterpolationMode="None"/>
+              </Grid>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Слот 2" Classes="overline"/>
+                <Border x:Name="SlotBadge2" Classes="pill" Padding="8,2" Background="{DynamicResource AccentSoftBrush}"
+                        BorderBrush="Transparent" IsVisible="False">
+                  <TextBlock Text="АКТИВЕН" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                </Border>
+              </StackPanel>
+              <TextBlock x:Name="SlotName2" Text="Скин не выбран" FontSize="15.5" FontWeight="SemiBold"
+                         Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="SlotCaption2" Classes="caption" TextWrapping="Wrap"/>
+              <CheckBox x:Name="Slim2" Content="Slim-модель (3 пикселя)" Click="Slim_Click" Tag="1" FontSize="12" Margin="0,4,0,0"/>
+              <StackPanel Spacing="7" Margin="0,4,0,0">
+                <Button x:Name="UploadSkin2" Classes="primary" Content="Загрузить PNG" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" Click="PickSkin_Click" Tag="1"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="7">
+                  <Button x:Name="ActivateSkin2" Grid.Column="0" Classes="ghost" Content="Активировать" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" Click="ActivateSlot_Click" Tag="1" Padding="8,8"/>
+                  <Button x:Name="DeleteSkin2" Grid.Column="1" Classes="danger" Content="Удалить" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" Click="DeleteSlot_Click" Tag="1" Padding="8,8"/>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- Загрузка по нику -->
+      <Border Classes="card" Padding="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <StackPanel>
+            <TextBlock Text="ЗАГРУЗИТЬ СКИН ПО НИКУ" Classes="overline"/>
+            <TextBlock Text="Найдём скин лицензионного игрока (NameMC / Crafatar) и сохраним в свободный слот."
+                       Classes="caption" Margin="0,3,0,8"/>
+            <TextBox x:Name="NickBox" Watermark="Ник игрока, например Notch" MaxLength="16"/>
+          </StackPanel>
+          <Button Grid.Column="1" Classes="primary" Content="Скачать скин" Click="Download_Click" VerticalAlignment="Bottom" Padding="18,10"/>
+        </Grid>
+      </Border>
+
+      <!-- Плащ -->
+      <Border Classes="card" Padding="16">
+        <Grid ColumnDefinitions="180,*" ColumnSpacing="18">
+          <Border Grid.Column="0" Height="116" CornerRadius="12" Background="{StaticResource InputBrush}"
+                  BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" ClipToBounds="True">
+            <Grid>
+              <TextBlock x:Name="CapeEmpty" Text="Нет плаща" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Image x:Name="CapePreview" Stretch="Uniform" Margin="10" RenderOptions.BitmapInterpolationMode="None"/>
+            </Grid>
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+            <TextBlock Text="ЛОКАЛЬНЫЙ ПЛАЩ" Classes="overline"/>
+            <TextBlock x:Name="CapeNameText" Text="Плащ не выбран" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+            <TextBlock x:Name="CapeHintText" Classes="secondary" FontSize="12.5" TextWrapping="Wrap"/>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+              <Button Classes="primary" Content="Загрузить плащ PNG" Click="PickCape_Click" Padding="16,9"/>
+              <Button x:Name="DeleteCapeButton" Classes="danger" Content="Удалить" Click="DeleteCape_Click" Padding="12,9"/>
+              <Button Classes="ghost" Content="Плащи Ely.by" Click="OpenEly_Click" Padding="12,9"/>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Border Classes="card" Padding="16">
+        <StackPanel Spacing="5">
+          <TextBlock Text="ЧТО ВАЖНО ЗНАТЬ" Classes="overline"/>
+          <TextBlock Classes="secondary" FontSize="12.5" TextWrapping="Wrap"
+                     Text="Лаунчер хранит скин и плащ локально и показывает их в интерфейсе. Ванильный Minecraft не подхватывает скин офлайн-игрока из лаунчера: чтобы скин видели другие игроки, используйте аккаунт Ely.by (загрузка на ely.by) или Microsoft (кнопка «Отправить скин в Microsoft»)."/>
+          <TextBlock Classes="secondary" FontSize="12.5" TextWrapping="Wrap"
+                     Text="Формат скина: PNG 64×64 (современный) или 64×32 (старый). Slim-модель — руки 3 пикселя; классическая — 4 пикселя."/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

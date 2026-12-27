@@ -1,0 +1,72 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:NekoCraft.Launcher.Controls"
+        x:Class="NekoCraft.Launcher.Dialogs.ElyByLoginDialog"
+        Title="Вход в Ely.by" Width="480" SizeToContent="Height" Opened="Window_Opened" KeyDown="Window_KeyDown">
+  <Grid Margin="24">
+    <Border Classes="dialogcard" Width="432" Padding="24,22,24,22">
+      <StackPanel Spacing="13">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Background="Transparent" PointerPressed="Header_PointerPressed">
+          <Border Width="42" Height="42" CornerRadius="12" Background="{StaticResource ElyBrush}">
+            <TextBlock Text="E" FontFamily="{StaticResource DisplayFont}" FontSize="25" FontWeight="Bold"
+                       Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="Вход в Ely.by" Classes="h2" FontSize="19"/>
+            <TextBlock Text="Онлайн-режим, скины и плащи на серверах Ely.by" Classes="caption" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <Button Grid.Column="2" Classes="iconbtn" Click="Cancel_Click" ToolTip.Tip="Закрыть (Esc)" VerticalAlignment="Top">
+            <c:Icon Glyph="x" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+          </Button>
+        </Grid>
+
+        <StackPanel Spacing="6" Margin="0,4,0,0">
+          <TextBlock Text="Логин или e-mail" Classes="label"/>
+          <Grid>
+            <TextBox x:Name="LoginBox" Watermark="Ник на Ely.by или почта" MinHeight="42" Padding="38,9,12,9" KeyDown="Input_KeyDown"/>
+            <c:Icon Glyph="user" Width="16" Height="16" Foreground="{StaticResource TextMutedBrush}"
+                    HorizontalAlignment="Left" VerticalAlignment="Center" Margin="13,0,0,0"/>
+          </Grid>
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="Пароль" Classes="label"/>
+          <Grid>
+            <TextBox x:Name="PasswordBox" PasswordChar="●" Watermark="Пароль от Ely.by" MinHeight="42" Padding="38,9,40,9" KeyDown="Input_KeyDown"/>
+            <c:Icon Glyph="lock" Width="16" Height="16" Foreground="{StaticResource TextMutedBrush}"
+                    HorizontalAlignment="Left" VerticalAlignment="Center" Margin="13,0,0,0"/>
+            <Button x:Name="TogglePasswordButton" Grid.Column="0" Classes="iconbtn" Width="32" Height="32"
+                    HorizontalAlignment="Right" Margin="0,0,5,0" Click="TogglePassword_Click" ToolTip.Tip="Показать пароль">
+              <c:Icon x:Name="EyeIcon" Glyph="eye" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+            </Button>
+          </Grid>
+        </StackPanel>
+
+        <Border x:Name="ErrorBox" Classes="errorbox" Padding="11,8" IsVisible="False">
+          <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
+        </Border>
+        <TextBlock x:Name="StatusText" Classes="caption" TextWrapping="Wrap" IsVisible="False"/>
+
+        <Button x:Name="RegisterButton" Classes="ghost" Click="Register_Click" HorizontalAlignment="Left" Padding="8,5" FontSize="12">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Нет аккаунта? Зарегистрироваться на Ely.by" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="SemiBold"/>
+            <c:Icon Glyph="arrow-right" Width="13" Height="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+
+        <Border Classes="panel" Padding="11,9">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+            <c:Icon Glyph="shield-check" Width="16" Height="16" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+            <TextBlock Grid.Column="1" Classes="caption" TextWrapping="Wrap" LineHeight="16"
+                       Text="Пароль отправляется только на authserver.ely.by и не сохраняется на компьютере. В файле профиля остаются лишь токены сессии."/>
+          </Grid>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,2,0,0">
+          <Button Content="Отмена" Click="Cancel_Click" Padding="18,9"/>
+          <Button x:Name="LoginButton" Classes="primary" Content="Войти" Click="Login_Click" Padding="22,9"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</c:DialogWindow>

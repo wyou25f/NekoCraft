@@ -486,6 +486,8 @@ public sealed class LaunchService
         }
         if (account.Kind == AccountKind.Microsoft)
             await _accounts.EnsureMicrosoftTokenAsync(account, ct: ctx.Token);
+        else if (account.Kind == AccountKind.ElyBy)
+            await _accounts.EnsureElyByTokenAsync(account, force: true, ct: ctx.Token);
 
         var nickname = account.Name;
         var uuid = account.UuidWithDashes;

@@ -1,9 +1,10 @@
+using System.Buffers.Binary;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
-using System.Windows;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using NekoCraft.Launcher.Models;
 
 namespace NekoCraft.Launcher.Services;
@@ -151,8 +152,8 @@ public sealed class ProfileService
     public async Task ImportCapeBytesAsync(byte[] bytes, string displayName, string sourceLabel)
     {
         var bitmap = DecodeImage(bytes) ?? throw new SkinException("Это не PNG-плащ: файл не читается как изображение.");
-        if (bitmap.PixelWidth < 10 || bitmap.PixelHeight < 16 || bitmap.PixelWidth > 4096 || bitmap.PixelHeight > 4096)
-            throw new SkinException($"Неподходящий размер {bitmap.PixelWidth}×{bitmap.PixelHeight}. Нужен плащ 64×32, 22×17 или HD-версия.");
+        if (bitmap.PixelSize.Width < 10 || bitmap.PixelSize.Height < 16 || bitmap.PixelSize.Width > 4096 || bitmap.PixelSize.Height > 4096)
+            throw new SkinException($"Неподходящий размер {bitmap.PixelSize.Width}×{bitmap.PixelSize.Height}. Нужен плащ 64×32, 22×17 или HD-версия.");
 
         Directory.CreateDirectory(_paths.CapesRoot);
         var target = Path.Combine(_paths.CapesRoot, $"cape-{Guid.NewGuid():N}.png");
@@ -185,17 +186,14 @@ public sealed class ProfileService
         }
     }
 
-    public static BitmapSource? LoadBitmap(byte[] bytes) => DecodeImage(bytes);
+    public static Bitmap? LoadBitmap(byte[] bytes) => DecodeImage(bytes);
 
-    private static BitmapSource? DecodeImage(byte[] bytes)
+    private static Bitmap? DecodeImage(byte[] bytes)
     {
         try
         {
             using var stream = new MemoryStream(bytes, writable: false);
-            var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-            var frame = decoder.Frames[0];
-            frame.Freeze();
-            return frame;
+            return new Bitmap(stream);
         }
         catch
         {
@@ -203,21 +201,18 @@ public sealed class ProfileService
         }
     }
 
-    /// <summary>Вырезает заднюю сторону плаща из текстуры 64×32 (или HD-кратности).</summary>
-    public static BitmapSource? MakeCapePreview(BitmapSource? texture)
+    /// <summary>Вырезает лицевую часть плаща из текстуры 64×32 (или HD-кратности).</summary>
+    public static IImage? MakeCapePreview(Bitmap? texture)
     {
         if (texture is null) return null;
         try
         {
-            var width = texture.PixelWidth;
-            var height = texture.PixelHeight;
-            if (width == 64 || width == 128 || width == 256)
+            var width = texture.PixelSize.Width;
+            if (width is 64 or 128 or 256)
             {
                 var factor = width / 64;
-                var rect = new Int32Rect(1 * factor, 1 * factor, 10 * factor, 16 * factor);
-                var cropped = new CroppedBitmap(texture, rect);
-                cropped.Freeze();
-                return cropped;
+                var rect = new PixelRect(1 * factor, 1 * factor, 10 * factor, 16 * factor);
+                return new CroppedBitmap(texture, rect);
             }
             return texture;
         }
@@ -362,16 +357,13 @@ public sealed class ProfileService
         }
     }
 
-    public static BitmapSource? LoadBitmap(string? path)
+    public static Bitmap? LoadBitmap(string? path)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
         try
         {
             using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-            var frame = decoder.Frames[0];
-            frame.Freeze();
-            return frame;
+            return new Bitmap(stream);
         }
         catch
         {
@@ -381,61 +373,18 @@ public sealed class ProfileService
 
     public static SkinInspection InspectSkin(byte[] bytes)
     {
-        if (bytes.Length == 0) throw new SkinException("Файл скина пуст.");
-        BitmapSource frame;
-        try
-        {
-            using var stream = new MemoryStream(bytes, writable: false);
-            var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-            frame = decoder.Frames[0];
-        }
-        catch (Exception ex)
-        {
-            throw new SkinException("Это не PNG-скин Minecraft: файл не читается как изображение.", ex);
-        }
+        if (bytes.Length == 0) throw new SkinException("Пустой файл скина.");
+        if (bytes.Length < 24 || bytes[0] != 0x89 || bytes[1] != 0x50 || bytes[2] != 0x4E || bytes[3] != 0x47)
+            throw new SkinException("Это не PNG-файл Minecraft: файл не удалось прочитать как изображение.");
 
-        var width = frame.PixelWidth;
-        var height = frame.PixelHeight;
+        var width = BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(16, 4));
+        var height = BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(20, 4));
         if (width < 64 || width % 64 != 0 || height < 32)
-            throw new SkinException($"Неподходящий размер {width}×{height}. Нужен скин 64×64, 64×32 или их HD-версия.");
+            throw new SkinException($"Неожиданный размер {width}×{height}. Нужен скин 64×64, 64×32 или его HD-версия.");
         if (height != width && height != width / 2)
-            throw new SkinException($"Неподходящий размер {width}×{height}. У скина должно быть квадратное полотно или половина высоты.");
+            throw new SkinException($"Неожиданный размер {width}×{height}. У скинов бывает только квадратная или вдвое вытянутая форма.");
 
-        var factor = width / 64;
         var isLegacy = height == width / 2;
-        var isSlim = !isLegacy && DetectSlim(frame, factor);
-        return new SkinInspection(width, height, isSlim, isLegacy);
-    }
-
-    private static bool DetectSlim(BitmapSource frame, int factor)
-    {
-        try
-        {
-            var converted = new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
-            var width = converted.PixelWidth;
-            var height = converted.PixelHeight;
-            var stride = width * 4;
-            var pixels = new byte[stride * height];
-            converted.CopyPixels(pixels, stride, 0);
-
-            var armOpaque = false;
-            var edgeClear = true;
-            for (var y = 20 * factor; y < 32 * factor; y++)
-            {
-                for (var x = 44 * factor; x < 47 * factor; x++)
-                {
-                    if (pixels[y * stride + x * 4 + 3] > 8) armOpaque = true;
-                }
-                for (var x = 47 * factor; x < 48 * factor; x++)
-                {
-                    if (pixels[y * stride + x * 4 + 3] > 8) edgeClear = false;
-                }
-            }
-            return armOpaque && edgeClear;
-        }
-        catch
-        {
-            return false;
-        }
+        return new SkinInspection(width, height, false, isLegacy);
     }
 }

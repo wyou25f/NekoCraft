@@ -29,7 +29,8 @@ public sealed class AppSettings
 
     public string UpdateRepo { get; set; } = UpdateServiceDefaults.Repo;
     public bool CheckUpdatesOnStartup { get; set; } = true;
-    public string CurseForgeApiKey { get; set; } = string.Empty;
+    public const string DefaultCurseForgeApiKey = "e805929c-11de-44e5-a12c-9c2041648391";
+    public string CurseForgeApiKey { get; set; } = DefaultCurseForgeApiKey;
 }
 
 public static class UpdateServiceDefaults
@@ -103,7 +104,7 @@ public static class AccentNames
 
     public static string Display(string? name) => name switch
     {
-        Violet => "Лаванда",
+        Violet => "Лазурь",
         Coral => "Терракота",
         Aqua => "Бирюза",
         Amber => "Янтарь",

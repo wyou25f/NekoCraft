@@ -1,0 +1,122 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:NekoCraft.Launcher.Controls"
+        x:Class="NekoCraft.Launcher.Dialogs.InstallDialog"
+        Title="Установка" Width="700" SizeToContent="Height" Opened="Window_Opened">
+  <Grid Margin="24">
+    <Border Classes="dialogcard" Width="652">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Шапка проекта -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Margin="24,20,20,14"
+              Background="Transparent" PointerPressed="Header_PointerPressed">
+          <Border Width="60" Height="60" CornerRadius="14" Background="#222A32" ClipToBounds="True" VerticalAlignment="Top">
+            <Grid>
+              <TextBlock x:Name="IconFallback" Text="M" FontFamily="{StaticResource DisplayFont}" FontSize="25"
+                         FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Image x:Name="IconImage" Stretch="UniformToFill"/>
+            </Grid>
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Border Classes="pill" Padding="8,2" Background="{DynamicResource AccentSoftBrush}" BorderBrush="Transparent">
+                <TextBlock x:Name="SourceBadge" Text="Modrinth" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+              </Border>
+              <Border Classes="pill" Padding="8,2">
+                <TextBlock x:Name="KindBadge" Text="Мод" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
+              </Border>
+            </StackPanel>
+            <TextBlock x:Name="ProjectTitleText" Classes="h2" FontSize="19" Margin="0,5,0,1" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+            <TextBlock x:Name="ProjectAuthorText" Classes="caption" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+          </StackPanel>
+          <Button Grid.Column="2" Classes="iconbtn" Click="Cancel_Click" ToolTip.Tip="Закрыть (Esc)" VerticalAlignment="Top">
+            <c:Icon Glyph="x" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+          </Button>
+        </Grid>
+
+        <!-- Тело -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="610">
+          <StackPanel Margin="24,0,24,16" Spacing="14">
+            <TextBlock x:Name="ProjectDescText" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" MaxLines="3"
+                       TextTrimming="CharacterEllipsis" Margin="0,-6,0,0"/>
+
+            <!-- Цель установки -->
+            <StackPanel x:Name="TargetRow">
+              <TextBlock Text="Установить в сборку" Classes="label"/>
+              <ComboBox x:Name="TargetCombo" HorizontalAlignment="Stretch" MinHeight="40" SelectionChanged="Target_Changed">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                      <TextBlock Text="{Binding FullVersionText}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock x:Name="TargetHint" Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            </StackPanel>
+
+            <!-- Файл -->
+            <Border Classes="panel" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock x:Name="FileLoadingText" Text="Подбираем подходящую версию…" Classes="secondary" FontSize="12.5" TextWrapping="Wrap"/>
+                <StackPanel x:Name="FileInfo" IsVisible="False" Spacing="3">
+                  <TextBlock Text="ВЕРСИЯ ФАЙЛА" FontSize="9.5" FontWeight="Bold" LetterSpacing="1.2"
+                             Foreground="{StaticResource TextMutedBrush}"/>
+                  <TextBlock x:Name="FileNameText" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                  <TextBlock x:Name="FileMetaText" Classes="caption"/>
+                  <TextBlock x:Name="FileStatusText" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- Зависимости -->
+            <StackPanel x:Name="DepsSection" IsVisible="False">
+              <TextBlock Text="Зависимости — скачаются автоматически" Classes="label"/>
+              <Border Classes="panel" Padding="4">
+                <ItemsControl x:Name="DepsList">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="*,Auto" Margin="10,7">
+                        <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                        <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="caption" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+            </StackPanel>
+
+            <!-- Совместимые -->
+            <StackPanel x:Name="CompatSection" IsVisible="False">
+              <TextBlock Text="Совместимые дополнения" Classes="label"/>
+              <ItemsControl x:Name="CompatList">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Content="{Binding Title}" Classes="ghost" Padding="10,6" FontSize="12" Margin="0,0,8,8"
+                            Tag="{Binding Url}" Click="Compat_Click" ToolTip.Tip="Открыть страницу проекта"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <Border x:Name="ErrorBox" Classes="errorbox" IsVisible="False">
+              <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Подвал -->
+        <Border Grid.Row="2" BorderBrush="{StaticResource StrokeSoftBrush}" BorderThickness="0,1,0,0" Padding="24,12,24,18">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button x:Name="CancelButton" Content="Закрыть" Click="Cancel_Click" Padding="18,9"/>
+            <Button x:Name="InstallButton" Classes="primary" Content="Установить" Click="Install_Click" Padding="22,9"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</c:DialogWindow>

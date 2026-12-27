@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text.Json;
+using Avalonia.Threading;
 using NekoCraft.Launcher.Models;
 
 namespace NekoCraft.Launcher.Services;
@@ -92,7 +93,11 @@ public sealed class ModpackService
             ctx.SetIndeterminate(true, "Распаковываем overrides…");
             ExtractOverrides(packPath, instance.GameRoot);
 
-            await _instances.AddAsync(instance);
+            // Установка идёт в фоне (Task.Run), а коллекция сборок привязана к UI — добавляем через диспетчер.
+            if (Dispatcher.UIThread.CheckAccess())
+                await _instances.AddAsync(instance);
+            else
+                await Dispatcher.UIThread.InvokeAsync(async () => await _instances.AddAsync(instance));
             return instance;
         }
         catch

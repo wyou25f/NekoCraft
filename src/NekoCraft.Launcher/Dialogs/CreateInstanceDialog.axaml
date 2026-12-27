@@ -1,0 +1,105 @@
+<c:DialogWindow xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:NekoCraft.Launcher.Controls"
+        x:Class="NekoCraft.Launcher.Dialogs.CreateInstanceDialog"
+        Title="Новая сборка" Width="648" SizeToContent="Height" Opened="Window_Opened">
+  <c:DialogWindow.Styles>
+    <Style Selector="Button.chip">
+      <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+      <Setter Property="CornerRadius" Value="9"/>
+      <Setter Property="Padding" Value="13,8"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="0,0,8,8"/>
+    </Style>
+    <Style Selector="Button.chip:pointerover">
+      <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
+      <Setter Property="BorderBrush" Value="#3A414C"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+    <Style Selector="Button.chip.active">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+  </c:DialogWindow.Styles>
+
+  <Grid Margin="24">
+    <Border Classes="dialogcard" Width="600">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Шапка -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="24,20,24,12"
+              Background="Transparent" PointerPressed="Header_PointerPressed">
+          <Border Width="40" Height="40" CornerRadius="11" Background="{DynamicResource AccentSoftBrush}">
+            <c:Icon Glyph="layers" Width="20" Height="20" Foreground="{DynamicResource AccentBrush}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="Новая сборка" Classes="h2" FontSize="20"/>
+            <TextBlock Text="Выберите версию и загрузчик — основа скачается при первом запуске." Classes="caption" Margin="0,1,0,0"/>
+          </StackPanel>
+          <Button Grid.Column="2" Classes="iconbtn" Click="Cancel_Click" ToolTip.Tip="Закрыть (Esc)" VerticalAlignment="Top">
+            <c:Icon Glyph="x" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+          </Button>
+        </Grid>
+
+        <!-- Тело -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="590">
+          <StackPanel Margin="24,4,24,16" Spacing="12">
+            <StackPanel>
+              <TextBlock Text="Название сборки" Classes="label"/>
+              <TextBox x:Name="NameBox" Watermark="Например, Выживание с друзьями" MaxLength="48" MinHeight="40"/>
+            </StackPanel>
+
+            <StackPanel>
+              <TextBlock Text="Версия Minecraft" Classes="label"/>
+              <ComboBox x:Name="VersionCombo" HorizontalAlignment="Stretch" MinHeight="40" SelectionChanged="Version_Changed">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding Id}" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Type}" Classes="caption" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock x:Name="VersionStatus" Classes="caption" Margin="0,5,0,0" Text="Загружаем список версий…"/>
+            </StackPanel>
+
+            <StackPanel>
+              <TextBlock Text="Загрузчик" Classes="label"/>
+              <WrapPanel x:Name="LoaderPanel"/>
+              <StackPanel x:Name="LoaderVersionRow" Margin="0,2,0,0">
+                <TextBlock x:Name="LoaderVersionLabel" Text="Версия загрузчика" Classes="label"/>
+                <TextBox x:Name="LoaderVersionBox" MinHeight="38" Watermark="Версия загрузчика"/>
+              </StackPanel>
+              <StackPanel x:Name="OptiFineRow" Margin="0,10,0,0" IsVisible="False">
+                <TextBlock Text="Версия OptiFine" Classes="label"/>
+                <ComboBox x:Name="OptiFineCombo" HorizontalAlignment="Stretch" MinHeight="38"/>
+              </StackPanel>
+              <StackPanel x:Name="LoaderStatusPanel" Margin="0,8,0,0" Spacing="4"/>
+            </StackPanel>
+
+            <StackPanel>
+              <TextBlock Text="Память для сборки" Classes="label"/>
+              <ComboBox x:Name="MemoryCombo" HorizontalAlignment="Stretch" MinHeight="38"/>
+            </StackPanel>
+
+            <Border x:Name="ErrorBox" Classes="errorbox" IsVisible="False">
+              <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Подвал -->
+        <Border Grid.Row="2" BorderBrush="{StaticResource StrokeSoftBrush}" BorderThickness="0,1,0,0" Padding="24,12,24,18">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Content="Отмена" Click="Cancel_Click" Padding="18,9"/>
+            <Button x:Name="CreateButton" Classes="primary" Content="Создать сборку" Click="Create_Click" Padding="20,9"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</c:DialogWindow>

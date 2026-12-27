@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace NekoCraft.Launcher.Models;
 
 /// <summary>Локальный слот скина. Файл лежит в %APPDATA%\NekoCraft\skins.</summary>
-public sealed class SkinSlot : ObservableObject
+public sealed class SkinSlot : ObservableModel
 {
     private string? _filePath;
     private string _displayName = string.Empty;

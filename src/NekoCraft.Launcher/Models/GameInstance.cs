@@ -68,7 +68,7 @@ public static class LoaderInfo
     }
 }
 
-public sealed class GameInstance : ObservableObject
+public sealed class GameInstance : ObservableModel
 {
     private string _name = string.Empty;
     private string _minecraftVersion = "1.21.4";

@@ -22,7 +22,7 @@ public enum DownloadIcon
     Java
 }
 
-public sealed class DownloadJob : ObservableObject
+public sealed class DownloadJob : ObservableModel
 {
     private string _title = string.Empty;
     private string _subtitle = string.Empty;

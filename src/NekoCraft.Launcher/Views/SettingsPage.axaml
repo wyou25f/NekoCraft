@@ -1,0 +1,224 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NekoCraft.Launcher.Views.SettingsPage">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+      <Setter Property="Margin" Value="0,0,0,5"/>
+    </Style>
+    <Style Selector="Button.swatch">
+      <Setter Property="Width" Value="34"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="17"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.swatch.active">
+      <Setter Property="BorderBrush" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="CheckBox.opt">
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Margin" Value="0,2"/>
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="28,22,28,28" Spacing="14" MaxWidth="1040" HorizontalAlignment="Left">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+        <StackPanel>
+          <TextBlock Text="НАСТРОЙКИ" Classes="overline"/>
+          <TextBlock Text="Настройки лаунчера" Classes="h1" FontSize="30" Margin="0,2,0,2"/>
+          <TextBlock Text="Память, Java, внешний вид и интеграции. Изменения применяются после нажатия «Сохранить»."
+                     Classes="secondary" FontSize="13"/>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="primary" Content="Сохранить настройки" Click="Save_Click"
+                VerticalAlignment="Center" Padding="20,11"/>
+      </Grid>
+
+      <!-- Аккаунт и интеграции -->
+      <Border Classes="card" Padding="18">
+        <StackPanel Spacing="12">
+          <StackPanel>
+            <TextBlock Text="АККАУНТ И ИНТЕГРАЦИИ" Classes="overline"/>
+            <TextBlock Text="Профиль, Microsoft и CurseForge" Classes="h2" FontSize="19" Margin="0,2,0,0"/>
+          </StackPanel>
+          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="14">
+            <StackPanel Grid.Row="0" Grid.Column="0">
+              <TextBlock Text="Офлайн-ник по умолчанию" Classes="label"/>
+              <TextBox x:Name="NickBox" MaxLength="16" Watermark="Например, NekoSteve"/>
+              <TextBlock Classes="caption" Text="3–16 символов: латиница, цифры и подчёркивание. Используется, если нет активного аккаунта." Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+            <StackPanel Grid.Row="0" Grid.Column="1">
+              <TextBlock Text="Microsoft Client ID" Classes="label"/>
+              <TextBox x:Name="MsClientIdBox" Watermark="Публичный Client ID приложения Azure"/>
+              <TextBlock Classes="caption" Text="Без Client ID вход через Microsoft выключен. Пароль вводится только на сайте Microsoft." Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="0">
+              <TextBlock Text="CurseForge API Key" Classes="label"/>
+              <TextBox x:Name="CfKeyBox" Watermark="Ключ API CurseForge"/>
+              <TextBlock Classes="caption" Text="Используется для поиска и загрузки модов с CurseForge. Ключ уже вписан по умолчанию." Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="1">
+              <TextBlock Text="Репозиторий обновлений (GitHub)" Classes="label"/>
+              <TextBox x:Name="UpdateRepoBox" Watermark="владелец/репозиторий"/>
+              <TextBlock Classes="caption" Text="Откуда лаунчер проверяет и скачивает новые версии, например wyou25f/NekoCraft." Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Java и память -->
+      <Border Classes="card" Padding="18">
+        <StackPanel Spacing="12">
+          <StackPanel>
+            <TextBlock Text="ПРОИЗВОДИТЕЛЬНОСТЬ" Classes="overline"/>
+            <TextBlock Text="Java, память и JVM-аргументы" Classes="h2" FontSize="19" Margin="0,2,0,0"/>
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+            <StackPanel Grid.Column="0">
+              <TextBlock Text="Память для игры" Classes="label"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Slider x:Name="MemorySlider" Minimum="1" Maximum="16" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                        ValueChanged="Memory_Changed"/>
+                <TextBlock x:Name="MemoryValueText" Grid.Column="1" Text="4 ГБ" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="64"/>
+              </Grid>
+              <TextBlock x:Name="MemoryHint" Classes="caption" TextWrapping="Wrap"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <TextBlock Text="Java для запуска" Classes="label"/>
+              <ComboBox x:Name="JavaCombo" HorizontalAlignment="Stretch" MinHeight="38" SelectionChanged="Java_Changed"/>
+              <TextBox x:Name="JavaPathBox" Margin="0,8,0,0" Watermark="Свой путь к javaw.exe (необязательно)"/>
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                <Button Content="Найти Java" Click="DetectJava_Click" Padding="12,7" FontSize="12"/>
+                <Button Content="Указать вручную…" Click="BrowseJava_Click" Padding="12,7" FontSize="12" Classes="ghost"/>
+              </StackPanel>
+              <TextBlock x:Name="JavaStatusText" Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            </StackPanel>
+          </Grid>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+            <StackPanel Grid.Column="0">
+              <TextBlock Text="Пресет JVM" Classes="label"/>
+              <ComboBox x:Name="JvmPresetCombo" HorizontalAlignment="Stretch" MinHeight="38" SelectionChanged="JvmPreset_Changed"/>
+              <TextBlock x:Name="JvmHintText" Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <TextBlock Text="Аргументы JVM" Classes="label"/>
+              <TextBox x:Name="JvmArgsBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="78" MaxHeight="130"
+                       FontFamily="Consolas,monospace" FontSize="11.5"/>
+            </StackPanel>
+          </Grid>
+
+          <StackPanel>
+            <TextBlock Text="Одновременных загрузок" Classes="label"/>
+            <Grid ColumnDefinitions="240,Auto" ColumnSpacing="10">
+              <Slider x:Name="ParallelSlider" Minimum="1" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True"
+                      ValueChanged="Parallel_Changed"/>
+              <TextBlock x:Name="ParallelValueText" Grid.Column="1" Text="6" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </Grid>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Внешний вид и поведение -->
+      <Border Classes="card" Padding="18">
+        <StackPanel Spacing="12">
+          <StackPanel>
+            <TextBlock Text="ВНЕШНИЙ ВИД И ПОВЕДЕНИЕ" Classes="overline"/>
+            <TextBlock Text="Акцент, анимации и запуск" Classes="h2" FontSize="19" Margin="0,2,0,0"/>
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Text="Акцентный цвет" Classes="label"/>
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <StackPanel Spacing="5">
+                <Button Classes="swatch" x:Name="SwatchMint" Tag="mint" Background="#2E9E5B" Click="Accent_Click"/>
+                <TextBlock Text="Изумруд" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Spacing="5">
+                <Button Classes="swatch" x:Name="SwatchViolet" Tag="violet" Background="#7A6FE0" Click="Accent_Click"/>
+                <TextBlock Text="Лазурь" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Spacing="5">
+                <Button Classes="swatch" x:Name="SwatchCoral" Tag="coral" Background="#D9744F" Click="Accent_Click"/>
+                <TextBlock Text="Терракота" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Spacing="5">
+                <Button Classes="swatch" x:Name="SwatchAqua" Tag="aqua" Background="#2FA3B5" Click="Accent_Click"/>
+                <TextBlock Text="Бирюза" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Spacing="5">
+                <Button Classes="swatch" x:Name="SwatchAmber" Tag="amber" Background="#D99B26" Click="Accent_Click"/>
+                <TextBlock Text="Янтарь" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Spacing="5">
+                <Button Classes="swatch" x:Name="SwatchSky" Tag="sky" Background="#5B8FB9" Click="Accent_Click"/>
+                <TextBlock Text="Сталь" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+            <StackPanel Grid.Column="0">
+              <TextBlock Text="Анимации интерфейса" Classes="label"/>
+              <ComboBox x:Name="MotionCombo" HorizontalAlignment="Stretch" MinHeight="38"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="2">
+              <CheckBox x:Name="ShowMascotCheck" Classes="opt" Content="Показывать маскота лаунчера"/>
+              <CheckBox x:Name="HideOnPlayCheck" Classes="opt" Content="Сворачивать лаунчер при запуске игры"/>
+              <CheckBox x:Name="ShowConsoleCheck" Classes="opt" Content="Открывать консоль при запуске игры"/>
+            </StackPanel>
+          </Grid>
+          <StackPanel Spacing="2">
+            <CheckBox x:Name="SavePlacementCheck" Classes="opt" Content="Запоминать размер и положение окна"/>
+            <CheckBox x:Name="NewsCheck" Classes="opt" Content="Проверять новости при запуске"/>
+            <CheckBox x:Name="UpdatesCheck" Classes="opt" Content="Проверять обновления лаунчера при запуске"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Обновления -->
+      <Border Classes="card" Padding="18">
+        <StackPanel Spacing="10">
+          <StackPanel>
+            <TextBlock Text="ОБНОВЛЕНИЯ" Classes="overline"/>
+            <TextBlock Text="Версия лаунчера" Classes="h2" FontSize="19" Margin="0,2,0,0"/>
+          </StackPanel>
+          <TextBlock x:Name="UpdateStatusText" Classes="secondary" TextWrapping="Wrap" FontSize="12.5"/>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="CheckUpdatesButton" Content="Проверить обновления" Click="CheckUpdates_Click" Padding="14,9"/>
+            <Button x:Name="InstallUpdateButton" Classes="primary" Content="Скачать и установить" Click="InstallUpdate_Click"
+                    IsVisible="False" Padding="14,9"/>
+            <Button Content="Открыть релизы на GitHub" Classes="ghost" Click="OpenReleases_Click" Padding="12,9"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Папки -->
+      <Border Classes="card" Padding="18">
+        <StackPanel Spacing="10">
+          <StackPanel>
+            <TextBlock Text="ПАПКИ И ДАННЫЕ" Classes="overline"/>
+            <TextBlock Text="Где всё хранится" Classes="h2" FontSize="19" Margin="0,2,0,0"/>
+          </StackPanel>
+          <TextBlock x:Name="PathsText" Classes="caption" TextWrapping="Wrap"/>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Папка лаунчера" Click="OpenRoot_Click" Padding="12,8"/>
+            <Button Content="Папка сборок" Click="OpenInstances_Click" Padding="12,8"/>
+            <Button Content="Логи" Click="OpenLogs_Click" Padding="12,8"/>
+            <Button Content="Кэш" Click="OpenCache_Click" Padding="12,8" Classes="ghost"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,4,0,4">
+        <Button Content="Сбросить изменения" Classes="ghost" Click="Reload_Click" Padding="16,10"/>
+        <Button Classes="primary" Content="Сохранить настройки" Click="Save_Click" Padding="22,10"/>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

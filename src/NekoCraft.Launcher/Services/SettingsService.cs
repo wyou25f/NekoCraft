@@ -27,7 +27,8 @@ public sealed class SettingsService
             Nickname = string.IsNullOrWhiteSpace(name) ? "Steve" : name,
             MemoryMb = 4096,
             JvmArgs = JvmPresets.Balanced.Args,
-            JvmPresetId = JvmPresets.Balanced.Id
+            JvmPresetId = JvmPresets.Balanced.Id,
+            CurseForgeApiKey = AppSettings.DefaultCurseForgeApiKey
         };
     }
 
@@ -44,6 +45,7 @@ public sealed class SettingsService
         if (Current.WindowHeight < 700 || Current.WindowHeight > 3000) Current.WindowHeight = 880;
         Current.MicrosoftClientId = (Current.MicrosoftClientId ?? string.Empty).Trim();
         Current.CurseForgeApiKey = (Current.CurseForgeApiKey ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(Current.CurseForgeApiKey)) Current.CurseForgeApiKey = AppSettings.DefaultCurseForgeApiKey;
         Current.UpdateRepo = (Current.UpdateRepo ?? string.Empty).Trim().Trim('/');
         if (string.IsNullOrWhiteSpace(Current.UpdateRepo)) Current.UpdateRepo = Models.UpdateServiceDefaults.Repo;
     }
