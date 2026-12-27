@@ -113,38 +113,38 @@
                             <WrapPanel Margin="0,4,0,2">
                                 <StackPanel Margin="0,0,14,8">
                                     <RadioButton x:Name="AccentMint" Style="{StaticResource AccentSwatchStyle}" Tag="mint"
-                                                 Background="#46E5A2" GroupName="accent" Checked="Accent_Checked"/>
-                                    <TextBlock Text="Мята" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
+                                                 Background="#3F9E6E" GroupName="accent" Checked="Accent_Checked"/>
+                                    <TextBlock Text="Изумруд" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
                                                HorizontalAlignment="Center" Margin="0,5,0,0"/>
                                 </StackPanel>
                                 <StackPanel Margin="0,0,14,8">
                                     <RadioButton x:Name="AccentViolet" Style="{StaticResource AccentSwatchStyle}" Tag="violet"
-                                                 Background="#A594FF" GroupName="accent" Checked="Accent_Checked"/>
+                                                 Background="#8E8AA8" GroupName="accent" Checked="Accent_Checked"/>
                                     <TextBlock Text="Лаванда" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
                                                HorizontalAlignment="Center" Margin="0,5,0,0"/>
                                 </StackPanel>
                                 <StackPanel Margin="0,0,14,8">
                                     <RadioButton x:Name="AccentCoral" Style="{StaticResource AccentSwatchStyle}" Tag="coral"
-                                                 Background="#FF7F8E" GroupName="accent" Checked="Accent_Checked"/>
-                                    <TextBlock Text="Коралл" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
+                                                 Background="#C98274" GroupName="accent" Checked="Accent_Checked"/>
+                                    <TextBlock Text="Терракота" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
                                                HorizontalAlignment="Center" Margin="0,5,0,0"/>
                                 </StackPanel>
                                 <StackPanel Margin="0,0,14,8">
                                     <RadioButton x:Name="AccentAqua" Style="{StaticResource AccentSwatchStyle}" Tag="aqua"
-                                                 Background="#4EDBEA" GroupName="accent" Checked="Accent_Checked"/>
-                                    <TextBlock Text="Аква" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
+                                                 Background="#4E9AA6" GroupName="accent" Checked="Accent_Checked"/>
+                                    <TextBlock Text="Бирюза" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
                                                HorizontalAlignment="Center" Margin="0,5,0,0"/>
                                 </StackPanel>
                                 <StackPanel Margin="0,0,14,8">
                                     <RadioButton x:Name="AccentAmber" Style="{StaticResource AccentSwatchStyle}" Tag="amber"
-                                                 Background="#FFC168" GroupName="accent" Checked="Accent_Checked"/>
+                                                 Background="#C99A5B" GroupName="accent" Checked="Accent_Checked"/>
                                     <TextBlock Text="Янтарь" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
                                                HorizontalAlignment="Center" Margin="0,5,0,0"/>
                                 </StackPanel>
                                 <StackPanel Margin="0,0,14,8">
                                     <RadioButton x:Name="AccentSky" Style="{StaticResource AccentSwatchStyle}" Tag="sky"
-                                                 Background="#6FC3FF" GroupName="accent" Checked="Accent_Checked"/>
-                                    <TextBlock Text="Небо" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
+                                                 Background="#5B8FB9" GroupName="accent" Checked="Accent_Checked"/>
+                                    <TextBlock Text="Сталь" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}"
                                                HorizontalAlignment="Center" Margin="0,5,0,0"/>
                                 </StackPanel>
                             </WrapPanel>
@@ -548,44 +548,16 @@
                                     <Path Data="{StaticResource IconMicrosoft}" Width="14" Height="14" Stretch="Uniform"
                                           Fill="{DynamicResource AccentBrush}"/>
                                 </Border>
-                                <TextBlock Text="Аккаунты и скины" Style="{StaticResource CardTitleText}" Margin="10,0,0,0"
+                                <TextBlock Text="Интеграции" Style="{StaticResource CardTitleText}" Margin="10,0,0,0"
                                            VerticalAlignment="Center"/>
                             </StackPanel>
-                            <TextBlock Text="Client ID приложений и адрес собственного каталога скинов. Токены хранятся только на этом компьютере."
+                            <TextBlock Text="Client ID приложений Microsoft и ключ CurseForge. Токены и ключи хранятся только на этом компьютере."
                                        Style="{StaticResource SmallText}" TextWrapping="Wrap" LineHeight="16"/>
 
                             <TextBlock Text="MICROSOFT CLIENT ID" Style="{StaticResource OverlineText}" Margin="0,12,0,5"/>
                             <TextBox x:Name="MicrosoftClientIdBox" Tag="Например, 1a2b3c4d-..." MaxLength="64"
                                      TextChanged="IntegrationBox_TextChanged"/>
                             <TextBlock Text="Публичное приложение Azure (Personal Microsoft accounts). Нужно для входа через Microsoft."
-                                       FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"
-                                       LineHeight="14" Margin="0,5,0,0"/>
-
-                            <TextBlock Text="ИСТОЧНИК СКИНОВ" Style="{StaticResource OverlineText}" Margin="0,12,0,5"/>
-                            <TextBox x:Name="SkinSourceUrlBox" Tag="Пусто — SkinNeko автоматически" MaxLength="300"
-                                     TextChanged="IntegrationBox_TextChanged"/>
-                            <TextBlock Text="Оставьте пустым — каталог и публикация идут через SkinNeko (ветка online для аккаунтов Microsoft, offline для остальных). Свой URL сайта с catalog.json можно указать вручную."
-                                       FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"
-                                       LineHeight="14" Margin="0,5,0,0"/>
-
-                            <TextBlock Text="SKINNEKO ROOT" Style="{StaticResource OverlineText}" Margin="0,12,0,5"/>
-                            <TextBox x:Name="SkinNekoRootBox" Tag="https://raw.githubusercontent.com/wyou25f/SkinNeko" MaxLength="300"
-                                     TextChanged="IntegrationBox_TextChanged"/>
-                            <TextBlock Text="Репозиторий с ветками online и offline. Лаунчер сам подставляет ветку по активному аккаунту и обновляет csl/{ник}.json для CustomSkinLoader."
-                                       FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"
-                                       LineHeight="14" Margin="0,5,0,0"/>
-
-                            <TextBlock Text="GITHUB CLIENT ID" Style="{StaticResource OverlineText}" Margin="0,12,0,5"/>
-                            <TextBox x:Name="GitHubClientIdBox" Tag="Пусто — публичный OAuth-клиент" MaxLength="64"
-                                     TextChanged="IntegrationBox_TextChanged"/>
-                            <TextBlock Text="Необязательно: если пусто, используется публичный GitHub OAuth App (Device Flow). Свой Client ID можно указать для отдельного приложения."
-                                       FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"
-                                       LineHeight="14" Margin="0,5,0,0"/>
-
-                            <TextBlock Text="РЕПОЗИТОРИЙ КАТАЛОГА" Style="{StaticResource OverlineText}" Margin="0,12,0,5"/>
-                            <TextBox x:Name="GitHubRepoBox" Tag="wyou25f/SkinNeko" MaxLength="140"
-                                     TextChanged="IntegrationBox_TextChanged"/>
-                            <TextBlock Text="Для своего каталога — owner/repo. В режиме SkinNeko репозиторий берётся из SkinNeko Root (wyou25f/SkinNeko)."
                                        FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"
                                        LineHeight="14" Margin="0,5,0,0"/>
 

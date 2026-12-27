@@ -43,12 +43,7 @@ public sealed class SettingsService
         if (Current.WindowWidth < 1100 || Current.WindowWidth > 4000) Current.WindowWidth = 1400;
         if (Current.WindowHeight < 700 || Current.WindowHeight > 3000) Current.WindowHeight = 880;
         Current.MicrosoftClientId = (Current.MicrosoftClientId ?? string.Empty).Trim();
-        Current.SkinSourceUrl = (Current.SkinSourceUrl ?? string.Empty).Trim().TrimEnd('/');
-        Current.GitHubClientId = (Current.GitHubClientId ?? string.Empty).Trim();
-        Current.GitHubRepo = (Current.GitHubRepo ?? string.Empty).Trim().Trim('/');
         Current.CurseForgeApiKey = (Current.CurseForgeApiKey ?? string.Empty).Trim();
-        Current.SkinNekoRoot = (Current.SkinNekoRoot ?? string.Empty).Trim().TrimEnd('/');
-        if (string.IsNullOrWhiteSpace(Current.SkinNekoRoot)) Current.SkinNekoRoot = Models.SkinNekoDefaults.Root;
         Current.UpdateRepo = (Current.UpdateRepo ?? string.Empty).Trim().Trim('/');
         if (string.IsNullOrWhiteSpace(Current.UpdateRepo)) Current.UpdateRepo = Models.UpdateServiceDefaults.Repo;
     }

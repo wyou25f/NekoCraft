@@ -106,10 +106,6 @@ public partial class SettingsPage : UserControl
         var settings = _services.Settings.Current;
         NicknameBox.Text = settings.Nickname;
         MicrosoftClientIdBox.Text = settings.MicrosoftClientId;
-        SkinSourceUrlBox.Text = settings.SkinSourceUrl;
-        SkinNekoRootBox.Text = settings.SkinNekoRoot;
-        GitHubClientIdBox.Text = settings.GitHubClientId;
-        GitHubRepoBox.Text = settings.GitHubRepo;
         CurseForgeApiKeyBox.Text = settings.CurseForgeApiKey;
         UpdateRepoBox.Text = settings.UpdateRepo;
         CheckUpdatesCheck.IsChecked = settings.CheckUpdatesOnStartup;
@@ -251,10 +247,6 @@ public partial class SettingsPage : UserControl
         if (_loading) return;
         var settings = _services.Settings.Current;
         settings.MicrosoftClientId = MicrosoftClientIdBox.Text.Trim();
-        settings.SkinSourceUrl = SkinSourceUrlBox.Text.Trim().TrimEnd('/');
-        settings.SkinNekoRoot = SkinNekoRootBox.Text.Trim().TrimEnd('/');
-        settings.GitHubClientId = GitHubClientIdBox.Text.Trim();
-        settings.GitHubRepo = GitHubRepoBox.Text.Trim().Trim('/');
         settings.CurseForgeApiKey = CurseForgeApiKeyBox.Text.Trim();
         UpdateNicknamePreview();
         ScheduleSave();

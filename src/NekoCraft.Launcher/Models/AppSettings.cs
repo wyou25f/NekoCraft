@@ -26,24 +26,10 @@ public sealed class AppSettings
 
     /// <summary>Client ID приложения Microsoft (публичный клиент, без секрета). Пусто — вход Microsoft выключен.</summary>
     public string MicrosoftClientId { get; set; } = string.Empty;
-    /// <summary>Базовый URL каталога скинов на GitHub Pages (например, https://user.github.io/neko-skins).</summary>
-    public string SkinSourceUrl { get; set; } = string.Empty;
-    /// <summary>Client ID GitHub OAuth App для входа и публикации скинов через PR.</summary>
-    public string GitHubClientId { get; set; } = string.Empty;
-    /// <summary>Репозиторий каталога в формате owner/repo (для публикации скинов и плащей).</summary>
-    public string GitHubRepo { get; set; } = string.Empty;
-    /// <summary>Репозиторий обновлений лаунчера в формате owner/repo (GitHub Releases).</summary>
+
     public string UpdateRepo { get; set; } = UpdateServiceDefaults.Repo;
     public bool CheckUpdatesOnStartup { get; set; } = true;
     public string CurseForgeApiKey { get; set; } = string.Empty;
-    /// <summary>Корень SkinNeko (raw GitHub): ветка online для Microsoft-аккаунтов, offline для остальных.</summary>
-    public string SkinNekoRoot { get; set; } = SkinNekoDefaults.Root;
-}
-
-public static class SkinNekoDefaults
-{
-    public const string Root = "https://raw.githubusercontent.com/wyou25f/SkinNeko";
-    public const string Repo = "wyou25f/SkinNeko";
 }
 
 public static class UpdateServiceDefaults
@@ -118,11 +104,11 @@ public static class AccentNames
     public static string Display(string? name) => name switch
     {
         Violet => "Лаванда",
-        Coral => "Коралл",
-        Aqua => "Аква",
+        Coral => "Терракота",
+        Aqua => "Бирюза",
         Amber => "Янтарь",
-        Sky => "Небо",
-        _ => "Мята"
+        Sky => "Сталь",
+        _ => "Изумруд"
     };
 }
 

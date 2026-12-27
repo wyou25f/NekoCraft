@@ -10,26 +10,27 @@ public static class ThemeManager
         string Main, string Hover, string Pressed, string Soft, string Ghost,
         string GradientStart, string GradientEnd, string Glow);
 
+    // Спокойные, приглушённые оттенки: без неона и кислотного свечения.
     private static readonly Dictionary<string, AccentPalette> Palettes = new(StringComparer.OrdinalIgnoreCase)
     {
         [AccentNames.Mint] = new(
-            "#46E5A2", "#63F1B5", "#2FCD8B", "#2E46E5A2", "#1646E5A2",
-            "#5BEFB1", "#25C9B3", "#4646E5A2"),
+            "#3F9E6E", "#4DB67F", "#348A5D", "#333F9E6E", "#1F3F9E6E",
+            "#42A574", "#389666", "#263F9E6E"),
         [AccentNames.Violet] = new(
-            "#A594FF", "#BCAEFF", "#8472E8", "#2EA594FF", "#16A594FF",
-            "#BAADFF", "#7D82F2", "#46A594FF"),
+            "#8E8AA8", "#9E9AB8", "#7A7692", "#338E8AA8", "#1F8E8AA8",
+            "#9A96B4", "#7E7A98", "#268E8AA8"),
         [AccentNames.Coral] = new(
-            "#FF7F8E", "#FF9AA5", "#E95E73", "#2EFF7F8E", "#16FF7F8E",
-            "#FFA0A4", "#F26988", "#4CFF7F8E"),
+            "#C98274", "#D69084", "#B27063", "#33C98274", "#1FC98274",
+            "#D18A7C", "#B57365", "#26C98274"),
         [AccentNames.Aqua] = new(
-            "#4EDBEA", "#70E7F2", "#2BBCCD", "#2E4EDBEA", "#164EDBEA",
-            "#70ECF2", "#36BBD8", "#464EDBEA"),
+            "#4E9AA6", "#5EAAB6", "#428690", "#334E9AA6", "#1F4E9AA6",
+            "#57A3AF", "#448C98", "#264E9AA6"),
         [AccentNames.Amber] = new(
-            "#FFC168", "#FFD28A", "#EBA94F", "#2EFFC168", "#16FFC168",
-            "#FFD88F", "#F0A24B", "#46FFC168"),
+            "#C99A5B", "#D6A86A", "#B5874D", "#33C99A5B", "#1FC99A5B",
+            "#D0A164", "#B58950", "#26C99A5B"),
         [AccentNames.Sky] = new(
-            "#6FC3FF", "#8ED2FF", "#56A9E8", "#2E6FC3FF", "#166FC3FF",
-            "#8DD3FF", "#5AA9EB", "#466FC3FF")
+            "#5B8FB9", "#6C9EC6", "#4E7DA4", "#335B8FB9", "#1F5B8FB9",
+            "#6598C1", "#507FA6", "#265B8FB9")
     };
 
     /// <summary>1 — плавно, меньше — быстрее, 0 — без анимаций.</summary>

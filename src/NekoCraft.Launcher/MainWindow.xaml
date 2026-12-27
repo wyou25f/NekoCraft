@@ -17,20 +17,17 @@
     </shell:WindowChrome.WindowChrome>
 
     <Border x:Name="WindowFrame" Background="{StaticResource BgWindowBrush}"
-            BorderBrush="#1FFFFFFF" BorderThickness="1">
+            BorderBrush="#FF272B33" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="50"/>
+                <RowDefinition Height="48"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="44"/>
+                <RowDefinition Height="42"/>
             </Grid.RowDefinitions>
-
-            <!-- статичный атмосферный фон на всё окно -->
-            <controls:ScenicBackground x:Name="Scene" Grid.RowSpan="3"/>
 
             <!-- ================= Titlebar ================= -->
             <Border Grid.Row="0" Background="{StaticResource TitlebarGradientBrush}"
-                    BorderBrush="#0FFFFFFF" BorderThickness="0,0,0,1"
+                    BorderBrush="#FF272B33" BorderThickness="0,0,0,1"
                     MouseLeftButtonDown="Titlebar_MouseLeftButtonDown">
                 <Grid Margin="16,0,10,0">
                     <Grid.ColumnDefinitions>
@@ -39,65 +36,59 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <controls:NekoLogo BoxSize="24" BoxRadius="8" InnerMargin="3" VerticalAlignment="Center"/>
+                        <controls:NekoLogo BoxSize="22" BoxRadius="7" InnerMargin="3" VerticalAlignment="Center"/>
                         <TextBlock Text="NekoCraft" FontFamily="{StaticResource DisplayFont}" FontSize="13"
                                    FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"
                                    VerticalAlignment="Center" Margin="8,0,0,0"/>
-                        <Border Width="1" Height="14" Background="{StaticResource DividerBrush}" Margin="12,0"
+                        <Border Width="1" Height="14" Background="#FF272B33" Margin="12,0"
                                 VerticalAlignment="Center"/>
-                        <TextBlock x:Name="CrumbText" Text="Главная" FontSize="11.5" FontWeight="SemiBold"
+                        <TextBlock x:Name="CrumbText" Text="Главная" FontSize="12" FontWeight="Medium"
                                    VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center"
-                                VerticalAlignment="Center" Opacity="0.62">
-                        <Path Data="{StaticResource IconSparkles}" Width="11" Height="11" Stretch="Uniform"
-                              Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                        <TextBlock Text="уютный лаунчер Minecraft" FontSize="10.5" Margin="6,0,0,0"
-                                   Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True">
                         <Button x:Name="AccountChip" Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                Click="AccountChip_Click" ToolTip="Профиль и скины" Margin="0,0,8,0"
+                                Click="AccountChip_Click" ToolTip="Профиль" Margin="0,0,8,0"
                                 FocusVisualStyle="{x:Null}" Padding="0">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <ContentPresenter/>
                                 </ControlTemplate>
                             </Button.Template>
-                            <Border x:Name="AccountChipBorder" Background="#0EFFFFFF" BorderBrush="#1FFFFFFF"
-                                    BorderThickness="1" CornerRadius="18" Padding="4,4,11,4">
+                            <Border x:Name="AccountChipBorder" Background="#FF181B20" BorderBrush="#FF272B33"
+                                    BorderThickness="1" CornerRadius="9" Padding="4,4,10,4">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Style.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#1AFFFFFF"/>
-                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}"/>
+                                                <Setter Property="Background" Value="#FF1E2229"/>
+                                                <Setter Property="BorderBrush" Value="#FF3A414C"/>
                                             </Trigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Width="28" Height="28" CornerRadius="14"
+                                    <Border Width="26" Height="26" CornerRadius="7"
                                             Background="{StaticResource InstanceGradient1}">
                                         <TextBlock x:Name="PlayerInitial" Text="S"
                                                    FontFamily="{StaticResource DisplayFont}" FontSize="11"
-                                                   FontWeight="Bold" Foreground="#F4F0FF"
+                                                   FontWeight="Bold" Foreground="#F3F4F6"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock x:Name="PlayerNameText" Text="Steve" FontSize="11.5" LineHeight="14"
-                                                   FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"
-                                                   TextTrimming="CharacterEllipsis" MaxWidth="140"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock x:Name="PlayerNameText" Text="Steve" FontSize="12" LineHeight="14"
+                                                       FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" MaxWidth="150"/>
+                                        </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
                                             <Ellipse x:Name="JavaDot" Width="5" Height="5"
                                                      Fill="{StaticResource WarningBrush}" VerticalAlignment="Center"/>
                                             <TextBlock x:Name="JavaStatusText" Text="Java: проверяем…"
                                                        FontSize="9.5" LineHeight="12" Foreground="{StaticResource TextMutedBrush}"
                                                        Margin="5,0,0,0" TextTrimming="CharacterEllipsis"
-                                                       MaxWidth="136"/>
+                                                       MaxWidth="130"/>
                                         </StackPanel>
                                     </StackPanel>
                                     <Path Data="{StaticResource IconChevronRight}" Width="10" Height="10"
@@ -106,7 +97,7 @@
                                 </StackPanel>
                             </Border>
                         </Button>
-                        <Border Width="1" Height="16" Background="{StaticResource DividerBrush}" Margin="2,0,6,0"
+                        <Border Width="1" Height="16" Background="#FF272B33" Margin="2,0,6,0"
                                 VerticalAlignment="Center"/>
                         <Button Style="{StaticResource WindowControlButtonStyle}" Click="Minimize_Click" ToolTip="Свернуть">
                             <TextBlock Text="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
@@ -122,14 +113,15 @@
             </Border>
 
             <!-- ================= Sidebar + pages ================= -->
-            <Grid Grid.Row="1" Margin="14,10,14,0">
+            <Grid Grid.Row="1" Margin="12,12,12,12">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="224"/>
+                    <ColumnDefinition Width="232"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Style="{StaticResource GlassPanelStyle}">
-                    <Grid Margin="12,14,12,12">
+                <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="#FF272B33"
+                        BorderThickness="1" CornerRadius="12">
+                    <Grid Margin="10,14,10,10">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
@@ -138,13 +130,13 @@
                         </Grid.RowDefinitions>
 
                         <!-- бренд -->
-                        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="5,0,0,12">
-                            <controls:NekoLogo BoxSize="38" BoxRadius="12" InnerMargin="4.5" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="5,0,0,14">
+                            <controls:NekoLogo BoxSize="34" BoxRadius="9" InnerMargin="4" VerticalAlignment="Center"/>
                             <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="NekoCraft" FontFamily="{StaticResource DisplayFont}" FontSize="18.5"
-                                           FontWeight="Black" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="уютный лаунчер" FontSize="10"
-                                           Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,0"/>
+                                <TextBlock Text="NekoCraft" FontFamily="{StaticResource DisplayFont}" FontSize="17"
+                                           FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="лаунчер Minecraft" FontSize="10"
+                                           Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0"/>
                             </StackPanel>
                         </StackPanel>
 
@@ -152,25 +144,21 @@
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
                                       Focusable="False" PreviewMouseWheel="NavScroll_PreviewMouseWheel">
                             <StackPanel>
-                                <TextBlock Text="РАЗДЕЛЫ" Style="{StaticResource OverlineText}" Margin="12,2,0,8"/>
+                                <TextBlock Text="ИГРА" Style="{StaticResource OverlineText}" Margin="12,4,0,6"/>
                                 <RadioButton x:Name="NavHome" Style="{StaticResource NavItemStyle}"
                                              Tag="{StaticResource IconHome}" Content="Главная" GroupName="mainnav"
                                              IsChecked="True" Checked="Nav_Checked"/>
                                 <RadioButton x:Name="NavInstances" Style="{StaticResource NavItemStyle}"
                                              Tag="{StaticResource IconInstances}" Content="Сборки" GroupName="mainnav"
                                              Checked="Nav_Checked"/>
-                                <RadioButton x:Name="NavProfile" Style="{StaticResource NavItemStyle}"
-                                             Tag="{StaticResource IconProfile}" Content="Профиль и скины" GroupName="mainnav"
-                                             Checked="Nav_Checked"/>
-                                <RadioButton x:Name="NavAccounts" Style="{StaticResource NavItemStyle}"
-                                             Tag="{StaticResource IconUser}" Content="Аккаунты" GroupName="mainnav"
-                                             Checked="Nav_Checked"/>
-                                <RadioButton x:Name="NavSkins" Style="{StaticResource NavItemStyle}"
-                                             Tag="{StaticResource IconShirt}" Content="Каталог скинов" GroupName="mainnav"
+                                <RadioButton x:Name="NavServers" Style="{StaticResource NavItemStyle}"
+                                             Tag="{StaticResource IconServer}" Content="Серверы" GroupName="mainnav"
                                              Checked="Nav_Checked"/>
                                 <RadioButton x:Name="NavConsole" Style="{StaticResource NavItemStyle}"
                                              Tag="{StaticResource IconConsole}" Content="Консоль" GroupName="mainnav"
                                              Checked="Nav_Checked"/>
+
+                                <TextBlock Text="КОНТЕНТ" Style="{StaticResource OverlineText}" Margin="12,14,0,6"/>
                                 <RadioButton x:Name="NavMods" Style="{StaticResource NavItemStyle}"
                                              Tag="{StaticResource IconMods}" Content="Моды" GroupName="mainnav"
                                              Checked="Nav_Checked"/>
@@ -183,9 +171,21 @@
                                 <RadioButton x:Name="NavModpacks" Style="{StaticResource NavItemStyle}"
                                              Tag="{StaticResource IconPackage}" Content="Модпаки" GroupName="mainnav"
                                              Checked="Nav_Checked"/>
-                                <RadioButton x:Name="NavServers" Style="{StaticResource NavItemStyle}"
-                                             Tag="{StaticResource IconServer}" Content="Серверы" GroupName="mainnav"
+
+                                <TextBlock Text="ПРОФИЛЬ" Style="{StaticResource OverlineText}" Margin="12,14,0,6"/>
+                                <RadioButton x:Name="NavProfile" Style="{StaticResource NavItemStyle}"
+                                             Tag="{StaticResource IconProfile}" Content="Профиль" GroupName="mainnav"
                                              Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavAccounts" Style="{StaticResource NavItemStyle}"
+                                             Tag="{StaticResource IconUser}" Content="Аккаунты" GroupName="mainnav"
+                                             Checked="Nav_Checked"/>
+
+                                <TextBlock Text="ELY.BY" Style="{StaticResource OverlineText}" Margin="12,14,0,6"/>
+                                <RadioButton x:Name="NavSkins" Style="{StaticResource NavItemStyle}"
+                                             Tag="{StaticResource IconShirt}" Content="Скины · ELY.BY" GroupName="mainnav"
+                                             Checked="Nav_Checked"/>
+
+                                <TextBlock Text="ЛАУНЧЕР" Style="{StaticResource OverlineText}" Margin="12,14,0,6"/>
                                 <RadioButton x:Name="NavAbout" Style="{StaticResource NavItemStyle}"
                                              Tag="{StaticResource IconInfo}" Content="Об игре" GroupName="mainnav"
                                              Checked="Nav_Checked"/>
@@ -196,9 +196,9 @@
                         </ScrollViewer>
 
                         <!-- текущая сборка -->
-                        <Border x:Name="QuickInstanceCard" Grid.Row="2" Background="#B80F1725" BorderBrush="#18FFFFFF"
-                                BorderThickness="1" CornerRadius="14" Padding="11,10" Cursor="Hand"
-                                MouseLeftButtonUp="QuickInstance_Click" Margin="0,8,0,8">
+                        <Border x:Name="QuickInstanceCard" Grid.Row="2" Background="{StaticResource Surface2Brush}"
+                                BorderBrush="#FF272B33" BorderThickness="1" CornerRadius="10" Padding="10,9"
+                                Cursor="Hand" MouseLeftButtonUp="QuickInstance_Click" Margin="0,8,0,8">
                             <StackPanel>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -206,11 +206,11 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border x:Name="QuickIcon" Width="36" Height="36" CornerRadius="10"
+                                    <Border x:Name="QuickIcon" Width="32" Height="32" CornerRadius="8"
                                             Background="{StaticResource InstanceGradient0}">
                                         <TextBlock x:Name="QuickInitials" Text="MC"
-                                                   FontFamily="{StaticResource DisplayFont}" FontSize="13"
-                                                   FontWeight="Bold" Foreground="#E8FFF7"
+                                                   FontFamily="{StaticResource DisplayFont}" FontSize="12"
+                                                   FontWeight="Bold" Foreground="#F3F4F6"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="9,0,4,0" VerticalAlignment="Center">
@@ -239,7 +239,7 @@
                         </Border>
 
                         <!-- игрок / java -->
-                        <Border Grid.Row="3" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0"
+                        <Border Grid.Row="3" BorderBrush="#FF272B33" BorderThickness="0,1,0,0"
                                 Padding="4,10,4,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -247,14 +247,16 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="32" Height="32" CornerRadius="10" Background="{StaticResource InstanceGradient1}">
+                                <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource InstanceGradient1}">
                                     <TextBlock x:Name="SidebarInitial" Text="S" FontFamily="{StaticResource DisplayFont}"
-                                               FontSize="12.5" FontWeight="Bold" Foreground="#F1EDFF"
+                                               FontSize="12" FontWeight="Bold" Foreground="#F3F4F6"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="9,0,4,0" VerticalAlignment="Center">
-                                    <TextBlock x:Name="SidebarNameText" Text="Steve" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="SidebarNameText" Text="Steve" FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="92"/>
+                                    </StackPanel>
                                     <TextBlock x:Name="SidebarAccountText" Text="офлайн-профиль" FontSize="10"
                                                Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0"
                                                TextTrimming="CharacterEllipsis"/>
@@ -275,7 +277,7 @@
             </Grid>
 
             <!-- ================= Slim status bar ================= -->
-            <Border Grid.Row="2" Background="#73080D15" BorderBrush="#0FFFFFFF" BorderThickness="0,1,0,0" Padding="18,0">
+            <Border Grid.Row="2" Background="{StaticResource BgDeepBrush}" BorderBrush="#FF272B33" BorderThickness="0,1,0,0" Padding="18,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300"/>
@@ -284,7 +286,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Grid Width="12" Height="12" Margin="0,0,9,0">
-                            <Ellipse x:Name="FooterPulse" Width="12" Height="12" Fill="{DynamicResource AccentBrush}" Opacity="0.2"/>
+                            <Ellipse x:Name="FooterPulse" Width="12" Height="12" Fill="{DynamicResource AccentBrush}" Opacity="0.18"/>
                             <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
                                      VerticalAlignment="Center"/>
                         </Grid>
@@ -299,18 +301,14 @@
 
                     <Grid Grid.Column="1" VerticalAlignment="Center" Margin="14,0">
                         <StackPanel x:Name="IdleFooterPanel" Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Path Data="{StaticResource IconSparkles}" Width="11" Height="11" Stretch="Uniform"
-                                  Fill="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Opacity="0.75"/>
                             <TextBlock Text="Библиотеки, ресурсы и Java скачаются автоматически при первом запуске"
-                                       FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="7,0,0,0"
-                                       VerticalAlignment="Center"/>
+                                       FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <Grid x:Name="ActiveFooterPanel" Visibility="Collapsed">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <Grid.VerticalAlignment>Center</Grid.VerticalAlignment>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>

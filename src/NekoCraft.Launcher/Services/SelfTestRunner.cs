@@ -1,7 +1,5 @@
 using System.Diagnostics;
 using System.IO;
-using System.Security.Cryptography;
-using System.Text;
 using System.Windows;
 using NekoCraft.Launcher.Models;
 
@@ -196,84 +194,6 @@ public static class SelfTestRunner
             if (search.Hits.Count == 0) throw new InvalidOperationException("Поиск Minecraft Inside пуст.");
             var first = search.Hits[0];
             return $"раздел {section.Hits.Count}, поиск {search.Hits.Count}, первая: {first.Title} ({first.Author})";
-        });
-
-        await Check("skins-catalog", async () =>
-        {
-            if (!services.SkinCatalog.IsConfigured) return "источник скинов не настроен (пропуск)";
-            var catalog = await services.SkinCatalog.LoadAsync();
-            if (catalog.Skins.Count == 0 && catalog.Capes.Count == 0)
-                throw new InvalidOperationException("Каталог скинов пуст.");
-            await services.SkinCatalog.FillPreviewsAsync(catalog, CancellationToken.None);
-            var skinsWithPreview = catalog.Skins.Count(s => s.HasPreview);
-            var capesWithPreview = catalog.Capes.Count(c => c.HasPreview);
-            return $"{catalog.Skins.Count} скинов (превью {skinsWithPreview}), {catalog.Capes.Count} плащей (превью {capesWithPreview})" +
-                   (services.SkinCatalog.LoadedFromCache ? " · из кэша" : "");
-        });
-
-        await Check("neko-id", async () =>
-        {
-            var path = services.Paths.NekoIdFile;
-            var hadFile = File.Exists(path);
-            var backup = hadFile ? await File.ReadAllBytesAsync(path) : null;
-            try
-            {
-                var svc = new NekoIdService(services.Paths, services.GitHub, services.Accounts, useCloud: false);
-                var id = "st_" + Guid.NewGuid().ToString("N")[..8];
-                const string pass = "neko-pass-1";
-                var account = await svc.RegisterAsync(id, pass, "offline", "Tester");
-                // Новый формат должен совпадать с сайтом SkinNeko: PBKDF2-HMAC-SHA256, 150 000 итераций, соль — UTF-8 hex-строки.
-                if (!NekoIdService.IsCloudCompatible(account) || account.PasswordIterations != NekoIdService.CloudPbkdf2Iterations ||
-                    (account.PasswordSalt?.Length ?? 0) != 32 || (account.PasswordHash?.Length ?? 0) != 64)
-                    throw new InvalidOperationException("Хэш NekoID создан не в облачном формате PBKDF2-SHA256/150000.");
-                var expected = Convert.ToHexString(Rfc2898DeriveBytes.Pbkdf2(
-                    Encoding.UTF8.GetBytes(pass), Encoding.UTF8.GetBytes(account.PasswordSalt!), 150_000,
-                    HashAlgorithmName.SHA256, 32)).ToLowerInvariant();
-                if (!string.Equals(expected, account.PasswordHash, StringComparison.Ordinal))
-                    throw new InvalidOperationException("Облачный PBKDF2-хэш NekoID не совпал с эталонным (сайт SkinNeko его не примет).");
-                await svc.SignOutAsync();
-                account = await svc.SignInAsync(id, pass);
-                var rejectedWrong = false;
-                try { await svc.SignInAsync(id, "wrong-pass"); }
-                catch (InvalidOperationException) { rejectedWrong = true; }
-                if (!rejectedWrong) throw new InvalidOperationException("Неверный пароль NekoID был принят.");
-                account = await svc.SignInOrLinkGitHubAsync("st_gh_" + Guid.NewGuid().ToString("N")[..6]);
-                var ms = new Account { Kind = AccountKind.Microsoft, Name = "NekoTester", Uuid = Guid.NewGuid().ToString("N") };
-                account = await svc.SignInOrLinkMicrosoftAsync(ms);
-                if (!account.HasGitHub || !account.HasMicrosoft || account.Mode != "online" || !account.HasPassword)
-                    throw new InvalidOperationException("Привязки NekoID сохранились не полностью.");
-                await svc.UnlinkMicrosoftAsync(account);
-                if (account.Mode != "offline" || account.HasMicrosoft)
-                    throw new InvalidOperationException("Отвязка Microsoft не переключила режим в offline.");
-                await svc.LoadAsync();
-                if (!svc.Accounts.Any(a => a.Id == id && a.HasGitHub && !a.HasMicrosoft))
-                    throw new InvalidOperationException("NekoID не перечитался с диска.");
-
-                // Миграция старого локального аккаунта (120 000 итераций, сырая соль) в облачный формат при входе.
-                var legacyId = "lg_" + Guid.NewGuid().ToString("N")[..8];
-                var legacySalt = RandomNumberGenerator.GetBytes(16);
-                var legacyHash = Convert.ToHexString(Rfc2898DeriveBytes.Pbkdf2(
-                    Encoding.UTF8.GetBytes(pass), legacySalt, 120_000, HashAlgorithmName.SHA256, 32));
-                await JsonFile.WriteAsync(path, new NekoIdState
-                {
-                    SchemaVersion = 1,
-                    Accounts = new List<NekoIdAccount>
-                    {
-                        new() { Id = legacyId, Nick = "", Mode = "offline", PasswordSalt = Convert.ToHexString(legacySalt), PasswordHash = legacyHash, CreatedUtc = DateTime.UtcNow }
-                    }
-                });
-                var legacySvc = new NekoIdService(services.Paths, services.GitHub, services.Accounts, useCloud: false);
-                await legacySvc.LoadAsync();
-                var migrated = await legacySvc.SignInAsync(legacyId, pass);
-                if (!NekoIdService.IsCloudCompatible(migrated) || migrated.PasswordHash == legacyHash)
-                    throw new InvalidOperationException("Старый хэш NekoID не мигрировал в облачный формат PBKDF2 при входе.");
-                return "регистрация, облачный PBKDF2 (150k), пароль, миграция старого хэша, GitHub, Microsoft, отвязка";
-            }
-            finally
-            {
-                if (hadFile) await File.WriteAllBytesAsync(path, backup!);
-                else if (File.Exists(path)) File.Delete(path);
-            }
         });
 
         await Check("instance-create", async () =>

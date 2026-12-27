@@ -21,9 +21,9 @@ public partial class MainWindow : Window
     {
         ["home"] = "Главная",
         ["instances"] = "Сборки",
-        ["profile"] = "Профиль и скины",
+        ["profile"] = "Профиль",
         ["accounts"] = "Аккаунты",
-        ["skins"] = "Каталог скинов",
+        ["skins"] = "Скины · ELY.BY",
         ["console"] = "Консоль",
         ["mods"] = "Моды",
         ["packs"] = "Ресурспаки",
@@ -76,7 +76,6 @@ public partial class MainWindow : Window
         {
             ThemeManager.ApplyAccent(_services.Settings.Current.AccentName);
             ThemeManager.ApplyMotion(_services.Settings.Current.MotionLevel);
-            Scene.RefreshMotion();
             UpdateIdentity();
             _ = RefreshJavaStatusAsync();
         };

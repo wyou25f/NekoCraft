@@ -25,7 +25,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="11"
+                            CornerRadius="9"
                             Padding="{TemplateBinding Padding}"
                             SnapsToDevicePixels="True">
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -94,7 +94,7 @@
     <Style x:Key="OutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
         <Setter Property="Background" Value="#0AFFFFFF"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="#26FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#FF272B33"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -271,7 +271,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Root" Background="Transparent" CornerRadius="12" Padding="12,0">
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="8" Padding="12,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -370,9 +370,9 @@
     <!-- ===================== Cards ===================== -->
     <Style x:Key="CardStyle" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource CardGradientBrush}"/>
-        <Setter Property="BorderBrush" Value="#17FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#FF272B33"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="20"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
@@ -387,27 +387,27 @@
     </Style>
 
     <Style x:Key="SubtleCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="#CC0F1725"/>
-        <Setter Property="BorderBrush" Value="#14FFFFFF"/>
+        <Setter Property="Background" Value="#CC15181D"/>
+        <Setter Property="BorderBrush" Value="#FF22262D"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="16"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
     <Style x:Key="HeroCardStyle" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource HeroGradientBrush}"/>
-        <Setter Property="BorderBrush" Value="#26FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#FF272B33"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
     <Style x:Key="GlassPanelStyle" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource GlassGradientBrush}"/>
-        <Setter Property="BorderBrush" Value="#17FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#FF272B33"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
@@ -431,7 +431,7 @@
     <Style TargetType="TextBox">
         <Setter Property="MinHeight" Value="42"/>
         <Setter Property="Padding" Value="14,0"/>
-        <Setter Property="Background" Value="#C00B111A"/>
+        <Setter Property="Background" Value="#FF14171C"/>
         <Setter Property="BorderBrush" Value="#26FFFFFF"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
@@ -448,7 +448,7 @@
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="FieldBorder" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="11" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            CornerRadius="9" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                         <Grid>
                             <ScrollViewer x:Name="PART_ContentHost"
                                           VerticalAlignment="Center"
@@ -472,11 +472,11 @@
                             <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="FieldBorder" Property="BorderBrush" Value="#3DFFFFFF"/>
+                            <Setter TargetName="FieldBorder" Property="BorderBrush" Value="#FF3A414C"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="FieldBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            <Setter TargetName="FieldBorder" Property="Background" Value="#E60E1622"/>
+                            <Setter TargetName="FieldBorder" Property="Background" Value="#FF181B20"/>
                         </Trigger>
                         <Trigger Property="AcceptsReturn" Value="True">
                             <Setter TargetName="FieldBorder" Property="Padding" Value="14,10"/>
@@ -497,7 +497,7 @@
     <Style TargetType="PasswordBox">
         <Setter Property="MinHeight" Value="42"/>
         <Setter Property="Padding" Value="14,0"/>
-        <Setter Property="Background" Value="#C00B111A"/>
+        <Setter Property="Background" Value="#FF14171C"/>
         <Setter Property="BorderBrush" Value="#26FFFFFF"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
@@ -512,18 +512,18 @@
                 <ControlTemplate TargetType="PasswordBox">
                     <Border x:Name="FieldBorder" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="11" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            CornerRadius="9" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                         <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"
                                       HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
                                       Focusable="False"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="FieldBorder" Property="BorderBrush" Value="#3DFFFFFF"/>
+                            <Setter TargetName="FieldBorder" Property="BorderBrush" Value="#FF3A414C"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="FieldBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            <Setter TargetName="FieldBorder" Property="Background" Value="#E60E1622"/>
+                            <Setter TargetName="FieldBorder" Property="Background" Value="#FF181B20"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5"/>
@@ -652,7 +652,7 @@
                         <ContentPresenter Grid.Column="0" Margin="0,0,14,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                         <Border x:Name="SwitchTrack" Grid.Column="1" Width="42" Height="23" CornerRadius="12"
                                 Background="#202B3D" BorderBrush="#2C3B54" BorderThickness="1">
-                            <Border x:Name="SwitchThumb" Width="17" Height="17" CornerRadius="9" Background="#AEB8CB"
+                            <Border x:Name="SwitchThumb" Width="17" Height="17" CornerRadius="9" Background="#FFB8C0CC"
                                     HorizontalAlignment="Left" VerticalAlignment="Center" Margin="3,0,0,0"/>
                         </Border>
                     </Grid>
@@ -710,7 +710,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid VerticalAlignment="Center">
-                        <Border Height="6" CornerRadius="3" Background="#1C2637" VerticalAlignment="Center"/>
+                        <Border Height="6" CornerRadius="3" Background="#FF252A32" VerticalAlignment="Center"/>
                         <Track x:Name="PART_Track" VerticalAlignment="Center">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Style="{StaticResource SliderRepeatStyle}"
@@ -772,7 +772,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="ThumbBg" Width="5" CornerRadius="2.5" Background="#2B3A50" Margin="2,2,2,2"/>
+                    <Border x:Name="ThumbBg" Width="5" CornerRadius="2.5" Background="#FF3A424D" Margin="2,2,2,2"/>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="ThumbBg" Property="Background" Value="#465A78"/>
@@ -861,7 +861,7 @@
         <Setter Property="Background" Value="#FA0D1520"/>
         <Setter Property="BorderBrush" Value="#2EFFFFFF"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="22"/>
+        <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="Padding" Value="26"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>

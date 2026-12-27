@@ -23,10 +23,6 @@ public sealed class AppPaths
     public string NewsCacheFile { get; private set; } = string.Empty;
     public string ProfileFile { get; private set; } = string.Empty;
     public string AccountsFile { get; private set; } = string.Empty;
-    public string GitHubFile { get; private set; } = string.Empty;
-    public string NekoIdFile { get; private set; } = string.Empty;
-    public string NekoIdCloudFile { get; private set; } = string.Empty;
-    public string CatalogCacheFile { get; private set; } = string.Empty;
     public string UpdatesRoot { get; private set; } = string.Empty;
 
     public void Ensure()
@@ -51,10 +47,6 @@ public sealed class AppPaths
         NewsCacheFile = Path.Combine(CacheRoot, "news.json");
         ProfileFile = Path.Combine(Root, "profile.json");
         AccountsFile = Path.Combine(Root, "accounts.json");
-        GitHubFile = Path.Combine(Root, "github.json");
-        NekoIdFile = Path.Combine(Root, "neko-id.json");
-        NekoIdCloudFile = Path.Combine(Root, "neko-id-cloud.json");
-        CatalogCacheFile = Path.Combine(CacheRoot, "skins-catalog.json");
         UpdatesRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NekoCraft", "updates");
 
         foreach (var dir in new[]
