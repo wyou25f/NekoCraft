@@ -16,7 +16,7 @@ public sealed record InputDialogOptions(
     Func<string, (bool Ok, string? Error)>? Validate = null,
     bool SelectAll = true);
 
-public partial class InputDialog : DialogWindow
+public partial class InputDialog : ModalDialog
 {
     private readonly InputDialogOptions _options;
     public string? Result { get; private set; }
@@ -42,11 +42,11 @@ public partial class InputDialog : DialogWindow
     public static async Task<string?> ShowAsync(Window owner, InputDialogOptions options)
     {
         var dialog = new InputDialog(options) { Title = options.Title };
-        await dialog.ShowDialog(owner);
+        await ModalDialog.ShowAsync(owner, dialog);
         return dialog.Result;
     }
 
-    private void Window_Opened(object? sender, EventArgs e)
+    protected override void OnShown()
     {
         InputBox.Focus();
         if (_options.SelectAll) InputBox.SelectAll();

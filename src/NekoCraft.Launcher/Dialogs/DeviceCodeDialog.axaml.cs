@@ -8,7 +8,7 @@ using NekoCraft.Launcher.Services;
 
 namespace NekoCraft.Launcher.Dialogs;
 
-public partial class DeviceCodeDialog : DialogWindow
+public partial class DeviceCodeDialog : ModalDialog
 {
     private readonly AppServices _services;
     private readonly MicrosoftDeviceCode _code;
@@ -41,19 +41,23 @@ public partial class DeviceCodeDialog : DialogWindow
         row.Children.Add(linkIcon);
         row.Children.Add(linkText);
         LinkButton.Content = row;
-        Closed += (_, _) => { try { _cts.Cancel(); } catch { /* ignored */ } };
     }
 
     public static async Task<Account?> ShowAsync(Window owner, AppServices services, MicrosoftDeviceCode code)
     {
         var dialog = new DeviceCodeDialog(services, code);
-        await dialog.ShowDialog(owner);
+        await ModalDialog.ShowAsync(owner, dialog);
         return dialog.Result;
     }
 
-    private void Window_Opened(object? sender, EventArgs e)
+    protected override void OnShown()
     {
         if (!_preview) _ = PollAsync();
+    }
+
+    protected override void OnClosed()
+    {
+        try { _cts.Cancel(); } catch { /* ignored */ }
     }
 
     /// <summary>Режим скриншотов: не запускает опрос Microsoft.</summary>

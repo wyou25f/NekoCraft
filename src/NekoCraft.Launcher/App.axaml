@@ -86,8 +86,8 @@
       <Setter Property="Background" Value="{StaticResource CardBrush}"/>
       <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius" Value="9"/>
-      <Setter Property="Padding" Value="14,9"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="16,8"/>
       <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -95,10 +95,10 @@
       <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
       <Setter Property="Transitions">
         <Transitions>
-          <BrushTransition Property="Background" Duration="0:0:0.16"/>
-          <BrushTransition Property="BorderBrush" Duration="0:0:0.16"/>
-          <BrushTransition Property="Foreground" Duration="0:0:0.16"/>
-          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14"/>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
+          <BrushTransition Property="Foreground" Duration="0:0:0.15"/>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
         </Transitions>
       </Setter>
       <Setter Property="Template">
@@ -124,7 +124,7 @@
     </Style>
     <Style Selector="Button:pressed">
       <Setter Property="Background" Value="#1A1D22"/>
-      <Setter Property="RenderTransform" Value="scale(0.97)"/>
+      <Setter Property="RenderTransform" Value="scale(0.98)"/>
     </Style>
     <Style Selector="Button:focus-visible">
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
@@ -184,10 +184,10 @@
       <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
     </Style>
     <Style Selector="Button.iconbtn">
-      <Setter Property="Width" Value="36"/>
-      <Setter Property="Height" Value="36"/>
+      <Setter Property="Width" Value="40"/>
+      <Setter Property="Height" Value="40"/>
       <Setter Property="Padding" Value="0"/>
-      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="CornerRadius" Value="8"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
       <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
@@ -246,15 +246,15 @@
 
     <!-- Тактильная кнопка ИГРАТЬ -->
     <Style Selector="Button.play">
-      <Setter Property="MinWidth" Value="210"/>
-      <Setter Property="Height" Value="58"/>
-      <Setter Property="Padding" Value="28,0,28,6"/>
+      <Setter Property="MinWidth" Value="208"/>
+      <Setter Property="Height" Value="56"/>
+      <Setter Property="Padding" Value="24,0,24,4"/>
       <Setter Property="FontSize" Value="17"/>
       <Setter Property="FontWeight" Value="Bold"/>
       <Setter Property="Foreground" Value="#FFFFFF"/>
       <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource AccentDeepBrush}"/>
-      <Setter Property="BorderThickness" Value="0,0,0,5"/>
+      <Setter Property="BorderThickness" Value="0,0,0,4"/>
       <Setter Property="RenderTransform" Value="translateY(0px)"/>
       <Setter Property="Template">
         <ControlTemplate>
@@ -270,13 +270,13 @@
     <Style Selector="Button.play:pointerover">
       <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-      <Setter Property="RenderTransform" Value="translateY(-2px) scale(1.015)"/>
+      <Setter Property="RenderTransform" Value="translateY(-2px) scale(1.01)"/>
     </Style>
     <Style Selector="Button.play:pressed">
       <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}"/>
       <Setter Property="BorderThickness" Value="0,0,0,2"/>
-      <Setter Property="RenderTransform" Value="translateY(3px) scale(0.985)"/>
+      <Setter Property="RenderTransform" Value="translateY(2px) scale(0.98)"/>
     </Style>
 
     <!-- Поля ввода -->
@@ -288,8 +288,8 @@
       <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="8"/>
-      <Setter Property="Padding" Value="11,9"/>
-      <Setter Property="MinHeight" Value="38"/>
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="MinHeight" Value="40"/>
       <Setter Property="CaretBrush" Value="{StaticResource TextBrush}"/>
       <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}"/>
     </Style>
@@ -308,7 +308,7 @@
       <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
       <Setter Property="CornerRadius" Value="8"/>
       <Setter Property="Padding" Value="12,8"/>
-      <Setter Property="MinHeight" Value="38"/>
+      <Setter Property="MinHeight" Value="40"/>
     </Style>
     <Style Selector="ComboBoxItem">
       <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
@@ -344,14 +344,14 @@
       <Setter Property="Background" Value="{StaticResource CardBrush}"/>
       <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="CornerRadius" Value="16"/>
     </Style>
     <Style Selector="Border.dialogcard">
       <Setter Property="Background" Value="{StaticResource CardBrush}"/>
       <Setter Property="BorderBrush" Value="#343A44"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius" Value="18"/>
-      <Setter Property="BoxShadow" Value="0 24 70 0 #70000000"/>
+      <Setter Property="CornerRadius" Value="20"/>
+      <Setter Property="BoxShadow" Value="0 24 72 0 #99000000"/>
       <Setter Property="ClipToBounds" Value="False"/>
     </Style>
     <Style Selector="Border.errorbox">

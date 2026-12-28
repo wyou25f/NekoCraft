@@ -1,9 +1,9 @@
-<c:DialogWindow xmlns="https://github.com/avaloniaui"
+<c:ModalDialog xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:NekoCraft.Launcher.Controls"
         x:Class="NekoCraft.Launcher.Dialogs.CreateInstanceDialog"
-        Title="Новая сборка" Width="648" SizeToContent="Height" Opened="Window_Opened">
-  <c:DialogWindow.Styles>
+        Title="Новая сборка" Width="648">
+  <c:ModalDialog.Styles>
     <Style Selector="Button.chip">
       <Setter Property="Background" Value="{StaticResource InputBrush}"/>
       <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
@@ -23,7 +23,7 @@
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
       <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
     </Style>
-  </c:DialogWindow.Styles>
+  </c:ModalDialog.Styles>
 
   <Grid Margin="24">
     <Border Classes="dialogcard" Width="600">
@@ -102,4 +102,4 @@
       </Grid>
     </Border>
   </Grid>
-</c:DialogWindow>
+</c:ModalDialog>

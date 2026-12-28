@@ -9,7 +9,7 @@ using NekoCraft.Launcher.Services;
 
 namespace NekoCraft.Launcher.Dialogs;
 
-public partial class InstallDialog : DialogWindow
+public partial class InstallDialog : ModalDialog
 {
     private sealed record DepItem(string Title, string StatusText);
     private sealed record CompatItem(string Title, string Url);
@@ -45,23 +45,24 @@ public partial class InstallDialog : DialogWindow
         _isModpack = kind == CatalogKind.Modpack;
         _targets = services.Instances.Instances.ToList();
         InitializeComponent();
-        Closed += (_, _) =>
-        {
-            try { _loadCts?.Cancel(); } catch { /* ignored */ }
-            if (_busy) _services.Downloads.CancelActive();
-        };
     }
 
     public static async Task<GameInstance?> ShowAsync(Window owner, AppServices services, ModrinthProject project, CatalogKind kind, CatalogSource source)
     {
         var dialog = new InstallDialog(services, project, kind, source) { Title = project.Title };
-        await dialog.ShowDialog(owner);
+        await ModalDialog.ShowAsync(owner, dialog);
         return dialog.Result;
+    }
+
+    protected override void OnClosed()
+    {
+        try { _loadCts?.Cancel(); } catch { /* ignored */ }
+        if (_busy) _services.Downloads.CancelActive();
     }
 
     private GameInstance? CurrentTarget => _isModpack ? _dummy : TargetCombo.SelectedItem as GameInstance;
 
-    private async void Window_Opened(object? sender, EventArgs e)
+    protected override async void OnShown()
     {
         ProjectTitleText.Text = _project.Title;
         ProjectAuthorText.Text = string.IsNullOrWhiteSpace(_project.Author) ? "Автор не указан" : _project.Author;

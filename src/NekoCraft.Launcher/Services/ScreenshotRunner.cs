@@ -232,7 +232,7 @@ public static class ScreenshotRunner
                 "https://www.microsoft.com/link", 900, 5, "Введите код на странице входа Microsoft.");
             var ms = new DeviceCodeDialog(services, code);
             ms.EnablePreview();
-            ms.Show(window);
+            var showTask = window.ShowModalAsync(ms);
             await PumpAsync(Dispatcher.UIThread, 400);
             var account = new Account
             {
@@ -244,22 +244,24 @@ public static class ScreenshotRunner
             await ms.PreviewSuccessAsync(account);
             await PumpAsync(Dispatcher.UIThread, 700);
             var path = Path.Combine(directory, "15-dialog-microsoft-success.png");
-            CaptureWindow(ms, path);
+            CaptureWindow(window, path);
             log.Add($"{DateTime.Now:HH:mm:ss}  dialog {"15-dialog-microsoft-success.png",-18}  {path}");
-            ms.Close();
+            await window.CloseModalAsync();
+            await showTask;
             await PumpAsync(Dispatcher.UIThread, 250);
         }
         catch (Exception ex) { log.Add("microsoft success dialog skipped: " + Fmt.WithoutCodes(ex.Message)); }
     }
 
-    private static async Task CaptureDialogAsync(MainWindow owner, Window dialog, string file, int waitMs, string directory, List<string> log)
+    private static async Task CaptureDialogAsync(MainWindow owner, ModalDialog dialog, string file, int waitMs, string directory, List<string> log)
     {
-        dialog.Show(owner);
+        var showTask = owner.ShowModalAsync(dialog);
         await PumpAsync(Dispatcher.UIThread, waitMs);
         var path = Path.Combine(directory, file);
-        CaptureWindow(dialog, path);
+        CaptureWindow(owner, path);
         log.Add($"{DateTime.Now:HH:mm:ss}  dialog {Path.GetFileNameWithoutExtension(file),-18}  {path}");
-        dialog.Close();
+        await owner.CloseModalAsync();
+        await showTask;
         await PumpAsync(Dispatcher.UIThread, 250);
     }
 
@@ -287,11 +289,7 @@ public static class ScreenshotRunner
             throw new InvalidOperationException("Окно ещё не получило размер для скриншота.");
 
         using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
-        // У прозрачных Acrylic-диалогов RenderTargetBitmap окна даёт пустой кадр — рендерим содержимое.
-        if (window is DialogWindow && window.Content is Visual content)
-            bitmap.Render(content);
-        else
-            bitmap.Render(window);
+        bitmap.Render(window);
         bitmap.Save(path);
     }
 }

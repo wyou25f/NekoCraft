@@ -11,7 +11,7 @@ using NekoCraft.Launcher.Services;
 
 namespace NekoCraft.Launcher.Dialogs;
 
-public partial class CreateInstanceDialog : DialogWindow
+public partial class CreateInstanceDialog : ModalDialog
 {
     private sealed record MemoryOption(string Label, int? Value)
     {
@@ -43,7 +43,7 @@ public partial class CreateInstanceDialog : DialogWindow
     public static async Task<GameInstance?> ShowAsync(Window owner, AppServices services)
     {
         var dialog = new CreateInstanceDialog(services);
-        await dialog.ShowDialog(owner);
+        await ModalDialog.ShowAsync(owner, dialog);
         return dialog.Result;
     }
 
@@ -62,7 +62,7 @@ public partial class CreateInstanceDialog : DialogWindow
         MemoryCombo.SelectedIndex = 0;
     }
 
-    private async void Window_Opened(object? sender, EventArgs e)
+    protected override async void OnShown()
     {
         _ready = true;
         NameBox.Text = "Новая сборка";

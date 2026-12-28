@@ -1,8 +1,8 @@
-<c:DialogWindow xmlns="https://github.com/avaloniaui"
+<c:ModalDialog xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:NekoCraft.Launcher.Controls"
         x:Class="NekoCraft.Launcher.Dialogs.ConfirmDialog"
-        Title="Подтверждение" Width="472" SizeToContent="Height" KeyDown="Window_KeyDown">
+        Title="Подтверждение" Width="472" KeyDown="Window_KeyDown">
   <Grid Margin="24">
     <Border Classes="dialogcard" Width="424" Padding="24,22,24,22">
       <StackPanel Spacing="14">
@@ -25,4 +25,4 @@
       </StackPanel>
     </Border>
   </Grid>
-</c:DialogWindow>
+</c:ModalDialog>

@@ -1,8 +1,8 @@
-<c:DialogWindow xmlns="https://github.com/avaloniaui"
+<c:ModalDialog xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:NekoCraft.Launcher.Controls"
         x:Class="NekoCraft.Launcher.Dialogs.InputDialog"
-        Title="Ввод" Width="478" SizeToContent="Height" KeyDown="Window_KeyDown" Opened="Window_Opened">
+        Title="Ввод" Width="478" KeyDown="Window_KeyDown">
   <Grid Margin="24">
     <Border Classes="dialogcard" Width="430" Padding="24,22,24,22">
       <StackPanel Spacing="12">
@@ -30,4 +30,4 @@
       </StackPanel>
     </Border>
   </Grid>
-</c:DialogWindow>
+</c:ModalDialog>

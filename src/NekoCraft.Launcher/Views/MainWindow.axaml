@@ -1,6 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:NekoCraft.Launcher.ViewModels"
         xmlns:c="using:NekoCraft.Launcher.Controls"
         x:Class="NekoCraft.Launcher.Views.MainWindow"
         Width="1380" Height="860" MinWidth="1120" MinHeight="700"
@@ -12,7 +11,7 @@
         Background="{StaticResource BgBrush}">
   <Window.Styles>
     <Style Selector="Button.win">
-      <Setter Property="Width" Value="44"/>
+      <Setter Property="Width" Value="40"/>
       <Setter Property="Height" Value="40"/>
       <Setter Property="Padding" Value="0"/>
       <Setter Property="CornerRadius" Value="0"/>
@@ -28,7 +27,7 @@
     </Style>
     <Style Selector="Button.win:pressed">
       <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
-      <Setter Property="RenderTransform" Value="scale(1)"/>
+      <Setter Property="RenderTransform" Value="scale(0.98)"/>
     </Style>
     <Style Selector="Button.win.close:pointerover">
       <Setter Property="Background" Value="#D64545"/>
@@ -40,13 +39,13 @@
     <Style Selector="Button.navlarge">
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Height" Value="40"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-      <Setter Property="Padding" Value="12,11"/>
-      <Setter Property="Margin" Value="10,2"/>
-      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="CornerRadius" Value="8"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="Template">
@@ -59,20 +58,22 @@
                                 HorizontalAlignment="Left" VerticalAlignment="Center"
                                 TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Border>
-            <Border Name="Indicator" Width="3" Height="18" CornerRadius="2"
+            <Border Name="Indicator" Width="4" Height="16" CornerRadius="2"
                     Background="{DynamicResource AccentBrush}"
                     HorizontalAlignment="Left" VerticalAlignment="Center"
-                    Margin="-10,0,0,0" IsVisible="False"/>
+                    Margin="-8,0,0,0" IsVisible="False"/>
           </Grid>
         </ControlTemplate>
       </Setter>
     </Style>
     <Style Selector="Button.navlarge:pointerover">
       <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
       <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
     </Style>
     <Style Selector="Button.navlarge:pressed">
-      <Setter Property="RenderTransform" Value="scale(0.985)"/>
+      <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
+      <Setter Property="RenderTransform" Value="scale(0.98)"/>
     </Style>
     <Style Selector="Button.navlarge.active">
       <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
@@ -86,211 +87,267 @@
       <Setter Property="FontWeight" Value="Bold"/>
       <Setter Property="LetterSpacing" Value="1.4"/>
       <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
-      <Setter Property="Margin" Value="22,14,0,6"/>
+      <Setter Property="Margin" Value="12,16,0,4"/>
+    </Style>
+    <Style Selector="TextBlock.docklabel">
+      <Setter Property="FontSize" Value="9"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="LetterSpacing" Value="1.3"/>
+      <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+      <Setter Property="Margin" Value="0,0,0,4"/>
     </Style>
   </Window.Styles>
 
-  <Grid RowDefinitions="40,*,96" ColumnDefinitions="236,*">
-    <!-- Сайдбар -->
-    <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Background="{StaticResource SidebarBrush}"
-            BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,0,1,0">
-      <Grid RowDefinitions="Auto,*,Auto">
-        <!-- Бренд -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="20,18,16,12">
-          <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentBrush}">
-            <TextBlock Text="N" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="Bold"
-                       Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
-          <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-            <TextBlock Text="NEKO" FontFamily="{StaticResource DisplayFont}" FontSize="19" FontWeight="Bold"
-                       LetterSpacing="1.4" Foreground="{StaticResource TextBrush}"/>
-            <TextBlock Text="CRAFT LAUNCHER" FontSize="8.5" FontWeight="Bold" LetterSpacing="1.6"
-                       Foreground="{StaticResource TextMutedBrush}" Margin="0,-2,0,0"/>
-          </StackPanel>
-        </StackPanel>
-
-        <!-- Навигация -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-          <StackPanel Margin="0,4,0,8">
-            <TextBlock Text="ИГРА" Classes="navgroup" Margin="22,4,0,6"/>
-            <Button Classes="navlarge" Tag="home" Click="Nav_Click" ToolTip.Tip="Главная: запуск и новости">
-              <StackPanel Orientation="Horizontal" Spacing="11">
-                <c:Icon Glyph="home" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
-                <TextBlock Text="Играть" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
-              </StackPanel>
-            </Button>
-            <Button Classes="navlarge" Tag="catalog" Click="Nav_Click" ToolTip.Tip="Моды, сборки, шейдеры и ресурспаки">
-              <StackPanel Orientation="Horizontal" Spacing="11">
-                <c:Icon Glyph="package" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
-                <TextBlock Text="Моды и сборки" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
-              </StackPanel>
-            </Button>
-            <Button Classes="navlarge" Tag="skins" Click="Nav_Click" ToolTip.Tip="Скины и плащи">
-              <StackPanel Orientation="Horizontal" Spacing="11">
-                <c:Icon Glyph="shirt" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
-                <TextBlock Text="Скины" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
-              </StackPanel>
-            </Button>
-            <Button Classes="navlarge" Tag="instances" Click="Nav_Click" ToolTip.Tip="Установленные сборки и версии">
-              <StackPanel Orientation="Horizontal" Spacing="11">
-                <c:Icon Glyph="layers" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
-                <TextBlock Text="Сборки" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
-              </StackPanel>
-            </Button>
-            <Button Classes="navlarge" Tag="accounts" Click="Nav_Click" ToolTip.Tip="Аккаунты Ely.by, Microsoft и офлайн">
-              <StackPanel Orientation="Horizontal" Spacing="11">
-                <c:Icon Glyph="user" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
-                <TextBlock Text="Аккаунты" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
-              </StackPanel>
-            </Button>
-
-            <TextBlock Text="МИР" Classes="navgroup"/>
-            <Button Classes="navlarge" Tag="servers" Click="Nav_Click" ToolTip.Tip="Сохранённые серверы и пинг">
-              <StackPanel Orientation="Horizontal" Spacing="11">
-                <c:Icon Glyph="globe" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
-                <TextBlock Text="Серверы" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
-              </StackPanel>
-            </Button>
-            <Button Classes="navlarge" Tag="console" Click="Nav_Click" ToolTip.Tip="Лог игры и лаунчера">
-              <StackPanel Orientation="Horizontal" Spacing="11">
-                <c:Icon Glyph="terminal" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
-                <TextBlock Text="Консоль" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
-              </StackPanel>
-            </Button>
-
-            <TextBlock Text="ЛАУНЧЕР" Classes="navgroup"/>
-            <Button Classes="navlarge" Tag="settings" Click="Nav_Click" ToolTip.Tip="Память, Java, тема и обновления">
-              <StackPanel Orientation="Horizontal" Spacing="11">
-                <c:Icon Glyph="settings" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
-                <TextBlock Text="Настройки" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
-              </StackPanel>
-            </Button>
-          </StackPanel>
-        </ScrollViewer>
-
-        <!-- Аккаунт -->
-        <Border Grid.Row="2" Margin="12,8,12,12" Padding="10" CornerRadius="12"
-                Background="{StaticResource CardBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1">
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-            <Border Width="38" Height="38" CornerRadius="10" Background="{Binding AccountBrush}">
-              <TextBlock Text="{Binding AccountInitial}" FontFamily="{StaticResource DisplayFont}" FontSize="18"
-                         FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+  <!-- Корневой слой: контент приложения и модальный слой строго друг над другом -->
+  <Grid x:Name="RootLayer">
+    <Grid x:Name="AppContent" RowDefinitions="48,*,104" ColumnDefinitions="240,*" ClipToBounds="True">
+      <!-- Сайдбар -->
+      <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Background="{StaticResource SidebarBrush}"
+              BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <!-- Бренд -->
+          <Grid Grid.Row="0" ColumnDefinitions="40,*" ColumnSpacing="12" Margin="16,16,16,8">
+            <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource AccentBrush}">
+              <TextBlock Text="N" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="Bold"
+                         Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="{Binding AccountName}" FontWeight="SemiBold" FontSize="12.5"
-                         Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
-              <TextBlock Text="{Binding AccountBadge}" FontSize="9" FontWeight="Bold" LetterSpacing="0.8"
-                         Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+              <TextBlock Text="NEKO" FontFamily="{StaticResource DisplayFont}" FontSize="18" FontWeight="Bold"
+                         LetterSpacing="1.4" Foreground="{StaticResource TextBrush}"/>
+              <TextBlock Text="CRAFT LAUNCHER" FontSize="8.5" FontWeight="Bold" LetterSpacing="1.6"
+                         Foreground="{StaticResource TextMutedBrush}" Margin="0,-2,0,0"/>
             </StackPanel>
-            <Button Grid.Column="2" Classes="iconbtn" Width="32" Height="32" Command="{Binding OpenAccountsCommand}"
-                    VerticalAlignment="Center" ToolTip.Tip="Сменить аккаунт">
-              <c:Icon Glyph="chevrons-up-down" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}"/>
-            </Button>
           </Grid>
-        </Border>
-      </Grid>
-    </Border>
 
-    <!-- Заголовок окна -->
-    <Grid Grid.Row="0" Grid.Column="1" Background="Transparent" PointerPressed="TitleBar_PointerPressed"
-          DoubleTapped="TitleBar_DoubleTapped">
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-        <Button Classes="win" Click="Min_Click" ToolTip.Tip="Свернуть">
-          <c:Icon Glyph="minus" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}"/>
-        </Button>
-        <Button Classes="win" Click="Max_Click" ToolTip.Tip="Развернуть">
-          <c:Icon Glyph="square" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}"/>
-        </Button>
-        <Button Classes="win close" Click="Close_Click" ToolTip.Tip="Закрыть">
-          <c:Icon Glyph="x" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}"/>
-        </Button>
-      </StackPanel>
-    </Grid>
+          <!-- Навигация -->
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="8,0,8,8" Spacing="4">
+              <TextBlock Text="ИГРА" Classes="navgroup" Margin="12,16,0,4"/>
+              <Button Classes="navlarge" Tag="home" Click="Nav_Click" ToolTip.Tip="Главная: запуск и новости">
+                <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
+                  <c:Icon Glyph="home" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="Играть" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
+                             Foreground="{Binding $parent[Button].Foreground}"/>
+                </Grid>
+              </Button>
+              <Button Classes="navlarge" Tag="catalog" Click="Nav_Click" ToolTip.Tip="Моды, сборки, шейдеры и ресурспаки">
+                <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
+                  <c:Icon Glyph="package" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="Моды и сборки" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
+                             Foreground="{Binding $parent[Button].Foreground}"/>
+                </Grid>
+              </Button>
+              <Button Classes="navlarge" Tag="skins" Click="Nav_Click" ToolTip.Tip="Скины и плащи">
+                <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
+                  <c:Icon Glyph="shirt" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="Скины" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
+                             Foreground="{Binding $parent[Button].Foreground}"/>
+                </Grid>
+              </Button>
+              <Button Classes="navlarge" Tag="instances" Click="Nav_Click" ToolTip.Tip="Установленные сборки и версии">
+                <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
+                  <c:Icon Glyph="layers" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="Сборки" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
+                             Foreground="{Binding $parent[Button].Foreground}"/>
+                </Grid>
+              </Button>
+              <Button Classes="navlarge" Tag="accounts" Click="Nav_Click" ToolTip.Tip="Аккаунты Ely.by, Microsoft и офлайн">
+                <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
+                  <c:Icon Glyph="user" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="Аккаунты" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
+                             Foreground="{Binding $parent[Button].Foreground}"/>
+                </Grid>
+              </Button>
 
-    <!-- Контент -->
-    <ContentControl Grid.Row="1" Grid.Column="1" x:Name="PageHost" />
+              <TextBlock Text="МИР" Classes="navgroup"/>
+              <Button Classes="navlarge" Tag="servers" Click="Nav_Click" ToolTip.Tip="Сохранённые серверы и пинг">
+                <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
+                  <c:Icon Glyph="globe" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="Серверы" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
+                             Foreground="{Binding $parent[Button].Foreground}"/>
+                </Grid>
+              </Button>
+              <Button Classes="navlarge" Tag="console" Click="Nav_Click" ToolTip.Tip="Лог игры и лаунчера">
+                <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
+                  <c:Icon Glyph="terminal" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="Консоль" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
+                             Foreground="{Binding $parent[Button].Foreground}"/>
+                </Grid>
+              </Button>
 
-    <!-- Нижняя панель -->
-    <Border Grid.Row="2" Grid.Column="1" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource StrokeBrush}"
-            BorderThickness="0,1,0,0">
-      <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="24,0,24,0" ColumnSpacing="20">
-        <!-- Выбор сборки -->
-        <StackPanel VerticalAlignment="Center" Width="248">
-          <TextBlock Text="СБОРКА" FontSize="9" FontWeight="Bold" LetterSpacing="1.3"
-                     Foreground="{StaticResource TextMutedBrush}" Margin="2,0,0,5"/>
-          <ComboBox x:Name="InstanceCombo" ItemsSource="{Binding Instances}" SelectionChanged="InstanceCombo_SelectionChanged"
-                    HorizontalAlignment="Stretch" MinHeight="40">
-            <ComboBox.ItemTemplate>
-              <DataTemplate>
-                <StackPanel>
-                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                  <TextBlock Text="{Binding FullVersionText}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                </StackPanel>
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
-        </StackPanel>
+              <TextBlock Text="ЛАУНЧЕР" Classes="navgroup"/>
+              <Button Classes="navlarge" Tag="settings" Click="Nav_Click" ToolTip.Tip="Память, Java, тема и обновления">
+                <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
+                  <c:Icon Glyph="settings" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="Настройки" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
+                             Foreground="{Binding $parent[Button].Foreground}"/>
+                </Grid>
+              </Button>
+            </StackPanel>
+          </ScrollViewer>
 
-        <!-- Память -->
-        <StackPanel Grid.Column="1" VerticalAlignment="Center" Width="128">
-          <TextBlock Text="ПАМЯТЬ" FontSize="9" FontWeight="Bold" LetterSpacing="1.3"
-                     Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,5"/>
-          <StackPanel Orientation="Horizontal" Spacing="7">
-            <c:Icon Glyph="cpu" Width="16" Height="16" Foreground="{StaticResource TextSecondaryBrush}"/>
-            <TextBlock Text="{Binding RamText}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center"/>
-          </StackPanel>
-          <ProgressBar Value="{Binding RamPercent}" Maximum="100" Height="4" Margin="0,6,0,0"/>
-        </StackPanel>
-
-        <!-- Статус загрузки -->
-        <StackPanel Grid.Column="2" VerticalAlignment="Center" IsVisible="{Binding IsJobVisible}">
-          <TextBlock Text="{Binding JobTitle}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" MaxLines="1"/>
-          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,5,0,4">
-            <ProgressBar Value="{Binding JobProgress}" Maximum="100" Width="180" Height="5"
-                         IsIndeterminate="{Binding IsJobIndeterminate}"/>
-            <TextBlock Text="{Binding JobPercent}" FontSize="11" FontWeight="SemiBold"
-                       Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-          </StackPanel>
-          <TextBlock Text="{Binding JobDetail}" Classes="caption" TextTrimming="CharacterEllipsis" MaxLines="1"/>
-        </StackPanel>
-
-        <!-- Кнопки -->
-        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-          <Button Content="Отмена" Classes="ghost" IsVisible="{Binding CanCancelJob}"
-                  Command="{Binding CancelJobCommand}" VerticalAlignment="Center"/>
-          <Button Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
-                  IsEnabled="{Binding CanPlay}"/>
-        </StackPanel>
-      </Grid>
-    </Border>
-
-    <!-- Тосты -->
-    <ItemsControl Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Grid.ColumnSpan="2"
-                  ItemsSource="{Binding Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                  Margin="0,0,24,112" Width="340" IsHitTestVisible="False">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate>
-          <StackPanel/>
-        </ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate>
-          <Border Background="{Binding Background}" BorderBrush="#3A414C" BorderThickness="1"
-                  CornerRadius="12" Padding="12,10" Margin="0,0,0,8"
-                  BoxShadow="0 10 28 0 #66000000">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-              <Border Width="26" Height="26" CornerRadius="8" Background="{Binding Accent}" VerticalAlignment="Top">
-                <TextBlock Text="{Binding Glyph}" Foreground="#101316" FontWeight="Bold" FontSize="13"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <!-- Аккаунт -->
+          <Border Grid.Row="2" Margin="12,8,12,12" Padding="8" CornerRadius="16"
+                  Background="{StaticResource CardBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1">
+            <Grid ColumnDefinitions="40,*,32" ColumnSpacing="8">
+              <Border Width="40" Height="40" CornerRadius="8" Background="{Binding AccountBrush}">
+                <TextBlock Text="{Binding AccountInitial}" FontFamily="{StaticResource DisplayFont}" FontSize="18"
+                           FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
-              <StackPanel Grid.Column="1">
-                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding Message}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0"/>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding AccountName}" FontWeight="SemiBold" FontSize="12.5"
+                           Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="112"/>
+                <TextBlock Text="{Binding AccountBadge}" FontSize="9" FontWeight="Bold" LetterSpacing="0.8"
+                           Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="112"/>
               </StackPanel>
+              <Button Grid.Column="2" Classes="iconbtn" Width="32" Height="32" Command="{Binding OpenAccountsCommand}"
+                      VerticalAlignment="Center" ToolTip.Tip="Сменить аккаунт">
+                <c:Icon Glyph="chevrons-up-down" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}"/>
+              </Button>
             </Grid>
           </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
+        </Grid>
+      </Border>
+
+      <!-- Верхняя панель -->
+      <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*,Auto" Background="{StaticResource BgBrush}"
+            PointerPressed="TitleBar_PointerPressed" DoubleTapped="TitleBar_DoubleTapped">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" Margin="24,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+          <TextBlock x:Name="HeaderTitle" Text="Играть" FontWeight="SemiBold" FontSize="13.5"
+                     Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
+          <TextBlock Text="·" FontSize="13" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+          <TextBlock Text="NekoCraft" FontSize="12" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+          <Button Classes="win" Click="Min_Click" ToolTip.Tip="Свернуть">
+            <c:Icon Glyph="minus" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+          </Button>
+          <Button Classes="win" Click="Max_Click" ToolTip.Tip="Развернуть">
+            <c:Icon Glyph="square" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}"/>
+          </Button>
+          <Button Classes="win close" Click="Close_Click" ToolTip.Tip="Закрыть">
+            <c:Icon Glyph="x" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- Контент -->
+      <ContentControl Grid.Row="1" Grid.Column="1" x:Name="PageHost" />
+
+      <!-- Нижний док -->
+      <Border Grid.Row="2" Grid.Column="1" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource StrokeBrush}"
+              BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="16" Margin="24,12,24,12">
+          <!-- Выбор сборки -->
+          <StackPanel Grid.Column="0" Width="224" VerticalAlignment="Center">
+            <TextBlock Text="СБОРКА" Classes="docklabel"/>
+            <ComboBox x:Name="InstanceCombo" ItemsSource="{Binding Instances}" SelectionChanged="InstanceCombo_SelectionChanged"
+                      HorizontalAlignment="Stretch" MinHeight="40">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                    <TextBlock Text="{Binding FullVersionText}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <!-- Быстрые действия сборки -->
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="ДЕЙСТВИЯ" Classes="docklabel"/>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="iconbtn" Click="OpenInstanceFolder_Click" ToolTip.Tip="Открыть папку сборки" IsEnabled="{Binding HasInstance}">
+                <c:Icon Glyph="folder" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
+              </Button>
+              <Button Classes="iconbtn" Click="InstanceSettings_Click" ToolTip.Tip="Настройки сборки" IsEnabled="{Binding HasInstance}">
+                <c:Icon Glyph="sliders" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Память -->
+          <StackPanel Grid.Column="2" Width="128" VerticalAlignment="Center">
+            <TextBlock Text="ПАМЯТЬ" Classes="docklabel"/>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Glyph="cpu" Width="16" Height="16" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding RamText}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+            </StackPanel>
+            <ProgressBar Value="{Binding RamPercent}" Maximum="100" Height="4" Margin="0,8,0,0"/>
+          </StackPanel>
+
+          <!-- Статус загрузки -->
+          <StackPanel Grid.Column="3" VerticalAlignment="Center" IsVisible="{Binding IsJobVisible}">
+            <TextBlock Text="{Binding JobTitle}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,4,0,4">
+              <ProgressBar Grid.Column="0" Value="{Binding JobProgress}" Maximum="100" Height="4" VerticalAlignment="Center"
+                           HorizontalAlignment="Stretch" IsIndeterminate="{Binding IsJobIndeterminate}"/>
+              <TextBlock Grid.Column="1" Text="{Binding JobPercent}" FontSize="11" FontWeight="SemiBold"
+                         Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+            </Grid>
+            <TextBlock Text="{Binding JobDetail}" Classes="caption" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+          </StackPanel>
+
+          <!-- Кнопки -->
+          <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Content="Отмена" Classes="ghost" IsVisible="{Binding CanCancelJob}"
+                    Command="{Binding CancelJobCommand}" VerticalAlignment="Center"/>
+            <Button Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
+                    IsEnabled="{Binding CanPlay}"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Тосты -->
+      <ItemsControl Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Grid.ColumnSpan="2"
+                    ItemsSource="{Binding Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    Margin="0,0,24,120" Width="320" IsHitTestVisible="False">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="{Binding Background}" BorderBrush="#3A414C" BorderThickness="1"
+                    CornerRadius="12" Padding="12,8" Margin="0,0,0,8"
+                    BoxShadow="0 8 24 0 #66000000">
+              <Grid ColumnDefinitions="24,*" ColumnSpacing="8">
+                <Border Width="24" Height="24" CornerRadius="8" Background="{Binding Accent}" VerticalAlignment="Top">
+                  <TextBlock Text="{Binding Glyph}" Foreground="#101316" FontWeight="Bold" FontSize="12"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding Message}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
+
+    <!-- Модальный слой: всегда поверх всего, вне обрезающих контейнеров -->
+    <Grid x:Name="ModalRoot" IsVisible="False">
+      <Border x:Name="ModalBackdrop" Background="#B80B0D10" Opacity="0"
+              PointerPressed="ModalBackdrop_PointerPressed">
+        <Border.Transitions>
+          <Transitions>
+            <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+          </Transitions>
+        </Border.Transitions>
+      </Border>
+      <ContentControl x:Name="ModalContent" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Opacity="0" RenderTransform="scale(0.96)" RenderTransformOrigin="0.5,0.5">
+        <ContentControl.Transitions>
+          <Transitions>
+            <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
+            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18"/>
+          </Transitions>
+        </ContentControl.Transitions>
+      </ContentControl>
+    </Grid>
   </Grid>
 </Window>

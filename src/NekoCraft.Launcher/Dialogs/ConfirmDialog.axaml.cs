@@ -7,7 +7,7 @@ using NekoCraft.Launcher.Controls;
 
 namespace NekoCraft.Launcher.Dialogs;
 
-public partial class ConfirmDialog : DialogWindow
+public partial class ConfirmDialog : ModalDialog
 {
     public bool Result { get; private set; }
 
@@ -33,7 +33,7 @@ public partial class ConfirmDialog : DialogWindow
             dialog.IconGlyph.Foreground = Application.Current?.FindResource("AmberBrush") as IBrush ?? Brushes.Gold;
             dialog.IconChip.Background = Application.Current?.FindResource("AmberSoftBrush") as IBrush ?? Brushes.DarkGoldenrod;
         }
-        await dialog.ShowDialog(owner);
+        await ModalDialog.ShowAsync(owner, dialog);
         return dialog.Result;
     }
 

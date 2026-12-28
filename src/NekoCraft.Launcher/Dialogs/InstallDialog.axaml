@@ -1,8 +1,8 @@
-<c:DialogWindow xmlns="https://github.com/avaloniaui"
+<c:ModalDialog xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:NekoCraft.Launcher.Controls"
         x:Class="NekoCraft.Launcher.Dialogs.InstallDialog"
-        Title="Установка" Width="700" SizeToContent="Height" Opened="Window_Opened">
+        Title="Установка" Width="700">
   <Grid Margin="24">
     <Border Classes="dialogcard" Width="652">
       <Grid RowDefinitions="Auto,*,Auto">
@@ -119,4 +119,4 @@
       </Grid>
     </Border>
   </Grid>
-</c:DialogWindow>
+</c:ModalDialog>

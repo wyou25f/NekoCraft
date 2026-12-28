@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using NekoCraft.Launcher.Dialogs;
 using NekoCraft.Launcher.Models;
 using NekoCraft.Launcher.Services;
 
@@ -172,7 +173,18 @@ public partial class HomePage : UserControl, IPage
     private void HeroPlay_Click(object? sender, RoutedEventArgs e)
         => _ = _services.Launcher.PlaySelectedAsync();
 
-    private void HeroConfigure_Click(object? sender, RoutedEventArgs e) => _services.Ui.Navigate("instances");
+    private async void HeroConfigure_Click(object? sender, RoutedEventArgs e)
+    {
+        var inst = _services.Instances.Selected;
+        if (inst is null) { _services.Ui.Navigate("instances"); return; }
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+        try
+        {
+            await InstanceSettingsDialog.ShowAsync(owner, _services, inst);
+        }
+        catch { /* диалог сам показывает ошибки */ }
+        RefreshAll();
+    }
     private void OpenFolder_Click(object? sender, RoutedEventArgs e)
     {
         var inst = _services.Instances.Selected;

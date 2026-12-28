@@ -6,7 +6,7 @@ using NekoCraft.Launcher.Services;
 
 namespace NekoCraft.Launcher.Dialogs;
 
-public partial class InstanceSettingsDialog : DialogWindow
+public partial class InstanceSettingsDialog : ModalDialog
 {
     private sealed record MemoryOption(string Label, int? Value)
     {
@@ -38,11 +38,11 @@ public partial class InstanceSettingsDialog : DialogWindow
     public static async Task<bool> ShowAsync(Window owner, AppServices services, GameInstance instance)
     {
         var dialog = new InstanceSettingsDialog(services, instance);
-        await dialog.ShowDialog(owner);
+        await ModalDialog.ShowAsync(owner, dialog);
         return dialog.Result;
     }
 
-    private async void Window_Opened(object? sender, EventArgs e)
+    protected override async void OnShown()
     {
         var inst = _instance;
         Title = "Настройки · " + inst.Name;
