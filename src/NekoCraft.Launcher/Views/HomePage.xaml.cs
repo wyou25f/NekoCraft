@@ -86,6 +86,11 @@ public partial class HomePage : UserControl, IPage
             HeroModsChip.Text = "—";
             HeroInitial.Text = "?";
             HeroPlayButton.IsEnabled = false;
+            StatVersion.Text = "—";
+            StatLoader.Text = "—";
+            StatMods.Text = "Модов: 0";
+            StatPacks.Text = "Паков: 0";
+            HeroStatusText.Text = "Нет сборки";
             return;
         }
         HeroName.Text = inst.Name;
@@ -95,6 +100,11 @@ public partial class HomePage : UserControl, IPage
         HeroModsChip.Text = inst.ModsCount == 0 ? "Без модов" : $"{inst.ModsCount} модов";
         HeroInitial.Text = inst.Initials;
         HeroPlayButton.IsEnabled = true;
+        StatVersion.Text = inst.MinecraftVersion;
+        StatLoader.Text = inst.LoaderText;
+        StatMods.Text = $"Модов: {inst.ModsCount}";
+        StatPacks.Text = $"Паков: {inst.ResourcePacksCount}";
+        HeroStatusText.Text = "Готова";
     }
 
     private void RefreshStats()
@@ -113,6 +123,9 @@ public partial class HomePage : UserControl, IPage
         StatAccount.Text = account is null
             ? $"Офлайн · {settings.Nickname}"
             : $"{account.KindText} · {account.Name}";
+        HeroAccountInitial.Text = account?.Initial ?? (string.IsNullOrWhiteSpace(settings.Nickname) ? "?" : settings.Nickname[..1].ToUpperInvariant());
+        HeroAccountName.Text = account is null ? (string.IsNullOrWhiteSpace(settings.Nickname) ? "Офлайн-профиль" : settings.Nickname) : account.Name;
+        HeroAccountKind.Text = account is null ? "локальный профиль" : $"{account.KindText} · онлайн";
     }
 
     private async Task LoadNewsAsync(bool force)

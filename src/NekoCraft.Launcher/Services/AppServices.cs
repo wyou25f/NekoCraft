@@ -17,6 +17,7 @@ public sealed class AppServices
     public CurseForgeService CurseForge { get; }
     public MinecraftInsideService MinecraftInside { get; } = new();
     public ModpackService Modpacks { get; }
+    public InstalledContentService Installed { get; } = new();
     public ServerPingService Ping { get; } = new();
     public ImageCacheService Images { get; }
     public GameConsoleService Console { get; } = new();

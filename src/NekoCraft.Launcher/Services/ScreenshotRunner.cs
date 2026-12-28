@@ -1,6 +1,9 @@
 using System.IO;
+using System.IO.Compression;
+using System.Text;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -42,6 +45,7 @@ public static class ScreenshotRunner
             window.IsHitTestVisible = false;
             await PumpAsync(Dispatcher.UIThread, 900);
             SeedConsoleDemo(window.Services);
+            await SeedDemoContentAsync(window.Services);
 
             foreach (var page in Pages)
             {
@@ -61,6 +65,7 @@ public static class ScreenshotRunner
             }
 
             log.Add($"{DateTime.Now:HH:mm:ss}  готово: {Pages.Length} кадров");
+            await CaptureInstalledCatalogAsync(window, directory, log);
             await CaptureDialogsAsync(window, directory, log);
         }
         catch (Exception ex)
@@ -111,6 +116,139 @@ public static class ScreenshotRunner
         console.AppendSystem(instance, "Игра закрыта · код выхода 0 · вывод сохранён в logs\\latest.log", start.AddSeconds(10));
     }
 
+    private static async Task SeedDemoContentAsync(AppServices services)
+    {
+        try
+        {
+            // Демо-скины и плащ для наглядных скриншотов гардероба (реальные данные восстанавливаются из бэкапа).
+            var classic = CreateDemoSkin("#F2C9A0", "#5B3A29", "#2E9E5B", "#22303D");
+            var slim = CreateDemoSkin("#E8B98F", "#8B3A2E", "#3B82F6", "#1E293B");
+            var cape = CreateDemoCape();
+            await services.Profile.ImportSkinBytesAsync(slim, "Neko Slim", 1, "Демо", "slim");
+            await services.Profile.ImportSkinBytesAsync(classic, "Neko Classic", 0, "Демо", "classic");
+            await services.Profile.ActivateSlotAsync(0);
+            await services.Profile.ImportCapeBytesAsync(cape, "Neko Cape", "Демо");
+        }
+        catch (Exception ex)
+        {
+            App.WriteCrash(ex);
+        }
+
+        try
+        {
+            var instance = services.Instances.Selected ?? services.Instances.Instances.FirstOrDefault();
+            if (instance is null) return;
+            services.Instances.EnsureFolders(instance);
+            WriteDemoJar(Path.Combine(instance.ModsDirectory, "sodium-fabric-0.5.11+mc1.20.1.jar"),
+                "{\"schemaVersion\":1,\"id\":\"sodium\",\"version\":\"0.5.11+mc1.20.1\",\"name\":\"Sodium\",\"authors\":[\"jellysquid3\",\"IMS\"]}");
+            WriteDemoJar(Path.Combine(instance.ModsDirectory, "iris-fabric-1.7.6+mc1.20.1.jar.disabled"),
+                "{\"schemaVersion\":1,\"id\":\"iris\",\"version\":\"1.7.6+mc1.20.1\",\"name\":\"Iris Shaders\",\"authors\":[\"coderbot\"]}");
+            WriteDemoJar(Path.Combine(instance.ModsDirectory, "modmenu-11.0.1.jar"),
+                "{\"schemaVersion\":1,\"id\":\"modmenu\",\"version\":\"11.0.1\",\"name\":\"Mod Menu\",\"authors\":[{\"name\":\"Prospector\"}]}");
+            WriteDemoZip(Path.Combine(instance.ResourcePacksDirectory, "StayTrue-1.20.1.zip"),
+                "{\"pack\":{\"pack_format\":15,\"description\":\"Stay True — тёплые природные текстуры\"}}");
+            WriteDemoZip(Path.Combine(instance.ShaderPacksDirectory, "ComplementaryReimagined_r5.1.1.zip"),
+                "{\"pack\":{\"pack_format\":15,\"description\":\"Complementary Reimagined — мягкий свет и вода\"}}");
+            await services.Instances.RefreshStatsAsync(instance);
+        }
+        catch (Exception ex)
+        {
+            App.WriteCrash(ex);
+        }
+    }
+
+    private static byte[] CreateDemoSkin(string skin, string hair, string shirt, string pants)
+    {
+        using var rtb = new RenderTargetBitmap(new PixelSize(64, 64), new Vector(96, 96));
+        using (var ctx = rtb.CreateDrawingContext())
+        {
+            IBrush B(string hex) => new SolidColorBrush(Color.Parse(hex));
+            void Fill(string hex, double x, double y, double w, double h) => ctx.FillRectangle(B(hex), new Rect(x, y, w, h));
+
+            // Голова: база, причёска, глаза, рот.
+            Fill(skin, 8, 8, 8, 8);
+            Fill(hair, 8, 8, 8, 3);
+            Fill(hair, 8, 11, 1, 3);
+            Fill(hair, 15, 11, 1, 3);
+            Fill("#1F2430", 9, 12, 1.5, 1.5);
+            Fill("#1F2430", 13.5, 12, 1.5, 1.5);
+            Fill("#FFFFFF", 9.3, 12.2, 0.6, 0.6);
+            Fill("#FFFFFF", 13.8, 12.2, 0.6, 0.6);
+            Fill("#B06A5A", 11, 14, 2, 0.8);
+
+            // Туловище.
+            Fill(shirt, 20, 20, 8, 12);
+            Fill("#FFFFFF", 23, 22, 2, 2);
+            Fill("#1B6B3E", 20, 30, 8, 2);
+
+            // Руки.
+            Fill(shirt, 44, 20, 4, 5);
+            Fill(skin, 44, 25, 4, 7);
+            Fill(shirt, 36, 52, 4, 5);
+            Fill(skin, 36, 57, 4, 7);
+
+            // Ноги.
+            Fill(pants, 4, 20, 4, 12);
+            Fill("#151A22", 4, 30, 4, 2);
+            Fill(pants, 20, 52, 4, 12);
+            Fill("#151A22", 20, 62, 4, 2);
+        }
+        var path = Path.Combine(Path.GetTempPath(), $"nekocraft-demo-skin-{Guid.NewGuid():N}.png");
+        try
+        {
+            rtb.Save(path);
+            return File.ReadAllBytes(path);
+        }
+        finally
+        {
+            try { File.Delete(path); } catch { /* ignored */ }
+        }
+    }
+
+    private static byte[] CreateDemoCape()
+    {
+        using var rtb = new RenderTargetBitmap(new PixelSize(64, 32), new Vector(96, 96));
+        using (var ctx = rtb.CreateDrawingContext())
+        {
+            IBrush B(string hex) => new SolidColorBrush(Color.Parse(hex));
+            ctx.FillRectangle(B("#5B21B6"), new Rect(1, 1, 10, 16));
+            ctx.FillRectangle(B("#7C3AED"), new Rect(1, 1, 10, 4));
+            ctx.FillRectangle(B("#A78BFA"), new Rect(3, 6, 6, 6));
+            ctx.FillRectangle(B("#2E1065"), new Rect(5, 8, 2, 2));
+            ctx.FillRectangle(B("#1B6B3E"), new Rect(1, 14, 10, 3));
+        }
+        var path = Path.Combine(Path.GetTempPath(), $"nekocraft-demo-cape-{Guid.NewGuid():N}.png");
+        try
+        {
+            rtb.Save(path);
+            return File.ReadAllBytes(path);
+        }
+        finally
+        {
+            try { File.Delete(path); } catch { /* ignored */ }
+        }
+    }
+
+    private static void WriteDemoJar(string path, string fabricJson)
+    {
+        if (File.Exists(path)) return;
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        using var archive = ZipFile.Open(path, ZipArchiveMode.Create);
+        var entry = archive.CreateEntry("fabric.mod.json");
+        using var writer = new StreamWriter(entry.Open(), Encoding.UTF8);
+        writer.Write(fabricJson);
+    }
+
+    private static void WriteDemoZip(string path, string mcmetaJson)
+    {
+        if (File.Exists(path)) return;
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        using var archive = ZipFile.Open(path, ZipArchiveMode.Create);
+        var entry = archive.CreateEntry("pack.mcmeta");
+        using var writer = new StreamWriter(entry.Open(), Encoding.UTF8);
+        writer.Write(mcmetaJson);
+    }
+
     private static ScrollViewer? FindPageScroll(Control? page)
     {
         if (page is null) return null;
@@ -146,6 +284,20 @@ public static class ScreenshotRunner
 
         scroll.Offset = new Vector(0, 0);
         await PumpAsync(Dispatcher.UIThread, 200);
+    }
+
+    private static async Task CaptureInstalledCatalogAsync(MainWindow window, string directory, List<string> log)
+    {
+        window.NavTo("catalog");
+        await PumpAsync(Dispatcher.UIThread, 900);
+        if (window.CurrentPageControl is CatalogPage catalog)
+        {
+            catalog.ShowInstalledTab();
+            await PumpAsync(Dispatcher.UIThread, 900);
+            var path = Path.Combine(directory, "02-catalog-installed.png");
+            CaptureWindow(window, path);
+            log.Add($"{DateTime.Now:HH:mm:ss}  catalog-installed  {path}");
+        }
     }
 
     private static async Task CaptureDialogsAsync(MainWindow window, string directory, List<string> log)

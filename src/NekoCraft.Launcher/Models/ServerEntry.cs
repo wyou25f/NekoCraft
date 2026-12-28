@@ -48,7 +48,7 @@ public sealed class ServerStatus : ObservableModel
         set
         {
             if (Set(ref _state, value))
-                Raise(nameof(IsOnline), nameof(IsPinging), nameof(StateText), nameof(StateBrushKey), nameof(StateBrush));
+                Raise(nameof(IsOnline), nameof(IsPinging), nameof(StateText), nameof(StateBrushKey), nameof(StateBrush), nameof(StateSoftBrush), nameof(StateBorderBrush));
         }
     }
 
@@ -61,25 +61,25 @@ public sealed class ServerStatus : ObservableModel
     public int Online
     {
         get => _online;
-        set { if (Set(ref _online, value)) OnPropertyChanged(nameof(PlayersText)); }
+        set { if (Set(ref _online, value)) Raise(nameof(PlayersText), nameof(PlayerPercent)); }
     }
 
     public int Max
     {
         get => _max;
-        set { if (Set(ref _max, value)) OnPropertyChanged(nameof(PlayersText)); }
+        set { if (Set(ref _max, value)) Raise(nameof(PlayersText), nameof(PlayerPercent)); }
     }
 
     public int Latency
     {
         get => _latency;
-        set { if (Set(ref _latency, value)) Raise(nameof(LatencyText), nameof(LatencyLevel)); }
+        set { if (Set(ref _latency, value)) Raise(nameof(LatencyText), nameof(LatencyLevel), nameof(LatencyBrush), nameof(LatencySoftBrush), nameof(LatencyBorderBrush)); }
     }
 
     public string Version
     {
         get => _version;
-        set => Set(ref _version, value);
+        set { if (Set(ref _version, value)) Raise(nameof(HasVersion), nameof(VersionText)); }
     }
 
     public string Error
@@ -91,12 +91,16 @@ public sealed class ServerStatus : ObservableModel
     public IImage? Favicon
     {
         get => _favicon;
-        set => Set(ref _favicon, value);
+        set { if (Set(ref _favicon, value)) OnPropertyChanged(nameof(HasFavicon)); }
     }
 
     [JsonIgnore] public bool IsOnline => State == ServerState.Online;
     [JsonIgnore] public bool IsPinging => State == ServerState.Pinging;
-    [JsonIgnore] public string PlayersText => State == ServerState.Online ? $"{Online} / {Max}" : "— / —";
+    [JsonIgnore] public string PlayersText => State == ServerState.Online ? $"{Online}/{Max}" : "—/—";
+    [JsonIgnore] public double PlayerPercent => State == ServerState.Online && Max > 0 ? Math.Clamp(Online * 100.0 / Max, 0, 100) : 0;
+    [JsonIgnore] public bool HasVersion => !string.IsNullOrWhiteSpace(Version);
+    [JsonIgnore] public string VersionText => string.IsNullOrWhiteSpace(Version) ? "Версия не определена" : Version;
+    [JsonIgnore] public bool HasFavicon => Favicon is not null;
     [JsonIgnore] public string LatencyText => State == ServerState.Online ? $"{Latency} мс" : "—";
     [JsonIgnore] public int LatencyLevel => State == ServerState.Online ? Latency < 80 ? 3 : Latency < 160 ? 2 : 1 : 0;
     [JsonIgnore] public string StateText => State switch
@@ -123,5 +127,55 @@ public sealed class ServerStatus : ObservableModel
         _ => new SolidColorBrush(Color.Parse("#8B93A1"))
     };
 
-    public void RaiseStateBrush() => OnPropertyChanged(nameof(StateBrush));
+    [JsonIgnore]
+    public IBrush StateSoftBrush => State switch
+    {
+        ServerState.Online => new SolidColorBrush(Color.Parse("#1F4BE3B0")),
+        ServerState.Pinging => new SolidColorBrush(Color.Parse("#1FD99B26")),
+        ServerState.Offline => new SolidColorBrush(Color.Parse("#1FE05A5A")),
+        _ => new SolidColorBrush(Color.Parse("#148B93A1"))
+    };
+
+    [JsonIgnore]
+    public IBrush StateBorderBrush => State switch
+    {
+        ServerState.Online => new SolidColorBrush(Color.Parse("#554BE3B0")),
+        ServerState.Pinging => new SolidColorBrush(Color.Parse("#55D99B26")),
+        ServerState.Offline => new SolidColorBrush(Color.Parse("#55E05A5A")),
+        _ => new SolidColorBrush(Color.Parse("#338B93A1"))
+    };
+
+    [JsonIgnore]
+    public IBrush LatencyBrush => LatencyLevel switch
+    {
+        3 => new SolidColorBrush(Color.Parse("#4BE3B0")),
+        2 => new SolidColorBrush(Color.Parse("#D99B26")),
+        1 => new SolidColorBrush(Color.Parse("#E05A5A")),
+        _ => new SolidColorBrush(Color.Parse("#8B93A1"))
+    };
+
+    [JsonIgnore]
+    public IBrush LatencySoftBrush => LatencyLevel switch
+    {
+        3 => new SolidColorBrush(Color.Parse("#1F4BE3B0")),
+        2 => new SolidColorBrush(Color.Parse("#1FD99B26")),
+        1 => new SolidColorBrush(Color.Parse("#1FE05A5A")),
+        _ => new SolidColorBrush(Color.Parse("#148B93A1"))
+    };
+
+    [JsonIgnore]
+    public IBrush LatencyBorderBrush => LatencyLevel switch
+    {
+        3 => new SolidColorBrush(Color.Parse("#554BE3B0")),
+        2 => new SolidColorBrush(Color.Parse("#55D99B26")),
+        1 => new SolidColorBrush(Color.Parse("#55E05A5A")),
+        _ => new SolidColorBrush(Color.Parse("#338B93A1"))
+    };
+
+    public void RaiseStateBrush()
+    {
+        OnPropertyChanged(nameof(StateBrush));
+        OnPropertyChanged(nameof(StateSoftBrush));
+        OnPropertyChanged(nameof(StateBorderBrush));
+    }
 }

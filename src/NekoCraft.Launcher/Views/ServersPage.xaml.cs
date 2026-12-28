@@ -2,6 +2,7 @@ using System.Collections.Specialized;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using NekoCraft.Launcher.Models;
 using NekoCraft.Launcher.Services;
@@ -22,14 +23,34 @@ public partial class ServersPage : UserControl, IPage
         ServersList.ItemsSource = services.Servers.Servers;
         services.Servers.Servers.CollectionChanged += OnServersChanged;
         UpdateEmpty();
+        UpdateSummary();
     }
 
-    private void OnServersChanged(object? sender, NotifyCollectionChangedEventArgs e) => Dispatcher.UIThread.Post(UpdateEmpty);
+    private void OnServersChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        => Dispatcher.UIThread.Post(() => { UpdateEmpty(); UpdateSummary(); });
+
     private void UpdateEmpty() => EmptyCard.IsVisible = _services.Servers.Servers.Count == 0;
+
+    private void UpdateSummary()
+    {
+        if (SummaryTotalText is null) return;
+        var servers = _services.Servers.Servers;
+        var total = servers.Count;
+        var online = servers.Count(s => s.Status.State == ServerState.Online);
+        var pings = servers.Where(s => s.Status.State == ServerState.Online).Select(s => s.Status.Latency).ToList();
+        SummaryTotalText.Text = $"Серверов: {total}";
+        SummaryOnlineText.Text = $"Онлайн: {online} из {total}";
+        SummaryPingText.Text = pings.Count > 0 ? $"Средний пинг: {(int)Math.Round(pings.Average())} мс" : "Средний пинг: —";
+        if (SummaryDot is not null)
+            SummaryDot.Fill = online > 0
+                ? new SolidColorBrush(Color.Parse("#4BE3B0"))
+                : new SolidColorBrush(Color.Parse("#8B93A1"));
+    }
 
     public Task OnActivatedAsync()
     {
         UpdateEmpty();
+        UpdateSummary();
         foreach (var server in _services.Servers.Servers.ToList())
         {
             if (server.Status.State is ServerState.Unknown or ServerState.Offline)
@@ -58,6 +79,7 @@ public partial class ServersPage : UserControl, IPage
         finally
         {
             _pinging.Remove(server.Id);
+            Dispatcher.UIThread.Post(UpdateSummary);
         }
     }
 
@@ -102,6 +124,21 @@ public partial class ServersPage : UserControl, IPage
     private void Refresh_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is Button { DataContext: ServerEntry server }) _ = PingAsync(server);
+    }
+
+    private async void CopyAddress_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ServerEntry server }) return;
+        try
+        {
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clipboard is not null) await clipboard.SetTextAsync(server.Address);
+            _services.Ui.ShowToast("IP скопирован", server.Address, ToastKind.Success);
+        }
+        catch (Exception ex)
+        {
+            _services.Ui.ShowToast("Не удалось скопировать", ex.Message, ToastKind.Error);
+        }
     }
 
     private void Join_Click(object? sender, RoutedEventArgs e)

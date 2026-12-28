@@ -3,122 +3,390 @@
              xmlns:c="using:NekoCraft.Launcher.Controls"
              x:Class="NekoCraft.Launcher.Views.CatalogPage">
   <UserControl.Styles>
-    <Style Selector="Button.chip">
-      <Setter Property="Background" Value="{StaticResource CardBrush}"/>
-      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
+    <Style Selector="Button.modechip">
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="Padding" Value="18,0"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-      <Setter Property="CornerRadius" Value="99"/>
-      <Setter Property="Padding" Value="14,7"/>
-      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="RenderTransform" Value="scale(1)"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+          <BrushTransition Property="Foreground" Duration="0:0:0.15"/>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+        </Transitions>
+      </Setter>
     </Style>
-    <Style Selector="Button.chip:pointerover">
+    <Style Selector="Button.modechip:pointerover">
       <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
-      <Setter Property="BorderBrush" Value="#3A414C"/>
       <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
     </Style>
-    <Style Selector="Button.chip.active">
+    <Style Selector="Button.modechip:pressed">
+      <Setter Property="RenderTransform" Value="scale(0.98)"/>
+    </Style>
+    <Style Selector="Button.modechip.active">
       <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
       <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
     </Style>
+    <Style Selector="Button.modechip.active:pointerover">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+    <Style Selector="Border.searchwrap">
+      <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="Height" Value="40"/>
+    </Style>
+    <Style Selector="Border.summarypill">
+      <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.filebadge">
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="7,2"/>
+      <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.del">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+      <Setter Property="Width" Value="36"/>
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="10"/>
+    </Style>
+    <Style Selector="Button.del:pointerover">
+      <Setter Property="Background" Value="{StaticResource DangerSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="#5B2A2E"/>
+      <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+    </Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,*" Margin="28,22,24,0">
-    <StackPanel Grid.Row="0" Spacing="14" Margin="0,0,4,14">
-      <StackPanel>
-        <TextBlock Text="КАТАЛОГ" Classes="overline"/>
-        <TextBlock Text="Моды, шейдеры и сборки" Classes="h1" FontSize="30" Margin="0,2,0,2"/>
-        <TextBlock Text="Modrinth, CurseForge и Minecraft Inside в одном поиске. Зависимости подтягиваются автоматически."
-                   Classes="secondary" FontSize="13"/>
+  <Grid RowDefinitions="Auto,*" Margin="32,24,32,0">
+    <!-- Заголовок и переключатель режимов -->
+    <StackPanel Grid.Row="0" Spacing="14" Margin="0,0,0,14">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="КАТАЛОГ" Classes="overline"/>
+          <TextBlock Text="Моды и шейдеры" Classes="h1" FontSize="30" Margin="0,2,0,2"/>
+          <TextBlock Text="Найдите мод, шейдер или ресурспак и управляйте установленным в выбранной сборке."
+                     Classes="secondary" FontSize="13" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+        </StackPanel>
+        <Border Grid.Column="1" Classes="panel" Padding="4" CornerRadius="12" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button x:Name="CatalogTab" Classes="modechip active" Click="Mode_Click" Tag="catalog">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Glyph="search" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}"/>
+                <TextBlock Text="Каталог" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="InstalledTab" Classes="modechip" Click="Mode_Click" Tag="installed">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Glyph="package" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}"/>
+                <TextBlock Text="Установленные" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Онлайн-каталог -->
+      <StackPanel x:Name="OnlinePanel" Spacing="10">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+          <Border Grid.Column="0" Classes="searchwrap">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <c:Icon Glyph="search" Width="16" Height="16" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+              <TextBox Grid.Column="1" x:Name="QueryBox" Background="Transparent" BorderThickness="0" Padding="0"
+                       MinHeight="38" VerticalAlignment="Center" Watermark="Название мода, шейдера или сборки…"
+                       KeyDown="QueryBox_KeyDown"/>
+            </Grid>
+          </Border>
+          <Button Grid.Column="1" Classes="primary" Click="Search_Click" Height="40" Padding="20,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Glyph="search" Width="15" Height="15" Foreground="#FFFFFF"/>
+              <TextBlock Text="Найти" VerticalAlignment="Center" Foreground="#FFFFFF"/>
+            </StackPanel>
+          </Button>
+          <ComboBox Grid.Column="2" x:Name="SortBox" Width="188" MinHeight="40" SelectionChanged="Sort_Changed">
+            <ComboBoxItem Content="По релевантности" Tag="relevance"/>
+            <ComboBoxItem Content="По загрузкам" Tag="downloads"/>
+            <ComboBoxItem Content="Новые" Tag="newest"/>
+            <ComboBoxItem Content="Обновлённые" Tag="updated"/>
+          </ComboBox>
+        </Grid>
+
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+            <Button Classes="chip active" Tag="Modrinth" Click="Source_Click">Modrinth</Button>
+            <Button Classes="chip" Tag="CurseForge" Click="Source_Click">CurseForge</Button>
+            <Button Classes="chip" Tag="MinecraftInside" Click="Source_Click">Minecraft Inside</Button>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+            <Button Classes="chip active" Tag="Mod" Click="Kind_Click">Моды</Button>
+            <Button Classes="chip" Tag="ResourcePack" Click="Kind_Click">Ресурспаки</Button>
+            <Button Classes="chip" Tag="Shader" Click="Kind_Click">Шейдеры</Button>
+            <Button Classes="chip" Tag="Modpack" Click="Kind_Click">Модпаки</Button>
+          </StackPanel>
+        </Grid>
       </StackPanel>
 
-      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-        <TextBox x:Name="QueryBox" Watermark="Например: Sodium, Iris, Create или шейдеры…" KeyDown="QueryBox_KeyDown" MinHeight="42"/>
-        <Button Grid.Column="1" Classes="primary" Click="Search_Click" MinHeight="42" Padding="20,9">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <c:Icon Glyph="search" Width="16" Height="16" Foreground="#FFFFFF"/>
-            <TextBlock Text="Найти" VerticalAlignment="Center" Foreground="#FFFFFF"/>
-          </StackPanel>
-        </Button>
-        <ComboBox Grid.Column="2" x:Name="SortBox" Width="178" SelectionChanged="Sort_Changed" MinHeight="42">
-          <ComboBoxItem Content="По релевантности" Tag="relevance"/>
-          <ComboBoxItem Content="По скачиваниям" Tag="downloads"/>
-          <ComboBoxItem Content="Новые" Tag="newest"/>
-          <ComboBoxItem Content="Обновлённые" Tag="updated"/>
-        </ComboBox>
-      </Grid>
+      <!-- Установленные в сборку -->
+      <Border x:Name="InstalledPanel" Classes="panel" Padding="12,10" CornerRadius="14" IsVisible="False">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <c:Icon Glyph="layers" Width="15" Height="15" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+              <TextBlock Text="Сборка" Classes="caption" VerticalAlignment="Center"/>
+            </StackPanel>
+            <ComboBox Grid.Column="1" x:Name="InstalledInstanceCombo" Width="270" MinHeight="38"
+                      SelectionChanged="InstalledInstance_Changed"/>
+            <Button Grid.Column="2" Classes="ghost" Click="InstalledRefresh_Click" Height="38" Padding="12,0"
+                    HorizontalAlignment="Right" ToolTip.Tip="Пересканировать папки сборки">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <c:Icon Glyph="refresh" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+                <TextBlock Text="Обновить" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+              </StackPanel>
+            </Button>
+            <Border Grid.Column="3" Classes="summarypill" Padding="12,7">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <c:Icon Glyph="check_circle" Width="13" Height="13" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="InstalledSummaryText" Text="Активно: 0 из 0" FontSize="11.5" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+          </Grid>
 
-      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
-          <Button Classes="chip active" Content="Modrinth" Tag="Modrinth" Click="Source_Click"/>
-          <Button Classes="chip" Content="CurseForge" Tag="CurseForge" Click="Source_Click"/>
-          <Button Classes="chip" Content="Minecraft Inside" Tag="MinecraftInside" Click="Source_Click"/>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <Border Grid.Column="0" Classes="searchwrap" Height="38">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <c:Icon Glyph="search" Width="15" Height="15" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="1" x:Name="InstalledSearchBox" Background="Transparent" BorderThickness="0" Padding="0"
+                         MinHeight="36" VerticalAlignment="Center" Watermark="Поиск по названию, автору или версии…"
+                         TextChanged="InstalledSearch_TextChanged"/>
+              </Grid>
+            </Border>
+            <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button Classes="chip active" Tag="all" Click="InstalledFilter_Click" Margin="0,0,6,0">Все</Button>
+              <Button Classes="chip" Tag="mod" Click="InstalledFilter_Click" Margin="0,0,6,0">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:Icon Glyph="mods" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+                  <TextBlock Text="Моды" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="chip" Tag="shader" Click="InstalledFilter_Click" Margin="0,0,6,0">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:Icon Glyph="shaders" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+                  <TextBlock Text="Шейдеры" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="chip" Tag="resourcepack" Click="InstalledFilter_Click" Margin="0,0,6,0">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:Icon Glyph="resourcepack" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+                  <TextBlock Text="Ресурспаки" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="chip" Tag="disabled" Click="InstalledFilter_Click">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:Icon Glyph="eye_off" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+                  <TextBlock Text="Отключённые" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+                </StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
         </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-          <Button Classes="chip active" Content="Моды" Tag="Mod" Click="Kind_Click"/>
-          <Button Classes="chip" Content="Ресурспаки" Tag="ResourcePack" Click="Kind_Click"/>
-          <Button Classes="chip" Content="Шейдеры" Tag="Shader" Click="Kind_Click"/>
-          <Button Classes="chip" Content="Модпаки" Tag="Modpack" Click="Kind_Click"/>
-        </StackPanel>
-      </Grid>
-
-      <TextBlock x:Name="StatusText" Text="Введите запрос или нажмите «Найти», чтобы увидеть популярные моды." Classes="caption"/>
+      </Border>
     </StackPanel>
 
+    <!-- Результаты -->
     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <StackPanel Margin="0,0,4,24" Spacing="10">
-        <ItemsControl x:Name="ResultsList">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Border Classes="card" Padding="14">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-                  <Border Width="58" Height="58" CornerRadius="13" Background="#222A32" VerticalAlignment="Top" ClipToBounds="True">
-                    <Grid>
-                      <TextBlock Text="{Binding Project.Initial}" FontFamily="{StaticResource DisplayFont}" FontSize="24"
-                                 FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"
-                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                      <Image Source="{Binding Icon}" Stretch="UniformToFill"/>
-                    </Grid>
-                  </Border>
-                  <StackPanel Grid.Column="1">
-                    <TextBlock Text="{Binding Project.Title}" FontSize="15.5" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                    <TextBlock Text="{Binding Project.Author}" Classes="caption" Margin="0,1,0,4"/>
-                    <TextBlock Text="{Binding Project.Description}" Classes="secondary" FontSize="12.5" TextWrapping="Wrap"
-                               MaxLines="2" TextTrimming="CharacterEllipsis"/>
-                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
-                      <Border Classes="pill" Padding="8,2" Background="{DynamicResource AccentSoftBrush}" BorderBrush="Transparent">
-                        <TextBlock Text="{Binding Project.SourceName}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                      </Border>
-                      <Border Classes="pill" Padding="8,2">
-                        <TextBlock Text="{Binding Project.LoadersText}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
-                      </Border>
-                      <Border Classes="pill" Padding="8,2">
-                        <TextBlock Text="{Binding DownloadsLabel}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
-                      </Border>
-                    </StackPanel>
-                  </StackPanel>
-                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="6">
-                    <Button Content="{Binding Project.InstallButtonLabel}" Classes="primary" Click="Install_Click"
-                            HorizontalAlignment="Stretch" Padding="16,9"/>
-                    <Button Classes="ghost" Click="OpenSite_Click" FontSize="11.5" Padding="10,5" ToolTip.Tip="Открыть страницу проекта в браузере">
+      <StackPanel Margin="0,0,0,24" Spacing="10">
+        <!-- Онлайн-результаты -->
+        <StackPanel x:Name="OnlineResultsPanel" Spacing="10">
+          <TextBlock x:Name="StatusText" Classes="caption" Text="Введите запрос или выберите фильтры — каталог загрузится автоматически."
+                     TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap"/>
+          <ItemsControl x:Name="ResultsList">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Classes="card hoverable" Padding="14">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <Border Width="58" Height="58" CornerRadius="14" ClipToBounds="True" Background="#222A32"
+                            BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" VerticalAlignment="Center">
+                      <Grid>
+                        <TextBlock Text="{Binding Project.Initial}" FontFamily="{StaticResource DisplayFont}" FontSize="24"
+                                   FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Image Source="{Binding Icon}" Stretch="UniformToFill"/>
+                      </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                      <TextBlock Text="{Binding Project.Title}" FontSize="15.5" FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="520"
+                                 HorizontalAlignment="Left"/>
                       <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="На сайте" FontSize="11.5" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
-                        <c:Icon Glyph="external-link" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}"/>
+                        <c:Icon Glyph="user" Width="12" Height="12" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Project.Author}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="180" VerticalAlignment="Center"/>
+                        <TextBlock Text="·" Classes="caption" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding DownloadsLabel}" Classes="caption" VerticalAlignment="Center"/>
                       </StackPanel>
-                    </Button>
-                  </StackPanel>
-                </Grid>
-              </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                      <TextBlock Text="{Binding Project.Description}" Classes="secondary" FontSize="12.5"
+                                 TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" MaxWidth="640" HorizontalAlignment="Left"/>
+                      <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
+                        <Border Classes="pill" Padding="8,2">
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <c:Icon Glyph="globe" Width="11" Height="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Project.SourceName}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </Border>
+                        <Border Classes="pill accent" Padding="8,2">
+                          <TextBlock Text="{Binding Project.LoadersText}" FontSize="10.5" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                        </Border>
+                        <Border Classes="pill" Padding="8,2">
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <c:Icon Glyph="download" Width="11" Height="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding DownloadsLabel}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Button Classes="primary" Click="Install_Click" Height="38" Padding="16,0">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                          <c:Icon Glyph="download" Width="14" Height="14" Foreground="#FFFFFF"/>
+                          <TextBlock Text="{Binding Project.InstallButtonLabel}" VerticalAlignment="Center" Foreground="#FFFFFF"/>
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="ghost" Click="OpenSite_Click" Height="38" Padding="12,0" ToolTip.Tip="Открыть страницу проекта в браузере">
+                        <c:Icon Glyph="external_link" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}"/>
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button x:Name="MoreButton" Classes="ghost" Click="More_Click" HorizontalAlignment="Center" IsVisible="False" Padding="18,9">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Glyph="chevron_down" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+              <TextBlock Text="Показать ещё" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
 
-        <Button x:Name="MoreButton" Content="Показать ещё" HorizontalAlignment="Center" IsVisible="False"
-                Click="More_Click" Padding="22,10" Margin="0,4,0,0"/>
+        <!-- Установленные -->
+        <StackPanel x:Name="InstalledResultsPanel" Spacing="10" IsVisible="False">
+          <ItemsControl x:Name="InstalledList">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Classes="card hoverable" Padding="14">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <!-- Плитка типа контента -->
+                    <Border Width="58" Height="58" CornerRadius="14" Background="{Binding KindSoftBrush}"
+                            BorderBrush="{StaticResource StrokeSoftBrush}" BorderThickness="1" VerticalAlignment="Center">
+                      <c:Icon Glyph="{Binding KindGlyph}" Width="25" Height="25" Foreground="{Binding KindBrush}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <!-- Описание -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontSize="15.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"
+                                   MaxLines="1" MaxWidth="330" VerticalAlignment="Center"/>
+                        <Border Classes="pill accent" Padding="8,2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding VersionText}" FontSize="10.5" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
+                                     TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="140"/>
+                        </Border>
+                        <Border Classes="pill" Padding="8,2" VerticalAlignment="Center">
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <c:Icon Glyph="{Binding KindGlyph}" Width="11" Height="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding KindLabel}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </Border>
+                        <Border Classes="pill danger" Padding="8,2" VerticalAlignment="Center" IsVisible="{Binding IsDisabled}">
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <c:Icon Glyph="eye_off" Width="11" Height="11" Foreground="{StaticResource DangerBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Отключён" FontSize="10.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource DangerBrush}" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Glyph="user" Width="12" Height="12" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding AuthorText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="220" VerticalAlignment="Center"/>
+                        <TextBlock Text="·" Classes="caption" VerticalAlignment="Center"/>
+                        <Border Classes="filebadge">
+                          <TextBlock Text="{Binding FileBadge}" FontSize="9.5" FontWeight="Bold"
+                                     Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{Binding FileName}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                   TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="220" VerticalAlignment="Center"/>
+                      </StackPanel>
+
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Glyph="hard_drive" Width="12" Height="12" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding MetaText}" Classes="caption" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </StackPanel>
+
+                    <!-- Управление -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Border Classes="pill" Padding="10,6" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource StrokeBrush}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <ToggleSwitch IsChecked="{Binding IsEnabled, Mode=OneWay}" Click="InstalledToggle_Click"
+                                        VerticalAlignment="Center"/>
+                          <TextBlock Text="{Binding ToggleLabel}" FontSize="11.5" FontWeight="SemiBold"
+                                     Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Width="70"/>
+                        </StackPanel>
+                      </Border>
+                      <Button Classes="del" Click="InstalledDelete_Click" ToolTip.Tip="Удалить из сборки">
+                        <c:Icon Glyph="trash" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Border x:Name="InstalledEmptyCard" Classes="card" Padding="32" IsVisible="False">
+            <StackPanel Spacing="10" HorizontalAlignment="Center">
+              <Border Width="56" Height="56" CornerRadius="16" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Center">
+                <c:Icon Glyph="package" Width="26" Height="26" Foreground="{DynamicResource AccentBrush}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <TextBlock x:Name="InstalledEmptyTitle" Text="Здесь пока пусто" Classes="h2" HorizontalAlignment="Center"/>
+              <TextBlock x:Name="InstalledEmptyText" Text="В папках mods, resourcepacks и shaderpacks выбранной сборки пока ничего нет."
+                         Classes="secondary" TextWrapping="Wrap" MaxWidth="460" TextAlignment="Center" FontSize="13"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
       </StackPanel>
     </ScrollViewer>
   </Grid>

@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using NekoCraft.Launcher.Controls;
 using NekoCraft.Launcher.Models;
 using NekoCraft.Launcher.Services;
 
@@ -13,14 +14,15 @@ namespace NekoCraft.Launcher.Views;
 public partial class SkinsPage : UserControl, IPage
 {
     private readonly AppServices _services;
-    private readonly Image[] _preview;
-    private readonly TextBlock[] _empty;
+    private readonly SkinAvatar[] _preview;
+    private readonly StackPanel[] _empty;
     private readonly TextBlock[] _name;
     private readonly TextBlock[] _caption;
-    private readonly CheckBox[] _slim;
+    private readonly ToggleSwitch[] _slim;
     private readonly Border[] _badge;
     private readonly Button[] _activate;
     private readonly Button[] _delete;
+    private bool _showCape = true;
 
     public SkinsPage() : this(App.Services) { }
 
@@ -56,6 +58,8 @@ public partial class SkinsPage : UserControl, IPage
     private void RefreshAll()
     {
         var activeIndex = _services.Profile.ActiveSlotIndex;
+        Bitmap?[] bitmaps = new Bitmap?[2];
+
         for (var i = 0; i < 2; i++)
         {
             var slot = _services.Profile.Slot(i);
@@ -66,13 +70,14 @@ public partial class SkinsPage : UserControl, IPage
                 try { bitmap = ProfileService.LoadBitmap(slot.FilePath); }
                 catch { bitmap = null; }
             }
+            bitmaps[i] = bitmap;
+
             _empty[i].IsVisible = bitmap is null;
             _preview[i].Source = bitmap;
+            _preview[i].IsSlim = slot.IsSlim;
             _preview[i].IsVisible = bitmap is not null;
             _name[i].Text = has ? slot.DisplayName : "Скин не выбран";
-            _caption[i].Text = has
-                ? $"{slot.ModelText} · {slot.Source}"
-                : "PNG 64×64 или 64×32.";
+            _caption[i].Text = has ? $"{slot.ModelText} · {slot.Source}" : "PNG 64×64 или 64×32.";
             _badge[i].IsVisible = has && activeIndex == i;
             _slim[i].IsChecked = slot.IsSlim;
             _slim[i].IsEnabled = has;
@@ -80,6 +85,33 @@ public partial class SkinsPage : UserControl, IPage
             _delete[i].IsVisible = has;
         }
 
+        var activeSlot = _services.Profile.Slot(activeIndex);
+        var activeHas = activeSlot.HasSkin && bitmaps[activeIndex] is not null;
+        var activeSlim = activeSlot.IsSlim;
+
+        HeroSlotText.Text = $"СЛОТ {activeIndex + 1}";
+        HeroModelText.Text = activeHas ? (activeSlim ? "Slim" : "Classic") : "—";
+        HeroActiveBadge.IsVisible = activeHas;
+        HeroAvatar.Source = bitmaps[activeIndex];
+        HeroAvatar.IsSlim = activeSlim;
+        HeroAvatar.IsVisible = activeHas;
+        HeroEmpty.IsVisible = !activeHas;
+        HeroName.Text = activeHas ? activeSlot.DisplayName : "Скин не выбран";
+        HeroCaption.Text = activeHas
+            ? $"{activeSlot.ModelText} · {activeSlot.Source}"
+            : "Загрузите PNG или скачайте скин по нику.";
+        HeroSourceText.Text = activeHas ? $"Источник: {activeSlot.Source}" : "Источник: —";
+        HeroAddedPill.IsVisible = activeHas;
+        HeroAddedText.Text = activeHas ? activeSlot.AddedText : string.Empty;
+        HeroUploadButton.Tag = activeIndex.ToString();
+        HeroDeleteButton.Tag = activeIndex.ToString();
+        HeroDeleteButton.IsVisible = activeHas;
+        ClassicChip.Classes.Set("active", activeHas && !activeSlim);
+        SlimChip.Classes.Set("active", activeHas && activeSlim);
+        ClassicChip.IsEnabled = activeHas;
+        SlimChip.IsEnabled = activeHas;
+
+        // Плащ
         var state = _services.Profile.State;
         var hasCape = state.HasCape;
         IImage? capePreview = null;
@@ -92,24 +124,30 @@ public partial class SkinsPage : UserControl, IPage
             }
             catch { capePreview = null; }
         }
-        CapeEmpty.IsVisible = capePreview is null;
+        var capeVisible = hasCape && capePreview is not null;
+        CapeEmpty.IsVisible = !capeVisible;
         CapePreview.Source = capePreview;
-        CapePreview.IsVisible = capePreview is not null;
+        CapePreview.IsVisible = capeVisible;
         CapeNameText.Text = hasCape ? (string.IsNullOrWhiteSpace(state.CapeName) ? "Плащ" : state.CapeName) : "Плащ не выбран";
         CapeHintText.Text = hasCape
             ? state.CapeMetaText
-            : "PNG-плащ 64×32 или 22×17 — появится в библиотеке лаунчера.";
+            : "PNG-плащ 64×32 или 22×17 — появится на персонаже.";
         DeleteCapeButton.IsVisible = hasCape;
+        ShowCapeCheck.IsEnabled = capeVisible;
+        ShowCapeCheck.IsChecked = capeVisible && _showCape;
+        HeroAvatar.Cape = capePreview;
+        HeroAvatar.ShowCape = capeVisible && _showCape;
 
+        // Аккаунт
         var account = _services.Accounts.Active;
-        var accent = Application.Current?.FindResource("AccentBrush") as IBrush ?? Brushes.Gray;
+        var accent = this.FindResource("AccentBrush") as IBrush ?? Brushes.SeaGreen;
         AccountBadgeText.Text = account?.Initial ?? "?";
         AccountBadge.Background = account?.AvatarBrush ?? accent;
         AccountTitleText.Text = account is null ? "Офлайн-профиль" : $"{account.KindText} · {account.Name}";
         var isMs = account?.Kind == AccountKind.Microsoft;
         MsSendButton.IsVisible = isMs;
-        MsSendButton.Content = "Отправить скин в Microsoft";
-        MsSendButton.IsEnabled = isMs && _services.Profile.ActiveSlot is { HasSkin: true };
+        MsSendText.Text = "Отправить в Microsoft";
+        MsSendButton.IsEnabled = isMs && activeHas;
         AccountHintText.Text = account?.Kind switch
         {
             AccountKind.Microsoft => "Вход Microsoft. Скин можно отправить в профиль кнопкой сверху; плащ — на вкладке «Аккаунты».",
@@ -119,7 +157,10 @@ public partial class SkinsPage : UserControl, IPage
     }
 
     private static int? SlotIndex(object? sender)
-        => sender is Control { Tag: string tag } && int.TryParse(tag, out var idx) ? idx : null;
+    {
+        if (sender is Control { Tag: string tag } && int.TryParse(tag, out var index)) return index;
+        return null;
+    }
 
     private async void PickSkin_Click(object? sender, RoutedEventArgs e)
     {
@@ -127,37 +168,60 @@ public partial class SkinsPage : UserControl, IPage
         if (index is null) return;
         var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
         if (storage is null) return;
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = $"Выберите PNG-скин для слота {index.Value + 1}",
+            AllowMultiple = false,
+            FileTypeFilter = new[] { new FilePickerFileType("PNG-скин") { Patterns = new[] { "*.png" } } }
+        });
+        var path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        if (string.IsNullOrWhiteSpace(path)) return;
         try
         {
-            var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = "Выберите PNG-файл скина",
-                AllowMultiple = false,
-                FileTypeFilter = new[] { new FilePickerFileType("PNG-изображение") { Patterns = new[] { "*.png" } } }
-            });
-            var path = files.FirstOrDefault()?.TryGetLocalPath();
-            if (string.IsNullOrWhiteSpace(path)) return;
             var info = await _services.Profile.ImportSkinAsync(path, index.Value, "Импорт");
-            _services.Ui.ShowToast("Скин загружен", $"Слот {index.Value + 1} · {info.Width}×{info.Height} · {(info.IsSlim ? "Slim" : "Classic")}", ToastKind.Success);
+            _services.Ui.ShowToast("Скин загружен",
+                $"Слот {index.Value + 1} · {info.Width}×{info.Height} · {(info.IsSlim ? "Slim" : "Classic")}",
+                ToastKind.Success);
         }
         catch (Exception ex)
         {
             _services.Ui.ShowToast("Не удалось загрузить скин", ex.Message, ToastKind.Error);
         }
+        RefreshAll();
     }
 
     private async void Slim_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is not CheckBox { Tag: string tag } box || !int.TryParse(tag, out var index)) return;
+        if (sender is not ToggleSwitch { Tag: string tag } box || !int.TryParse(tag, out var index)) return;
+        await SetSlimAsync(index, box.IsChecked == true);
+    }
+
+    private async void HeroClassic_Click(object? sender, RoutedEventArgs e) => await SetSlimAsync(_services.Profile.ActiveSlotIndex, false);
+
+    private async void HeroSlim_Click(object? sender, RoutedEventArgs e) => await SetSlimAsync(_services.Profile.ActiveSlotIndex, true);
+
+    private async Task SetSlimAsync(int index, bool slim)
+    {
+        if (!_services.Profile.Slot(index).HasSkin)
+        {
+            RefreshAll();
+            return;
+        }
         try
         {
-            await _services.Profile.SetSlimAsync(index, box.IsChecked == true);
+            await _services.Profile.SetSlimAsync(index, slim);
         }
         catch (Exception ex)
         {
             _services.Ui.ShowToast("Не удалось изменить модель", ex.Message, ToastKind.Error);
-            RefreshAll();
         }
+        RefreshAll();
+    }
+
+    private void ShowCape_Click(object? sender, RoutedEventArgs e)
+    {
+        _showCape = ShowCapeCheck.IsChecked == true;
+        RefreshAll();
     }
 
     private async void ActivateSlot_Click(object? sender, RoutedEventArgs e)
@@ -173,6 +237,7 @@ public partial class SkinsPage : UserControl, IPage
         {
             _services.Ui.ShowToast("Не удалось активировать скин", ex.Message, ToastKind.Error);
         }
+        RefreshAll();
     }
 
     private async void DeleteSlot_Click(object? sender, RoutedEventArgs e)
@@ -181,7 +246,8 @@ public partial class SkinsPage : UserControl, IPage
         if (index is null) return;
         var slot = _services.Profile.Slot(index.Value);
         if (!slot.HasSkin) return;
-        var ok = await _services.Ui.ConfirmAsync("Удалить скин из слота?", $"«{slot.DisplayName}» будет удалён из локальной библиотеки.", "Удалить");
+        var ok = await _services.Ui.ConfirmAsync("Удалить скин из слота?",
+            $"«{slot.DisplayName}» будет удалён из локальной библиотеки.", "Удалить");
         if (!ok) return;
         try
         {
@@ -192,6 +258,7 @@ public partial class SkinsPage : UserControl, IPage
         {
             _services.Ui.ShowToast("Не удалось удалить скин", ex.Message, ToastKind.Error);
         }
+        RefreshAll();
     }
 
     private async void Download_Click(object? sender, RoutedEventArgs e)
@@ -199,73 +266,80 @@ public partial class SkinsPage : UserControl, IPage
         var nick = NickBox.Text?.Trim() ?? string.Empty;
         if (!ProfileService.IsValidNickname(nick))
         {
-            _services.Ui.ShowToast("Проверьте ник", "Ник для поиска скина: 3–16 символов, латиница, цифры и подчёркивание.", ToastKind.Warning);
+            _services.Ui.ShowToast("Проверьте ник", "Ник 3–16 символов: латиница, цифры и «_».", ToastKind.Warning);
             NickBox.Focus();
             return;
         }
-        var target = !_services.Profile.Slot(0).HasSkin ? 0 : !_services.Profile.Slot(1).HasSkin ? 1 : _services.Profile.ActiveSlotIndex;
+        var target = _services.Profile.ActiveSlotIndex;
+        for (var i = 0; i < 2; i++)
+        {
+            if (!_services.Profile.Slot(i).HasSkin) { target = i; break; }
+        }
         try
         {
             var result = await _services.Profile.DownloadSkinAsync(nick, target);
-            _services.Ui.ShowToast("Скин загружен", $"{result.ResolvedName} → слот {result.SlotIndex + 1}", ToastKind.Success);
             NickBox.Text = string.Empty;
+            _services.Ui.ShowToast("Скин загружен", $"{result.ResolvedName} → слот {result.SlotIndex + 1}", ToastKind.Success);
         }
         catch (Exception ex)
         {
             _services.Ui.ShowToast("Не удалось скачать скин", ex.Message, ToastKind.Error);
         }
+        RefreshAll();
     }
 
     private async void PickCape_Click(object? sender, RoutedEventArgs e)
     {
         var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
         if (storage is null) return;
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Выберите PNG-плащ",
+            AllowMultiple = false,
+            FileTypeFilter = new[] { new FilePickerFileType("PNG-плащ") { Patterns = new[] { "*.png" } } }
+        });
+        var path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        if (string.IsNullOrWhiteSpace(path)) return;
         try
         {
-            var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = "Выберите PNG-файл плаща",
-                AllowMultiple = false,
-                FileTypeFilter = new[] { new FilePickerFileType("PNG-изображение") { Patterns = new[] { "*.png" } } }
-            });
-            var path = files.FirstOrDefault()?.TryGetLocalPath();
-            if (string.IsNullOrWhiteSpace(path)) return;
             await _services.Profile.ImportCapeAsync(path, "Импорт");
-            _services.Ui.ShowToast("Плащ загружен", "Он появится в локальной библиотеке лаунчера.", ToastKind.Success);
+            _showCape = true;
+            _services.Ui.ShowToast("Плащ загружен", "Плащ появится в превью персонажа.", ToastKind.Success);
         }
         catch (Exception ex)
         {
             _services.Ui.ShowToast("Не удалось загрузить плащ", ex.Message, ToastKind.Error);
         }
+        RefreshAll();
     }
 
     private async void DeleteCape_Click(object? sender, RoutedEventArgs e)
     {
-        if (!_services.Profile.State.HasCape) return;
-        var ok = await _services.Ui.ConfirmAsync("Удалить плащ?", "Локальный плащ будет удалён из библиотеки.", "Удалить");
+        var ok = await _services.Ui.ConfirmAsync("Удалить плащ?", "Локальный плащ будет удалён из библиотеки лаунчера.", "Удалить");
         if (!ok) return;
         try
         {
             await _services.Profile.DeleteCapeAsync();
-            _services.Ui.ShowToast("Плащ удалён", string.Empty, ToastKind.Success);
+            _services.Ui.ShowToast("Плащ удалён", "Локальный плащ удалён.", ToastKind.Success);
         }
         catch (Exception ex)
         {
             _services.Ui.ShowToast("Не удалось удалить плащ", ex.Message, ToastKind.Error);
         }
+        RefreshAll();
     }
 
     private async void SendMs_Click(object? sender, RoutedEventArgs e)
     {
         var account = _services.Accounts.Active;
-        if (account?.Kind != AccountKind.Microsoft)
+        if (account is null || account.Kind != AccountKind.Microsoft)
         {
-            _services.Ui.ShowToast("Нужен Microsoft-аккаунт", "Войдите через Microsoft на вкладке «Аккаунты», чтобы отправлять скин в профиль Minecraft.", ToastKind.Warning);
+            _services.Ui.ShowToast("Нужен вход Microsoft", "Войдите в аккаунт Microsoft на вкладке «Аккаунты».", ToastKind.Warning);
             _services.Ui.Navigate("accounts");
             return;
         }
         var slot = _services.Profile.ActiveSlot;
-        if (slot is null || !slot.HasSkin || string.IsNullOrWhiteSpace(slot.FilePath))
+        if (slot is null || !slot.HasSkin)
         {
             _services.Ui.ShowToast("Нет активного скина", "Загрузите скин в слот и активируйте его.", ToastKind.Warning);
             return;
@@ -273,9 +347,11 @@ public partial class SkinsPage : UserControl, IPage
         MsSendButton.IsEnabled = false;
         try
         {
-            var bytes = await File.ReadAllBytesAsync(slot.FilePath);
+            var path = slot.FilePath;
+            if (string.IsNullOrWhiteSpace(path)) return;
+            var bytes = await File.ReadAllBytesAsync(path);
             await _services.Accounts.UploadMicrosoftSkinAsync(account, bytes, slot.IsSlim);
-            _services.Ui.ShowToast("Скин отправлен в Microsoft", $"{slot.DisplayName} · {(slot.IsSlim ? "Slim" : "Classic")} · изменения появятся в игре в течение пары минут.", ToastKind.Success);
+            _services.Ui.ShowToast("Скин отправлен", "Он появится в профиле Minecraft в течение пары минут.", ToastKind.Success);
         }
         catch (Exception ex)
         {

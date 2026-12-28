@@ -24,7 +24,16 @@ public sealed class CurseForgeService
 
     public CurseForgeService(SettingsService settings) => _settings = settings;
 
-    public string ApiKey => _settings.Current.CurseForgeApiKey.Trim();
+    public string ApiKey
+    {
+        get
+        {
+            var fromEnv = Environment.GetEnvironmentVariable("NEKOCRAFT_CURSEFORGE_API_KEY");
+            return string.IsNullOrWhiteSpace(fromEnv)
+                ? _settings.Current.CurseForgeApiKey.Trim()
+                : fromEnv.Trim();
+        }
+    }
 
     public static int ClassId(CatalogKind kind) => kind switch
     {
