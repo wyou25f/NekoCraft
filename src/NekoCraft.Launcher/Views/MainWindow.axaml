@@ -36,7 +36,7 @@
     <Style Selector="Button.win.close:pressed">
       <Setter Property="Background" Value="#B93A3A"/>
     </Style>
-    <Style Selector="Button.navlarge">
+    <Style Selector="RadioButton.navlarge">
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
       <Setter Property="Height" Value="40"/>
@@ -46,8 +46,19 @@
       <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
       <Setter Property="Padding" Value="12,0"/>
       <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="RenderTransform" Value="scale(1)"/>
+      <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+          <BrushTransition Property="Foreground" Duration="0:0:0.15"/>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12"/>
+        </Transitions>
+      </Setter>
       <Setter Property="Template">
         <ControlTemplate>
           <Grid>
@@ -66,21 +77,31 @@
         </ControlTemplate>
       </Setter>
     </Style>
-    <Style Selector="Button.navlarge:pointerover">
+    <Style Selector="RadioButton.navlarge:pointerover">
       <Setter Property="Background" Value="{StaticResource CardBrush}"/>
-      <Setter Property="BorderBrush" Value="Transparent"/>
       <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
     </Style>
-    <Style Selector="Button.navlarge:pressed">
+    <Style Selector="RadioButton.navlarge:pressed">
       <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
       <Setter Property="RenderTransform" Value="scale(0.98)"/>
     </Style>
-    <Style Selector="Button.navlarge.active">
+    <Style Selector="RadioButton.navlarge:checked">
       <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
       <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
     </Style>
-    <Style Selector="Button.navlarge.active /template/ Border#Indicator">
+    <Style Selector="RadioButton.navlarge:checked:pointerover">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+    <Style Selector="RadioButton.navlarge:checked:pressed">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="RenderTransform" Value="scale(0.98)"/>
+    </Style>
+    <Style Selector="RadioButton.navlarge:checked /template/ Border#Indicator">
       <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="RadioButton.navlarge:disabled">
+      <Setter Property="Opacity" Value="0.45"/>
     </Style>
     <Style Selector="TextBlock.navgroup">
       <Setter Property="FontSize" Value="9.5"/>
@@ -102,12 +123,12 @@
   <Grid x:Name="RootLayer">
     <Grid x:Name="AppContent" RowDefinitions="48,*,104" ColumnDefinitions="240,*" ClipToBounds="True">
       <!-- Сайдбар -->
-      <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Background="{StaticResource SidebarBrush}"
+      <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Background="{StaticResource SidebarGradientBrush}"
               BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,0,1,0">
         <Grid RowDefinitions="Auto,*,Auto">
           <!-- Бренд -->
           <Grid Grid.Row="0" ColumnDefinitions="40,*" ColumnSpacing="12" Margin="16,16,16,8">
-            <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource AccentBrush}">
+            <Border Width="40" Height="40" CornerRadius="12" Background="{StaticResource AccentGradientBrush}" BoxShadow="0 6 16 0 #332E9E5B">
               <TextBlock Text="N" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="Bold"
                          Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
@@ -123,66 +144,66 @@
           <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="8,0,8,8" Spacing="4">
               <TextBlock Text="ИГРА" Classes="navgroup" Margin="12,16,0,4"/>
-              <Button Classes="navlarge" Tag="home" Click="Nav_Click" ToolTip.Tip="Главная: запуск и новости">
+              <RadioButton Classes="navlarge" GroupName="nav" Tag="home" Click="Nav_Click" ToolTip.Tip="Главная: запуск и новости">
                 <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
-                  <c:Icon Glyph="home" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <c:Icon Glyph="home" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="Играть" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
-                             Foreground="{Binding $parent[Button].Foreground}"/>
+                             Foreground="{Binding $parent[RadioButton].Foreground}"/>
                 </Grid>
-              </Button>
-              <Button Classes="navlarge" Tag="catalog" Click="Nav_Click" ToolTip.Tip="Моды, сборки, шейдеры и ресурспаки">
+              </RadioButton>
+              <RadioButton Classes="navlarge" GroupName="nav" Tag="catalog" Click="Nav_Click" ToolTip.Tip="Моды, сборки, шейдеры и ресурспаки">
                 <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
-                  <c:Icon Glyph="package" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <c:Icon Glyph="package" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="Моды и сборки" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
-                             Foreground="{Binding $parent[Button].Foreground}"/>
+                             Foreground="{Binding $parent[RadioButton].Foreground}"/>
                 </Grid>
-              </Button>
-              <Button Classes="navlarge" Tag="skins" Click="Nav_Click" ToolTip.Tip="Скины и плащи">
+              </RadioButton>
+              <RadioButton Classes="navlarge" GroupName="nav" Tag="skins" Click="Nav_Click" ToolTip.Tip="Скины и плащи">
                 <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
-                  <c:Icon Glyph="shirt" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <c:Icon Glyph="shirt" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="Скины" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
-                             Foreground="{Binding $parent[Button].Foreground}"/>
+                             Foreground="{Binding $parent[RadioButton].Foreground}"/>
                 </Grid>
-              </Button>
-              <Button Classes="navlarge" Tag="instances" Click="Nav_Click" ToolTip.Tip="Установленные сборки и версии">
+              </RadioButton>
+              <RadioButton Classes="navlarge" GroupName="nav" Tag="instances" Click="Nav_Click" ToolTip.Tip="Установленные сборки и версии">
                 <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
-                  <c:Icon Glyph="layers" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <c:Icon Glyph="layers" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="Сборки" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
-                             Foreground="{Binding $parent[Button].Foreground}"/>
+                             Foreground="{Binding $parent[RadioButton].Foreground}"/>
                 </Grid>
-              </Button>
-              <Button Classes="navlarge" Tag="accounts" Click="Nav_Click" ToolTip.Tip="Аккаунты Ely.by, Microsoft и офлайн">
+              </RadioButton>
+              <RadioButton Classes="navlarge" GroupName="nav" Tag="accounts" Click="Nav_Click" ToolTip.Tip="Аккаунты Ely.by, Microsoft и офлайн">
                 <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
-                  <c:Icon Glyph="user" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <c:Icon Glyph="user" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="Аккаунты" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
-                             Foreground="{Binding $parent[Button].Foreground}"/>
+                             Foreground="{Binding $parent[RadioButton].Foreground}"/>
                 </Grid>
-              </Button>
+              </RadioButton>
 
               <TextBlock Text="МИР" Classes="navgroup"/>
-              <Button Classes="navlarge" Tag="servers" Click="Nav_Click" ToolTip.Tip="Сохранённые серверы и пинг">
+              <RadioButton Classes="navlarge" GroupName="nav" Tag="servers" Click="Nav_Click" ToolTip.Tip="Сохранённые серверы и пинг">
                 <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
-                  <c:Icon Glyph="globe" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <c:Icon Glyph="globe" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="Серверы" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
-                             Foreground="{Binding $parent[Button].Foreground}"/>
+                             Foreground="{Binding $parent[RadioButton].Foreground}"/>
                 </Grid>
-              </Button>
-              <Button Classes="navlarge" Tag="console" Click="Nav_Click" ToolTip.Tip="Лог игры и лаунчера">
+              </RadioButton>
+              <RadioButton Classes="navlarge" GroupName="nav" Tag="console" Click="Nav_Click" ToolTip.Tip="Лог игры и лаунчера">
                 <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
-                  <c:Icon Glyph="terminal" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <c:Icon Glyph="terminal" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="Консоль" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
-                             Foreground="{Binding $parent[Button].Foreground}"/>
+                             Foreground="{Binding $parent[RadioButton].Foreground}"/>
                 </Grid>
-              </Button>
+              </RadioButton>
 
               <TextBlock Text="ЛАУНЧЕР" Classes="navgroup"/>
-              <Button Classes="navlarge" Tag="settings" Click="Nav_Click" ToolTip.Tip="Память, Java, тема и обновления">
+              <RadioButton Classes="navlarge" GroupName="nav" Tag="settings" Click="Nav_Click" ToolTip.Tip="Память, Java, тема и обновления">
                 <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
-                  <c:Icon Glyph="settings" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <c:Icon Glyph="settings" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="Настройки" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
-                             Foreground="{Binding $parent[Button].Foreground}"/>
+                             Foreground="{Binding $parent[RadioButton].Foreground}"/>
                 </Grid>
-              </Button>
+              </RadioButton>
             </StackPanel>
           </ScrollViewer>
 
@@ -331,7 +352,7 @@
 
     <!-- Модальный слой: всегда поверх всего, вне обрезающих контейнеров -->
     <Grid x:Name="ModalRoot" IsVisible="False">
-      <Border x:Name="ModalBackdrop" Background="#B80B0D10" Opacity="0"
+      <Border x:Name="ModalBackdrop" Background="#C40A0C10" Opacity="0"
               PointerPressed="ModalBackdrop_PointerPressed">
         <Border.Transitions>
           <Transitions>

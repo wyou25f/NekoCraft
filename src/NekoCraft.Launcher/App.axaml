@@ -58,6 +58,50 @@
     <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}"/>
     <SolidColorBrush x:Key="SuccessSoftBrush" Color="{StaticResource SuccessSoftColor}"/>
     <SolidColorBrush x:Key="TransparentBrush" Color="Transparent"/>
+    <LinearGradientBrush x:Key="CardGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#23272F" Offset="0"/>
+      <GradientStop Color="#1B1E23" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="RaisedGradientBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+      <GradientStop Color="#262B33" Offset="0"/>
+      <GradientStop Color="#1E2228" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="{DynamicResource AccentHoverColor}" Offset="0"/>
+      <GradientStop Color="{DynamicResource AccentColor}" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SidebarGradientBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+      <GradientStop Color="#191C21" Offset="0"/>
+      <GradientStop Color="#15171B" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HeroGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#234B3B" Offset="0"/>
+      <GradientStop Color="#1A2B2B" Offset="0.55"/>
+      <GradientStop Color="#171A1F" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Ресурсы Fluent для слайдеров и скроллбаров в цвет темы -->
+    <SolidColorBrush x:Key="SliderTrackFill" Color="#262B33"/>
+    <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#262B33"/>
+    <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#262B33"/>
+    <SolidColorBrush x:Key="SliderTrackFillDisabled" Color="#1E2228"/>
+    <SolidColorBrush x:Key="SliderTrackValueFill" Color="{DynamicResource AccentColor}"/>
+    <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="{DynamicResource AccentHoverColor}"/>
+    <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="{DynamicResource AccentPressedColor}"/>
+    <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="#35403A"/>
+    <SolidColorBrush x:Key="SliderThumbBackground" Color="{DynamicResource AccentColor}"/>
+    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="{DynamicResource AccentHoverColor}"/>
+    <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="{DynamicResource AccentPressedColor}"/>
+    <SolidColorBrush x:Key="SliderThumbBackgroundDisabled" Color="#3A4048"/>
+    <SolidColorBrush x:Key="SliderOuterThumbBackground" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SliderOuterThumbBackgroundPointerOver" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SliderOuterThumbBackgroundPressed" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SliderOuterThumbBackgroundDisabled" Color="#6B7280"/>
+    <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#3D444F"/>
+    <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver" Color="#586170"/>
+    <SolidColorBrush x:Key="ScrollBarThumbFillPressed" Color="#6E7888"/>
+    <SolidColorBrush x:Key="ScrollBarTrackFill" Color="Transparent"/>
+    <SolidColorBrush x:Key="ScrollBarPanningThumbFill" Color="#3D444F"/>
 
     <FontFamily x:Key="BodyFont">avares://NekoCraft/Assets/Fonts#Manrope</FontFamily>
     <FontFamily x:Key="DisplayFont">avares://NekoCraft/Assets/Fonts#Oswald</FontFamily>
@@ -244,6 +288,31 @@
       <Setter Property="IsVisible" Value="True"/>
     </Style>
 
+    <!-- Чипы-фильтры -->
+    <Style Selector="Button.chip">
+      <Setter Property="CornerRadius" Value="99"/>
+      <Setter Property="Padding" Value="12,6"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+    </Style>
+    <Style Selector="Button.chip:pointerover">
+      <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
+      <Setter Property="BorderBrush" Value="#3D4553"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+    <Style Selector="Button.chip.active">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Button.chip.active:pointerover">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}"/>
+    </Style>
+
     <!-- Тактильная кнопка ИГРАТЬ -->
     <Style Selector="Button.play">
       <Setter Property="MinWidth" Value="208"/>
@@ -252,7 +321,7 @@
       <Setter Property="FontSize" Value="17"/>
       <Setter Property="FontWeight" Value="Bold"/>
       <Setter Property="Foreground" Value="#FFFFFF"/>
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="Background" Value="{StaticResource AccentGradientBrush}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource AccentDeepBrush}"/>
       <Setter Property="BorderThickness" Value="0,0,0,4"/>
       <Setter Property="RenderTransform" Value="translateY(0px)"/>
@@ -334,17 +403,125 @@
     <Style Selector="CheckBox">
       <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
       <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="MinHeight" Value="24"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid ColumnDefinitions="20,*" ColumnSpacing="8" Background="Transparent">
+            <Border Name="Box" Width="20" Height="20" CornerRadius="6" VerticalAlignment="Center"
+                    Background="{StaticResource InputBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1">
+              <Path Name="Mark" Width="12" Height="12" Stretch="Uniform" Data="M5 12.5 L10 17.5 L19 7"
+                    Stroke="#FFFFFF" StrokeThickness="2.4" StrokeLineCap="Round" StrokeJoin="Round"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False"/>
+            </Border>
+            <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
     </Style>
+    <Style Selector="CheckBox:pointerover /template/ Border#Box">
+      <Setter Property="BorderBrush" Value="#4A5260"/>
+    </Style>
+    <Style Selector="CheckBox:checked /template/ Border#Box">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="CheckBox:checked /template/ Path#Mark">
+      <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="CheckBox:checked:pointerover /template/ Border#Box">
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
+    </Style>
+    <Style Selector="CheckBox:disabled">
+      <Setter Property="Opacity" Value="0.45"/>
+    </Style>
+
+    <!-- Дружелюбные переключатели -->
+    <Style Selector="ToggleSwitch">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="MinWidth" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid ColumnDefinitions="40,*" ColumnSpacing="8" Background="Transparent">
+            <Grid Name="PART_MovingKnobs" Grid.Column="0" Width="40" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center">
+              <Border Name="Switch" Width="40" Height="24" CornerRadius="12" VerticalAlignment="Center"
+                      Background="#2A2F37" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1">
+              </Border>
+              <Ellipse Name="Knob" Width="18" Height="18" Fill="#B4BCC8" HorizontalAlignment="Left" VerticalAlignment="Center"
+                       Margin="3,0,0,0" RenderTransform="translateX(0px)" RenderTransformOrigin="0.5,0.5">
+              </Ellipse>
+            </Grid>
+            <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ToggleSwitch:pointerover /template/ Border#Switch">
+      <Setter Property="BorderBrush" Value="#4A5260"/>
+    </Style>
+    <Style Selector="ToggleSwitch:checked /template/ Border#Switch">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
+    </Style>
+    <Style Selector="ToggleSwitch:checked /template/ Ellipse#Knob">
+      <Setter Property="Fill" Value="#FFFFFF"/>
+      <Setter Property="RenderTransform" Value="translateX(16px)"/>
+    </Style>
+    <Style Selector="ToggleSwitch:checked:pointerover /template/ Border#Switch">
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+    </Style>
+    <Style Selector="ToggleSwitch:disabled">
+      <Setter Property="Opacity" Value="0.45"/>
+    </Style>
+
+    <!-- Слайдер -->
+    <Style Selector="Slider">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="MinHeight" Value="32"/>
+    </Style>
+    <Style Selector="Slider /template/ Thumb">
+      <Setter Property="Width" Value="20"/>
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="BorderBrush" Value="#FFFFFF"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" BoxShadow="0 2 8 0 #55000000"/>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Slider /template/ Thumb:pointerover">
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+    </Style>
+    <Style Selector="Slider /template/ Thumb:pressed">
+      <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
+    </Style>
+
     <Style Selector="ScrollBar">
-      <Setter Property="Opacity" Value="0.55"/>
+      <Setter Property="Background" Value="Transparent"/>
     </Style>
 
     <!-- Общие классы -->
     <Style Selector="Border.card">
-      <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+      <Setter Property="Background" Value="{StaticResource CardGradientBrush}"/>
       <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="BoxShadow" Value="0 8 24 0 #1F000000"/>
     </Style>
     <Style Selector="Border.dialogcard">
       <Setter Property="Background" Value="{StaticResource CardBrush}"/>
@@ -368,6 +545,9 @@
       <Setter Property="CornerRadius" Value="12"/>
     </Style>
     <Style Selector="Border.card.hoverable">
+      <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+      <Setter Property="RenderTransform" Value="translateY(0px)"/>
+      <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Transitions">
         <Transitions>
           <BrushTransition Property="Background" Duration="0:0:0.18"/>
@@ -377,16 +557,47 @@
       </Setter>
     </Style>
     <Style Selector="Border.card.hoverable:pointerover">
-      <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
-      <Setter Property="BorderBrush" Value="#363D48"/>
+      <Setter Property="Background" Value="{StaticResource RaisedGradientBrush}"/>
+      <Setter Property="BorderBrush" Value="#3D4553"/>
+      <Setter Property="BoxShadow" Value="0 12 32 0 #40000000"/>
       <Setter Property="RenderTransform" Value="translateY(-2px)"/>
+    </Style>
+    <Style Selector="Border.card.hoverable:pressed">
+      <Setter Property="RenderTransform" Value="translateY(0px) scale(0.995)"/>
     </Style>
     <Style Selector="Border.pill">
       <Setter Property="Background" Value="{StaticResource InputBrush}"/>
       <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="99"/>
-      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="Padding" Value="8,3"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.pill.accent">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentDeepBrush}"/>
+    </Style>
+    <Style Selector="Border.pill.amber">
+      <Setter Property="Background" Value="{StaticResource AmberSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="#5A4520"/>
+    </Style>
+    <Style Selector="Border.pill.danger">
+      <Setter Property="Background" Value="{StaticResource DangerSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="#5B2A2E"/>
+    </Style>
+    <Style Selector="TextBlock.pilltext">
+      <Setter Property="FontSize" Value="10.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+    </Style>
+    <Style Selector="Border.pill.accent TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Border.pill.amber TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource AmberBrush}"/>
+    </Style>
+    <Style Selector="Border.pill.danger TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
     </Style>
     <Style Selector="TextBlock.overline">
       <Setter Property="FontSize" Value="10.5"/>

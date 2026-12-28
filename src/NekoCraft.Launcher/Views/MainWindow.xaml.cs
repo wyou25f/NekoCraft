@@ -29,7 +29,7 @@ public partial class MainWindow : Window
 
     private readonly AppServices _services;
     private readonly Dictionary<string, Control> _pages = new();
-    private Button[] _navButtons = Array.Empty<Button>();
+    private RadioButton[] _navButtons = Array.Empty<RadioButton>();
     private bool _instanceChanging;
 
     private ModalDialog? _activeDialog;
@@ -147,7 +147,7 @@ public partial class MainWindow : Window
         ModalBackdrop.Opacity = 0;
         ModalRoot.IsVisible = true;
         AppContent.IsHitTestVisible = false;
-        AppContent.Effect = new BlurEffect { Radius = 16 };
+        AppContent.Effect = new BlurEffect { Radius = 20 };
 
         // Даём слою примениться, затем переводим свойства в открытое состояние — без keyframes и FillMode.
         await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Render);
@@ -226,10 +226,15 @@ public partial class MainWindow : Window
         if (!_pages.TryGetValue(key, out var page)) key = "home";
         if (!_pages.TryGetValue(key, out page)) return;
 
-        _navButtons = _navButtons.Length > 0 ? _navButtons : this.GetLogicalDescendants().OfType<Button>()
-            .Where(b => b.Tag is string && b.Classes.Contains("navlarge")).ToArray();
+        if (_navButtons.Length == 0)
+            _navButtons = this.GetLogicalDescendants().OfType<RadioButton>()
+                .Where(b => b.Tag is string && b.Classes.Contains("navlarge")).ToArray();
         foreach (var b in _navButtons)
-            b.Classes.Set("active", string.Equals(b.Tag as string, key, StringComparison.Ordinal));
+        {
+            var isActive = string.Equals(b.Tag as string, key, StringComparison.Ordinal);
+            b.IsChecked = isActive;
+            b.Classes.Set("active", isActive);
+        }
 
         CurrentKey = key;
         _services.Ui.CurrentPageKey = key;

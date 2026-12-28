@@ -72,7 +72,7 @@ public partial class SkinsPage : UserControl, IPage
             _name[i].Text = has ? slot.DisplayName : "Скин не выбран";
             _caption[i].Text = has
                 ? $"{slot.ModelText} · {slot.Source}"
-                : "PNG 64×64 или 64×32. Можно загрузить файл или скачать по нику.";
+                : "PNG 64×64 или 64×32.";
             _badge[i].IsVisible = has && activeIndex == i;
             _slim[i].IsChecked = slot.IsSlim;
             _slim[i].IsEnabled = has;
@@ -98,7 +98,7 @@ public partial class SkinsPage : UserControl, IPage
         CapeNameText.Text = hasCape ? (string.IsNullOrWhiteSpace(state.CapeName) ? "Плащ" : state.CapeName) : "Плащ не выбран";
         CapeHintText.Text = hasCape
             ? state.CapeMetaText
-            : "Загрузите PNG-плащ (64×32 или 22×17) — он появится в библиотеке лаунчера.";
+            : "PNG-плащ 64×32 или 22×17 — появится в библиотеке лаунчера.";
         DeleteCapeButton.IsVisible = hasCape;
 
         var account = _services.Accounts.Active;
@@ -112,9 +112,9 @@ public partial class SkinsPage : UserControl, IPage
         MsSendButton.IsEnabled = isMs && _services.Profile.ActiveSlot is { HasSkin: true };
         AccountHintText.Text = account?.Kind switch
         {
-            AccountKind.Microsoft => "Активный аккаунт Microsoft. Скин из локальной библиотеки можно отправить в профиль Minecraft Java Edition кнопкой сверху — его увидят игроки в лицензионной игре. Официальный плащ выбирается на вкладке «Аккаунты».",
-            AccountKind.ElyBy => "Активный аккаунт Ely.by. Скин и плащ для игры на серверах Ely.by меняются на сайте ely.by (кнопка «Открыть Ely.by»). Локальная библиотека ниже остаётся для предпросмотра.",
-            _ => "Активный офлайн-профиль. Лаунчер хранит скин и плащ локально. Ванильный Minecraft не берёт скин офлайн-игрока из лаунчера — чтобы скин видели другие, войдите через Ely.by и загрузите его на ely.by."
+            AccountKind.Microsoft => "Вход Microsoft. Скин можно отправить в профиль кнопкой сверху; плащ — на вкладке «Аккаунты».",
+            AccountKind.ElyBy => "Вход Ely.by. Скин и плащ для игры меняются на ely.by; локальные слоты — для предпросмотра.",
+            _ => "Офлайн-профиль: скин и плащ хранятся локально. Чтобы их видели другие, войдите через Ely.by или Microsoft."
         };
     }
 

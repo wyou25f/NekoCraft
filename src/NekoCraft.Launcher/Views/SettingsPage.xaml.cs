@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using NekoCraft.Launcher.Controls;
 using NekoCraft.Launcher.Models;
 using NekoCraft.Launcher.Services;
 using NekoCraft.Launcher.Theme;
@@ -18,6 +19,9 @@ public partial class SettingsPage : UserControl, IPage
     private readonly AppServices _services;
     private readonly List<JavaOpt> _javaOptions = new();
     private readonly Button[] _swatches;
+    private readonly Button[] _tabs;
+    private readonly Button[] _ramPresets;
+    private readonly (string Key, Control Section)[] _sections;
     private string _accent = AccentNames.Mint;
     private bool _ready;
     private bool _presetChanging;
@@ -31,6 +35,17 @@ public partial class SettingsPage : UserControl, IPage
         _services = services;
         InitializeComponent();
         _swatches = new[] { SwatchMint, SwatchViolet, SwatchCoral, SwatchAqua, SwatchAmber, SwatchSky };
+        _ramPresets = new[] { RamPreset2, RamPreset4, RamPreset8 };
+        _sections = new[]
+        {
+            ("game", (Control)SectionGame),
+            ("look", (Control)SectionLook),
+            ("integrations", (Control)SectionIntegrations),
+            ("about", (Control)SectionAbout)
+        };
+        _tabs = this.GetLogicalDescendants().OfType<Button>()
+            .Where(b => b.Tag is string tag && _sections.Any(sec => sec.Key == tag)).ToArray();
+        ShowTab("game");
         LoadValues();
     }
 
@@ -53,7 +68,9 @@ public partial class SettingsPage : UserControl, IPage
         MemorySlider.Maximum = maxGb;
         MemorySlider.Value = Math.Clamp(s.MemoryMb / 1024d, 1, maxGb);
         MemoryValueText.Text = $"{MemorySlider.Value:0.#} ГБ";
-        MemoryHint.Text = $"Всего ОЗУ: {HardwareInfo.GetTotalRamMb() / 1024} ГБ · максимум для игры: {maxGb} ГБ. Не выделяйте всю память — системе и игре нужен запас.";
+        MemoryMaxText.Text = $"максимум {maxGb} ГБ";
+        MemoryHint.Text = $"В системе {HardwareInfo.GetTotalRamMb() / 1024} ГБ ОЗУ. Оставьте запас для системы и других программ.";
+        UpdateRamPresets();
 
         JavaPathBox.Text = s.JavaPath;
         BuildJavaOptions();
@@ -159,6 +176,39 @@ public partial class SettingsPage : UserControl, IPage
     {
         if (MemoryValueText is null) return;
         MemoryValueText.Text = $"{MemorySlider.Value:0.#} ГБ";
+        UpdateRamPresets();
+    }
+
+    private void UpdateRamPresets()
+    {
+        if (_ramPresets is null || MemorySlider is null) return;
+        foreach (var b in _ramPresets)
+        {
+            if (b.Tag is not string raw || !double.TryParse(raw, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var gb)) continue;
+            b.Classes.Set("active", Math.Abs(MemorySlider.Value - gb) < 0.25);
+        }
+    }
+
+    private void RamPreset_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string raw } || MemorySlider is null) return;
+        if (!double.TryParse(raw, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var gb)) return;
+        MemorySlider.Value = Math.Clamp(gb, MemorySlider.Minimum, MemorySlider.Maximum);
+    }
+
+    private void Tab_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string key }) ShowTab(key);
+    }
+
+    private void ShowTab(string key)
+    {
+        foreach (var (tabKey, section) in _sections)
+            section.IsVisible = string.Equals(tabKey, key, StringComparison.Ordinal);
+        foreach (var tab in _tabs)
+            tab.Classes.Set("active", string.Equals(tab.Tag as string, key, StringComparison.Ordinal));
     }
 
     private void Parallel_Changed(object? sender, Avalonia.Controls.Primitives.RangeBaseValueChangedEventArgs e)
@@ -188,7 +238,11 @@ public partial class SettingsPage : UserControl, IPage
     private void UpdateSwatches()
     {
         foreach (var b in _swatches)
-            b.Classes.Set("active", string.Equals(b.Tag as string, _accent, StringComparison.OrdinalIgnoreCase));
+        {
+            var active = string.Equals(b.Tag as string, _accent, StringComparison.OrdinalIgnoreCase);
+            b.Classes.Set("active", active);
+            if (b.Content is Icon icon) icon.IsVisible = active;
+        }
     }
 
     private async void Save_Click(object? sender, RoutedEventArgs e)

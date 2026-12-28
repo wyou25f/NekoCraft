@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -11,6 +12,7 @@ namespace NekoCraft.Launcher.Views;
 public partial class InstancesPage : UserControl, IPage
 {
     private readonly AppServices _services;
+    private readonly ObservableCollection<GameInstance> _visible = new();
 
     public InstancesPage() : this(App.Services) { }
 
@@ -18,25 +20,55 @@ public partial class InstancesPage : UserControl, IPage
     {
         _services = services;
         InitializeComponent();
-        InstancesList.ItemsSource = services.Instances.Instances;
+        InstancesList.ItemsSource = _visible;
         services.Instances.CollectionChanged += OnCollectionChanged;
-        UpdateEmpty();
+        RefreshFilter();
     }
 
     private void OnCollectionChanged(object? sender, EventArgs e)
-        => Dispatcher.UIThread.Post(UpdateEmpty);
+        => Dispatcher.UIThread.Post(RefreshFilter);
 
-    private void UpdateEmpty()
-        => EmptyCard.IsVisible = _services.Instances.Instances.Count == 0;
+    private void Search_TextChanged(object? sender, TextChangedEventArgs e) => RefreshFilter();
+
+    private void RefreshFilter()
+    {
+        var query = SearchBox?.Text?.Trim() ?? string.Empty;
+        var all = _services.Instances.Instances;
+        _visible.Clear();
+        foreach (var instance in all)
+        {
+            if (query.Length == 0 || Matches(instance, query))
+                _visible.Add(instance);
+        }
+        UpdateEmpty(all.Count);
+    }
+
+    private static bool Matches(GameInstance instance, string query)
+    {
+        static bool Has(string? value, string q)
+            => !string.IsNullOrEmpty(value) && value.Contains(q, StringComparison.OrdinalIgnoreCase);
+        return Has(instance.Name, query)
+            || Has(instance.LoaderText, query)
+            || Has(instance.MinecraftVersion, query)
+            || Has(instance.Note, query);
+    }
+
+    private void UpdateEmpty(int? total = null)
+    {
+        var count = total ?? _services.Instances.Instances.Count;
+        EmptyCard.IsVisible = count == 0;
+        NoResultsCard.IsVisible = count > 0 && _visible.Count == 0;
+    }
 
     public async Task OnActivatedAsync()
     {
-        UpdateEmpty();
+        RefreshFilter();
         foreach (var instance in _services.Instances.Instances.ToList())
         {
             try { await _services.Instances.RefreshStatsAsync(instance); }
             catch { /* stats not critical */ }
         }
+        RefreshFilter();
     }
 
     private async void Create_Click(object? sender, RoutedEventArgs e)

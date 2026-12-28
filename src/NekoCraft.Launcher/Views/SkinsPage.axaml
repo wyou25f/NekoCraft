@@ -1,67 +1,107 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:NekoCraft.Launcher.Controls"
              x:Class="NekoCraft.Launcher.Views.SkinsPage">
+  <UserControl.Styles>
+    <Style Selector="Border.preview">
+      <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+    <Style Selector="Border.bullet">
+      <Setter Property="Padding" Value="12,10"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeSoftBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+  </UserControl.Styles>
+
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <StackPanel Margin="28,22,28,28" Spacing="16">
-      <Grid ColumnDefinitions="*,Auto" Margin="0,0,4,0">
-        <StackPanel>
+    <StackPanel Margin="32,24,32,32" Spacing="16">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,0,4,0">
+        <StackPanel VerticalAlignment="Center">
           <TextBlock Text="СКИНЫ И ПЛАЩИ" Classes="overline"/>
-          <TextBlock Text="Ваш образ в игре" Classes="h1" FontSize="30" Margin="0,2,0,2"/>
-          <TextBlock Text="Локальная библиотека скинов и плащей, загрузка по нику и отправка в профиль Microsoft."
-                     Classes="secondary" FontSize="13"/>
+          <TextBlock Text="Гардероб" Classes="h1" FontSize="30" Margin="0,2,0,2"/>
+          <TextBlock Text="Два слота скинов, плащ и загрузка по нику — всё под рукой."
+                     Classes="secondary" FontSize="13" TextTrimming="CharacterEllipsis" MaxLines="1"/>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <Button Content="Открыть Ely.by" Click="OpenEly_Click" Padding="14,10"/>
+          <Button Click="OpenEly_Click" Padding="14,10">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Glyph="external_link" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}"/>
+              <TextBlock Text="Открыть Ely.by" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+            </StackPanel>
+          </Button>
           <Button x:Name="MsSendButton" Classes="primary" Content="Отправить скин в Microsoft" Click="SendMs_Click" Padding="16,10"/>
         </StackPanel>
       </Grid>
 
       <!-- Подсказка по аккаунту -->
-      <Border Classes="card" Padding="16">
+      <Border Classes="card" Padding="14,16">
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-          <Border x:Name="AccountBadge" Width="40" Height="40" CornerRadius="11" Background="{DynamicResource AccentBrush}">
-            <TextBlock x:Name="AccountBadgeText" Text="?" FontFamily="{StaticResource DisplayFont}" FontSize="20"
+          <Border x:Name="AccountBadge" Width="44" Height="44" CornerRadius="13" Background="{DynamicResource AccentBrush}">
+            <TextBlock x:Name="AccountBadgeText" Text="?" FontFamily="{StaticResource DisplayFont}" FontSize="21"
                        FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock x:Name="AccountTitleText" Text="Офлайн-профиль" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
-            <TextBlock x:Name="AccountHintText" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
+            <TextBlock x:Name="AccountHintText" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" MaxLines="2"
+                       TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
           </StackPanel>
         </Grid>
       </Border>
 
       <!-- Два слота скинов -->
-      <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
         <!-- Слот 1 -->
         <Border Grid.Column="0" Classes="card" Padding="16">
           <Grid ColumnDefinitions="170,*" ColumnSpacing="16">
-            <Border Grid.Column="0" Height="206" CornerRadius="12" Background="{StaticResource InputBrush}"
-                    BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" ClipToBounds="True">
+            <Border Grid.Column="0" Classes="preview" Height="206">
               <Grid>
-                <TextBlock x:Name="PreviewEmpty1" Text="Нет скина" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <Image x:Name="Preview1" Stretch="Uniform" Margin="16" RenderOptions.BitmapInterpolationMode="None"/>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                  <c:Icon Glyph="shirt" Width="26" Height="26" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="PreviewEmpty1" Text="Нет скина" Classes="caption" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <Image x:Name="Preview1" Stretch="Uniform" Margin="14" RenderOptions.BitmapInterpolationMode="None"/>
               </Grid>
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="Слот 1" Classes="overline"/>
-                <Border x:Name="SlotBadge1" Classes="pill" Padding="8,2" Background="{DynamicResource AccentSoftBrush}"
-                        BorderBrush="Transparent" IsVisible="False">
+                <TextBlock Text="СЛОТ 1" Classes="overline"/>
+                <Border x:Name="SlotBadge1" Classes="pill accent" IsVisible="False">
                   <TextBlock Text="АКТИВЕН" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                 </Border>
               </StackPanel>
-              <TextBlock x:Name="SlotName1" Text="Скин не выбран" FontSize="15.5" FontWeight="SemiBold"
+              <TextBlock x:Name="SlotName1" Text="Скин не выбран" FontSize="16" FontWeight="SemiBold"
                          Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-              <TextBlock x:Name="SlotCaption1" Classes="caption" TextWrapping="Wrap"/>
-              <CheckBox x:Name="Slim1" Content="Slim-модель (3 пикселя)" Click="Slim_Click" Tag="0" FontSize="12" Margin="0,4,0,0"/>
+              <TextBlock x:Name="SlotCaption1" Classes="caption" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+              <CheckBox x:Name="Slim1" Content="Slim-модель (руки 3 px)" Click="Slim_Click" Tag="0" FontSize="12" Margin="0,2,0,0"/>
               <StackPanel Spacing="7" Margin="0,4,0,0">
-                <Button x:Name="UploadSkin1" Classes="primary" Content="Загрузить PNG" HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center" Click="PickSkin_Click" Tag="0"/>
+                <Button x:Name="UploadSkin1" Classes="primary" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" Click="PickSkin_Click" Tag="0">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:Icon Glyph="upload" Width="15" Height="15" Foreground="#FFFFFF"/>
+                    <TextBlock Text="Загрузить PNG" VerticalAlignment="Center" Foreground="#FFFFFF"/>
+                  </StackPanel>
+                </Button>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="7">
-                  <Button x:Name="ActivateSkin1" Grid.Column="0" Classes="ghost" Content="Активировать" HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Center" Click="ActivateSlot_Click" Tag="0" Padding="8,8"/>
-                  <Button x:Name="DeleteSkin1" Grid.Column="1" Classes="danger" Content="Удалить" HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Center" Click="DeleteSlot_Click" Tag="0" Padding="8,8"/>
+                  <Button x:Name="ActivateSkin1" Grid.Column="0" Classes="ghost" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" Click="ActivateSlot_Click" Tag="0" Padding="8,8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Glyph="check" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+                      <TextBlock Text="Активировать" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="DeleteSkin1" Grid.Column="1" Classes="danger" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" Click="DeleteSlot_Click" Tag="0" Padding="8,8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Glyph="trash" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+                      <TextBlock Text="Удалить" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+                    </StackPanel>
+                  </Button>
                 </Grid>
               </StackPanel>
             </StackPanel>
@@ -71,33 +111,49 @@
         <!-- Слот 2 -->
         <Border Grid.Column="1" Classes="card" Padding="16">
           <Grid ColumnDefinitions="170,*" ColumnSpacing="16">
-            <Border Grid.Column="0" Height="206" CornerRadius="12" Background="{StaticResource InputBrush}"
-                    BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" ClipToBounds="True">
+            <Border Grid.Column="0" Classes="preview" Height="206">
               <Grid>
-                <TextBlock x:Name="PreviewEmpty2" Text="Нет скина" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <Image x:Name="Preview2" Stretch="Uniform" Margin="16" RenderOptions.BitmapInterpolationMode="None"/>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                  <c:Icon Glyph="shirt" Width="26" Height="26" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="PreviewEmpty2" Text="Нет скина" Classes="caption" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <Image x:Name="Preview2" Stretch="Uniform" Margin="14" RenderOptions.BitmapInterpolationMode="None"/>
               </Grid>
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="Слот 2" Classes="overline"/>
-                <Border x:Name="SlotBadge2" Classes="pill" Padding="8,2" Background="{DynamicResource AccentSoftBrush}"
-                        BorderBrush="Transparent" IsVisible="False">
+                <TextBlock Text="СЛОТ 2" Classes="overline"/>
+                <Border x:Name="SlotBadge2" Classes="pill accent" IsVisible="False">
                   <TextBlock Text="АКТИВЕН" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                 </Border>
               </StackPanel>
-              <TextBlock x:Name="SlotName2" Text="Скин не выбран" FontSize="15.5" FontWeight="SemiBold"
+              <TextBlock x:Name="SlotName2" Text="Скин не выбран" FontSize="16" FontWeight="SemiBold"
                          Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-              <TextBlock x:Name="SlotCaption2" Classes="caption" TextWrapping="Wrap"/>
-              <CheckBox x:Name="Slim2" Content="Slim-модель (3 пикселя)" Click="Slim_Click" Tag="1" FontSize="12" Margin="0,4,0,0"/>
+              <TextBlock x:Name="SlotCaption2" Classes="caption" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+              <CheckBox x:Name="Slim2" Content="Slim-модель (руки 3 px)" Click="Slim_Click" Tag="1" FontSize="12" Margin="0,2,0,0"/>
               <StackPanel Spacing="7" Margin="0,4,0,0">
-                <Button x:Name="UploadSkin2" Classes="primary" Content="Загрузить PNG" HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center" Click="PickSkin_Click" Tag="1"/>
+                <Button x:Name="UploadSkin2" Classes="primary" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" Click="PickSkin_Click" Tag="1">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:Icon Glyph="upload" Width="15" Height="15" Foreground="#FFFFFF"/>
+                    <TextBlock Text="Загрузить PNG" VerticalAlignment="Center" Foreground="#FFFFFF"/>
+                  </StackPanel>
+                </Button>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="7">
-                  <Button x:Name="ActivateSkin2" Grid.Column="0" Classes="ghost" Content="Активировать" HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Center" Click="ActivateSlot_Click" Tag="1" Padding="8,8"/>
-                  <Button x:Name="DeleteSkin2" Grid.Column="1" Classes="danger" Content="Удалить" HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Center" Click="DeleteSlot_Click" Tag="1" Padding="8,8"/>
+                  <Button x:Name="ActivateSkin2" Grid.Column="0" Classes="ghost" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" Click="ActivateSlot_Click" Tag="1" Padding="8,8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Glyph="check" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+                      <TextBlock Text="Активировать" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="DeleteSkin2" Grid.Column="1" Classes="danger" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" Click="DeleteSlot_Click" Tag="1" Padding="8,8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Glyph="trash" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+                      <TextBlock Text="Удалить" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+                    </StackPanel>
+                  </Button>
                 </Grid>
               </StackPanel>
             </StackPanel>
@@ -106,50 +162,81 @@
       </Grid>
 
       <!-- Загрузка по нику -->
-      <Border Classes="card" Padding="16">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <Border Classes="card" Padding="20,16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <StackPanel>
             <TextBlock Text="ЗАГРУЗИТЬ СКИН ПО НИКУ" Classes="overline"/>
             <TextBlock Text="Найдём скин лицензионного игрока (NameMC / Crafatar) и сохраним в свободный слот."
-                       Classes="caption" Margin="0,3,0,8"/>
+                       Classes="caption" Margin="0,3,0,8" TextTrimming="CharacterEllipsis" MaxLines="1"/>
             <TextBox x:Name="NickBox" Watermark="Ник игрока, например Notch" MaxLength="16"/>
           </StackPanel>
-          <Button Grid.Column="1" Classes="primary" Content="Скачать скин" Click="Download_Click" VerticalAlignment="Bottom" Padding="18,10"/>
+          <Button Grid.Column="1" Classes="primary" Click="Download_Click" VerticalAlignment="Bottom" Padding="18,10" Height="40">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Glyph="download" Width="15" Height="15" Foreground="#FFFFFF"/>
+              <TextBlock Text="Скачать скин" VerticalAlignment="Center" Foreground="#FFFFFF"/>
+            </StackPanel>
+          </Button>
         </Grid>
       </Border>
 
       <!-- Плащ -->
       <Border Classes="card" Padding="16">
         <Grid ColumnDefinitions="180,*" ColumnSpacing="18">
-          <Border Grid.Column="0" Height="116" CornerRadius="12" Background="{StaticResource InputBrush}"
-                  BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" ClipToBounds="True">
+          <Border Grid.Column="0" Classes="preview" Height="116">
             <Grid>
-              <TextBlock x:Name="CapeEmpty" Text="Нет плаща" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                <c:Icon Glyph="image" Width="22" Height="22" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="CapeEmpty" Text="Нет плаща" Classes="caption" HorizontalAlignment="Center"/>
+              </StackPanel>
               <Image x:Name="CapePreview" Stretch="Uniform" Margin="10" RenderOptions.BitmapInterpolationMode="None"/>
             </Grid>
           </Border>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
             <TextBlock Text="ЛОКАЛЬНЫЙ ПЛАЩ" Classes="overline"/>
-            <TextBlock x:Name="CapeNameText" Text="Плащ не выбран" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
-            <TextBlock x:Name="CapeHintText" Classes="secondary" FontSize="12.5" TextWrapping="Wrap"/>
+            <TextBlock x:Name="CapeNameText" Text="Плащ не выбран" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"
+                       TextTrimming="CharacterEllipsis" MaxLines="1"/>
+            <TextBlock x:Name="CapeHintText" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-              <Button Classes="primary" Content="Загрузить плащ PNG" Click="PickCape_Click" Padding="16,9"/>
-              <Button x:Name="DeleteCapeButton" Classes="danger" Content="Удалить" Click="DeleteCape_Click" Padding="12,9"/>
-              <Button Classes="ghost" Content="Плащи Ely.by" Click="OpenEly_Click" Padding="12,9"/>
+              <Button Classes="primary" Click="PickCape_Click" Padding="14,8">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:Icon Glyph="upload" Width="14" Height="14" Foreground="#FFFFFF"/>
+                  <TextBlock Text="Загрузить плащ PNG" VerticalAlignment="Center" Foreground="#FFFFFF"/>
+                </StackPanel>
+              </Button>
+              <Button x:Name="DeleteCapeButton" Classes="danger" Click="DeleteCape_Click" Padding="12,8">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Glyph="trash" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+                  <TextBlock Text="Удалить" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="ghost" Click="OpenEly_Click" Padding="12,8">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Glyph="external_link" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+                  <TextBlock Text="Плащи Ely.by" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+                </StackPanel>
+              </Button>
             </StackPanel>
           </StackPanel>
         </Grid>
       </Border>
 
-      <Border Classes="card" Padding="16">
-        <StackPanel Spacing="5">
-          <TextBlock Text="ЧТО ВАЖНО ЗНАТЬ" Classes="overline"/>
-          <TextBlock Classes="secondary" FontSize="12.5" TextWrapping="Wrap"
-                     Text="Лаунчер хранит скин и плащ локально и показывает их в интерфейсе. Ванильный Minecraft не подхватывает скин офлайн-игрока из лаунчера: чтобы скин видели другие игроки, используйте аккаунт Ely.by (загрузка на ely.by) или Microsoft (кнопка «Отправить скин в Microsoft»)."/>
-          <TextBlock Classes="secondary" FontSize="12.5" TextWrapping="Wrap"
-                     Text="Формат скина: PNG 64×64 (современный) или 64×32 (старый). Slim-модель — руки 3 пикселя; классическая — 4 пикселя."/>
-        </StackPanel>
-      </Border>
+      <!-- Короткие тезисы -->
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+        <Border Grid.Column="0" Classes="bullet">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <c:Icon Glyph="shield_check" Width="17" Height="17" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+            <TextBlock Grid.Column="1" Classes="secondary" FontSize="12" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                       Text="Скин видят другие игроки через Ely.by или кнопку отправки в Microsoft."/>
+          </Grid>
+        </Border>
+        <Border Grid.Column="1" Classes="bullet">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <c:Icon Glyph="info" Width="17" Height="17" Foreground="{StaticResource AmberBrush}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+            <TextBlock Grid.Column="1" Classes="secondary" FontSize="12" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                       Text="PNG 64×64 или 64×32. Slim — руки 3 px, классика — 4 px."/>
+          </Grid>
+        </Border>
+      </Grid>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

@@ -18,7 +18,7 @@ public sealed class Icon : Control
         TextElement.ForegroundProperty.AddOwner<Icon>();
 
     public static readonly StyledProperty<double> StrokeWidthProperty =
-        AvaloniaProperty.Register<Icon, double>(nameof(StrokeWidth), 1.75);
+        AvaloniaProperty.Register<Icon, double>(nameof(StrokeWidth), 2.0);
 
     private static readonly IBrush MsRed = new SolidColorBrush(Color.Parse("#F25022"));
     private static readonly IBrush MsGreen = new SolidColorBrush(Color.Parse("#7FBA00"));
@@ -85,9 +85,10 @@ public sealed class Icon : Control
         var dy = (h - 24 * scale) / 2;
         var brush = Foreground ?? Brushes.White;
         var pen = new Pen(brush, StrokeWidth, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        var fill = IconPackData.Filled.Contains(Glyph) ? brush : null;
         using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(dx, dy)))
         {
-            context.DrawGeometry(null, pen, geometry);
+            context.DrawGeometry(fill, pen, geometry);
         }
     }
 }
@@ -174,11 +175,50 @@ public static class IconData
 
     private static readonly Dictionary<string, Geometry> Cache = new(StringComparer.OrdinalIgnoreCase);
 
+    private static readonly Dictionary<string, string> Aliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["x"] = "close",
+        ["chevron-down"] = "chevron_down",
+        ["chevron-right"] = "chevron_right",
+        ["chevron-left"] = "chevron_left",
+        ["chevron-up"] = "chevron_up",
+        ["chevrons-up-down"] = "arrow_up_down",
+        ["alert-triangle"] = "warning",
+        ["circle-check"] = "check_circle",
+        ["circle-alert"] = "error",
+        ["external-link"] = "external_link",
+        ["log-in"] = "log_in",
+        ["log-out"] = "log_out",
+        ["eye-off"] = "eye_off",
+        ["shield-check"] = "shield_check",
+        ["shield-alert"] = "shield_alert",
+        ["shield-off"] = "shield_off",
+        ["file-text"] = "file_text",
+        ["file-code"] = "file_code",
+        ["file-archive"] = "file_archive",
+        ["hard-drive"] = "hard_drive",
+        ["circle-user"] = "user",
+        ["circle-help"] = "help",
+        ["arrow-right"] = "arrow_right",
+        ["arrow-left"] = "arrow_left",
+        ["rotate-ccw"] = "rotate_left",
+        ["square"] = "window",
+        ["alert"] = "warning",
+        ["check-circle"] = "check_circle",
+        ["x-circle"] = "close_circle",
+        ["loader"] = "refresh"
+    };
+
     public static Geometry? Get(string? name)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
         if (Cache.TryGetValue(name, out var cached)) return cached;
-        if (!Paths.TryGetValue(name, out var data) || string.IsNullOrWhiteSpace(data)) return null;
+        if (Aliases.TryGetValue(name, out var alias)) name = alias;
+        string? data = null;
+        if (!IconPackData.Paths.TryGetValue(name, out data) || string.IsNullOrWhiteSpace(data))
+        {
+            if (!Paths.TryGetValue(name, out data) || string.IsNullOrWhiteSpace(data)) return null;
+        }
         try
         {
             var geometry = Geometry.Parse(data);

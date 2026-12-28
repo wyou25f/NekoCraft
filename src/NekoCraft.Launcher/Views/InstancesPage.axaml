@@ -2,35 +2,75 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:NekoCraft.Launcher.Controls"
              x:Class="NekoCraft.Launcher.Views.InstancesPage">
-  <Grid RowDefinitions="Auto,*" Margin="28,22,24,0">
-    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,4,16">
-      <StackPanel>
+  <UserControl.Styles>
+    <Style Selector="Button.del">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+    </Style>
+    <Style Selector="Button.del:pointerover">
+      <Setter Property="Background" Value="{StaticResource DangerSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="#5B2A2E"/>
+      <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+    </Style>
+    <Style Selector="Border.metachip">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*" Margin="32,24,32,0">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,0,4,20">
+      <StackPanel VerticalAlignment="Center">
         <TextBlock Text="СБОРКИ" Classes="overline"/>
         <TextBlock Text="Ваши миры и версии" Classes="h1" FontSize="30" Margin="0,2,0,2"/>
-        <TextBlock Text="Каждая сборка — отдельная папка с модами, ресурспаками и сохранениями."
-                   Classes="secondary" FontSize="13"/>
+        <TextBlock Text="Отдельная папка, моды и сохранения для каждой версии."
+                   Classes="secondary" FontSize="13" TextTrimming="CharacterEllipsis" MaxLines="1"/>
       </StackPanel>
-      <Button Grid.Column="1" Classes="primary" VerticalAlignment="Center" Padding="20,12" Click="Create_Click">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <c:Icon Glyph="plus" Width="16" Height="16" Foreground="#FFFFFF"/>
-          <TextBlock Text="Новая сборка" VerticalAlignment="Center" Foreground="#FFFFFF"/>
-        </StackPanel>
-      </Button>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+        <Border Classes="panel" Padding="10,0" Height="42" CornerRadius="10" Width="260">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <c:Icon Glyph="search" Width="15" Height="15" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="1" x:Name="SearchBox" Background="Transparent" BorderThickness="0" Padding="0"
+                     MinHeight="40" VerticalAlignment="Center" Watermark="Поиск по сборкам"
+                     TextChanged="Search_TextChanged"/>
+          </Grid>
+        </Border>
+        <Button Classes="primary" VerticalAlignment="Center" Padding="20,0" Height="42" Click="Create_Click">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:Icon Glyph="plus" Width="16" Height="16" Foreground="#FFFFFF"/>
+            <TextBlock Text="Новая сборка" VerticalAlignment="Center" Foreground="#FFFFFF"/>
+          </StackPanel>
+        </Button>
+      </StackPanel>
     </Grid>
 
     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <StackPanel Margin="0,0,4,24" Spacing="12">
-        <Border x:Name="EmptyCard" Classes="card" Padding="28" IsVisible="False">
-          <StackPanel Spacing="8" HorizontalAlignment="Center">
+        <Border x:Name="EmptyCard" Classes="card" Padding="32" IsVisible="False">
+          <StackPanel Spacing="10" HorizontalAlignment="Center">
+            <Border Width="56" Height="56" CornerRadius="16" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Center">
+              <c:Icon Glyph="layers" Width="26" Height="26" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
             <TextBlock Text="Сборок пока нет" Classes="h2" HorizontalAlignment="Center"/>
-            <TextBlock Text="Создайте сборку Vanilla, Fabric, Forge или NeoForge — лаунчер подготовит всё при первом запуске."
-                       Classes="secondary" TextWrapping="Wrap" MaxWidth="480" TextAlignment="Center"/>
-            <Button Classes="primary" HorizontalAlignment="Center" Margin="0,8,0,0" Click="Create_Click">
+            <TextBlock Text="Создайте Vanilla, Fabric, Forge или NeoForge — всё нужное скачается при первом запуске."
+                       Classes="secondary" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center" FontSize="13"/>
+            <Button Classes="primary" HorizontalAlignment="Center" Margin="0,6,0,0" Click="Create_Click" Padding="20,10">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <c:Icon Glyph="plus" Width="16" Height="16" Foreground="#FFFFFF"/>
                 <TextBlock Text="Создать сборку" VerticalAlignment="Center" Foreground="#FFFFFF"/>
               </StackPanel>
             </Button>
+          </StackPanel>
+        </Border>
+
+        <Border x:Name="NoResultsCard" Classes="card" Padding="32" IsVisible="False">
+          <StackPanel Spacing="8" HorizontalAlignment="Center">
+            <Border Width="52" Height="52" CornerRadius="14" Background="{StaticResource InputBrush}" HorizontalAlignment="Center">
+              <c:Icon Glyph="search" Width="24" Height="24" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Text="Ничего не нашлось" Classes="h2" HorizontalAlignment="Center"/>
+            <TextBlock Text="Попробуйте изменить запрос — поиск идёт по названию, версии и загрузчику."
+                       Classes="secondary" TextWrapping="Wrap" MaxWidth="400" TextAlignment="Center" FontSize="13"/>
           </StackPanel>
         </Border>
 
@@ -40,52 +80,85 @@
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Border Classes="card" Padding="16">
+              <Border Classes="card hoverable" Padding="16">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-                  <Border Width="66" Height="66" CornerRadius="16" Background="{DynamicResource AccentSoftBrush}"
-                          BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" VerticalAlignment="Top">
-                    <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource DisplayFont}" FontSize="27"
-                               FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <Border Width="68" Height="68" CornerRadius="18" Background="{DynamicResource AccentSoftBrush}"
+                          BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" VerticalAlignment="Center">
+                    <Grid>
+                      <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource DisplayFont}" FontSize="28"
+                                 FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource BgBrush}"
+                              BorderBrush="{DynamicResource AccentDeepBrush}" BorderThickness="1"
+                              HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4">
+                        <c:Icon Glyph="play" Width="10" Height="10" Foreground="{DynamicResource AccentBrush}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Border>
+                    </Grid>
                   </Border>
 
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                       <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold"
                                  Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"
-                                 TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="360"/>
-                      <Border Classes="pill" Padding="9,2">
-                        <TextBlock Text="{Binding LoaderText}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}"/>
-                      </Border>
-                      <Border Classes="pill" Padding="9,2">
-                        <TextBlock Text="{Binding MinecraftVersion}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}"/>
-                      </Border>
-                    </StackPanel>
-                    <TextBlock Text="{Binding Note}" Classes="secondary" FontSize="12.5" Margin="0,5,0,0"
-                               TextTrimming="CharacterEllipsis" IsVisible="{Binding HasNote}"/>
-                    <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,9,0,0">
-                      <TextBlock Text="{Binding ModsCount, StringFormat='Моды: {0}'}" Classes="caption"/>
-                      <TextBlock Text="{Binding ResourcePacksCount, StringFormat='Ресурспаки: {0}'}" Classes="caption"/>
-                      <TextBlock Text="{Binding WorldsCount, StringFormat='Миры: {0}'}" Classes="caption"/>
-                      <TextBlock Text="{Binding DiskText, StringFormat='Размер: {0}'}" Classes="caption"/>
-                      <TextBlock Text="{Binding LastPlayedText}" Classes="caption"/>
+                                 TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Border Classes="pill accent">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <c:Icon Glyph="layers" Width="11" Height="11" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock Text="{Binding LoaderText}" FontSize="10.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"/>
+                          </StackPanel>
+                        </Border>
+                        <Border Classes="pill">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <c:Icon Glyph="world" Width="11" Height="11" Foreground="{StaticResource TextMutedBrush}"/>
+                            <TextBlock Text="{Binding MinecraftVersion}" FontSize="10.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding Note}" Classes="secondary" FontSize="12.5"
+                               TextTrimming="CharacterEllipsis" MaxLines="1" IsVisible="{Binding HasNote}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,3,0,0">
+                      <StackPanel Orientation="Horizontal" Spacing="5" ToolTip.Tip="Моды">
+                        <c:Icon Glyph="mods" Width="13" Height="13" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ModsCount}" Classes="caption" VerticalAlignment="Center"/>
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="5" ToolTip.Tip="Ресурспаки">
+                        <c:Icon Glyph="resourcepack" Width="13" Height="13" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ResourcePacksCount}" Classes="caption" VerticalAlignment="Center"/>
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="5" ToolTip.Tip="Миры">
+                        <c:Icon Glyph="world" Width="13" Height="13" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding WorldsCount}" Classes="caption" VerticalAlignment="Center"/>
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="5" ToolTip.Tip="Размер на диске">
+                        <c:Icon Glyph="hard_drive" Width="13" Height="13" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding DiskText}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="5" ToolTip.Tip="Последний запуск">
+                        <c:Icon Glyph="clock" Width="13" Height="13" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding LastPlayedText}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                      </StackPanel>
                     </StackPanel>
                   </StackPanel>
 
-                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <Button Classes="iconbtn" Click="Folder_Click" ToolTip.Tip="Открыть папку сборки">
                       <c:Icon Glyph="folder" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
                     </Button>
                     <Button Classes="iconbtn" Click="Settings_Click" ToolTip.Tip="Настроить сборку">
-                      <c:Icon Glyph="settings" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+                      <c:Icon Glyph="sliders" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
                     </Button>
                     <Button Classes="primary" Click="Play_Click" Padding="16,0" Height="36">
                       <StackPanel Orientation="Horizontal" Spacing="7">
-                        <c:Icon Glyph="play" Width="14" Height="14" Foreground="#FFFFFF"/>
+                        <c:Icon Glyph="play" Width="13" Height="13" Foreground="#FFFFFF"/>
                         <TextBlock Text="Играть" VerticalAlignment="Center" Foreground="#FFFFFF"/>
                       </StackPanel>
                     </Button>
-                    <Button Classes="iconbtn" Click="Delete_Click" ToolTip.Tip="Удалить сборку">
+                    <Button Classes="iconbtn del" Click="Delete_Click" ToolTip.Tip="Удалить сборку">
                       <c:Icon Glyph="trash" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
                     </Button>
                   </StackPanel>
