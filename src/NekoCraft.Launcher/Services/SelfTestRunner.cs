@@ -24,8 +24,11 @@ public static class SelfTestRunner
         window.Hide();
 
         var warned = 0;
+        var filter = Environment.GetEnvironmentVariable("NEKOCRAFT_SELFTEST_FILTER")?.Trim();
         async Task Check(string name, Func<Task<string>> body)
         {
+            if (!string.IsNullOrEmpty(filter) && !name.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                return;
             var started = DateTime.UtcNow;
             try
             {

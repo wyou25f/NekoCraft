@@ -19,15 +19,21 @@ public sealed class NewsService
     public async Task<IReadOnlyList<NewsItem>> GetNewsAsync(bool force = false, CancellationToken ct = default)
     {
         var cacheInfo = new FileInfo(_paths.NewsCacheFile);
-        var hasFreshCache = cacheInfo.Exists && DateTime.UtcNow - cacheInfo.LastWriteTimeUtc < TimeSpan.FromHours(1);
+        var cacheAge = cacheInfo.Exists ? DateTime.UtcNow - cacheInfo.LastWriteTimeUtc : TimeSpan.MaxValue;
 
-        if (!force && hasFreshCache)
+        if (!force && cacheInfo.Exists)
         {
             try
             {
                 var cached = JsonSerializer.Deserialize<List<NewsItem>>(
                     await File.ReadAllTextAsync(_paths.NewsCacheFile, ct), JsonFile.Options);
-                if (cached is { Count: > 0 }) return cached;
+                if (cached is { Count: > 0 })
+                {
+                    // Старый кэш без обложек перезапрашиваем быстрее, чтобы картинки появились.
+                    var hasAnyImage = cached.Any(n => !string.IsNullOrWhiteSpace(n.ImageUrl));
+                    var ttl = hasAnyImage ? TimeSpan.FromHours(1) : TimeSpan.FromMinutes(5);
+                    if (cacheAge < ttl) return cached;
+                }
             }
             catch { /* пересоберём заново */ }
         }
@@ -113,6 +119,8 @@ public sealed class NewsService
                     image = GetString(newsImage, "url");
                 if (string.IsNullOrWhiteSpace(image) && entry.TryGetProperty("playPageImage", out var playImage))
                     image = GetString(playImage, "url");
+                if (string.IsNullOrWhiteSpace(image) && entry.TryGetProperty("image", out var simpleImage))
+                    image = GetString(simpleImage, "url");
                 if (!string.IsNullOrWhiteSpace(image) && image.StartsWith('/')) image = ImageRoot + image;
 
                 var date = DateTime.Today;
@@ -167,7 +175,17 @@ public sealed class NewsService
                     ?.Attribute("url")?.Value;
                 image ??= item.Elements().FirstOrDefault(e => e.Name.LocalName == "content" || e.Name.LocalName == "thumbnail")
                     ?.Attribute("url")?.Value;
+                if (string.IsNullOrWhiteSpace(image))
+                {
+                    // media:group/media:content или media:thumbnail внутри вложенных элементов.
+                    image = item.Descendants()
+                        .Where(e => e.Name.LocalName is "content" or "thumbnail")
+                        .Select(e => (string?)e.Attribute("url"))
+                        .FirstOrDefault(u => !string.IsNullOrWhiteSpace(u) &&
+                                             (u.StartsWith("http", StringComparison.OrdinalIgnoreCase) || u.StartsWith("//", StringComparison.Ordinal)));
+                }
                 image ??= ExtractFirstImage(descriptionRaw);
+                if (!string.IsNullOrWhiteSpace(image) && image.StartsWith("//", StringComparison.Ordinal)) image = "https:" + image;
 
                 var date = DateTime.Today;
                 var pubDate = item.Element("pubDate")?.Value;

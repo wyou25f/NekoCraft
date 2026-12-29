@@ -59,6 +59,7 @@ public partial class CreateInstanceDialog : ModalDialog
     private bool _creating;
     private bool _ready;
     private bool _initialized;
+    private bool _syncingVersionSelection;
     private int _versionRequestId;
     private int _loaderRequestId;
     private int _loaderVersionsRequestId;
@@ -254,9 +255,22 @@ public partial class CreateInstanceDialog : ModalDialog
         if (_allVersions.Count > 0)
             VersionCountText.Text = count == _allVersions.Count ? $"{count} версий" : $"показано {count} из {_allVersions.Count}";
 
-        VersionList.SelectedItem = _selectedVersion is null
-            ? null
-            : _versionItems.FirstOrDefault(r => string.Equals(r.Id, _selectedVersion.Id, StringComparison.OrdinalIgnoreCase));
+        SyncVersionListSelection();
+    }
+
+    private void SyncVersionListSelection()
+    {
+        _syncingVersionSelection = true;
+        try
+        {
+            VersionList.SelectedItem = _selectedVersion is null
+                ? null
+                : _versionItems.FirstOrDefault(r => string.Equals(r.Id, _selectedVersion.Id, StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            _syncingVersionSelection = false;
+        }
     }
 
     private void SelectVersion(VersionRow row)
@@ -271,8 +285,7 @@ public partial class CreateInstanceDialog : ModalDialog
         VersionBadgeIcon.Foreground = row.Brush;
         VersionStatusText.Text = $"{row.Channel} · {row.DateText}";
 
-        if (VersionList.SelectedItem is not VersionRow selected || !string.Equals(selected.Id, row.Id, StringComparison.OrdinalIgnoreCase))
-            VersionList.SelectedItem = _versionItems.FirstOrDefault(r => string.Equals(r.Id, row.Id, StringComparison.OrdinalIgnoreCase));
+        SyncVersionListSelection();
 
         UpdateSummary();
 
@@ -361,7 +374,7 @@ public partial class CreateInstanceDialog : ModalDialog
 
     private void VersionList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (!_initialized) return;
+        if (!_initialized || _syncingVersionSelection) return;
         if (VersionList.SelectedItem is not VersionRow row) return;
         var same = _selectedVersion is not null &&
                    string.Equals(_selectedVersion.Id, row.Id, StringComparison.OrdinalIgnoreCase);

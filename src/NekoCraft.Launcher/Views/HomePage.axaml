@@ -182,14 +182,17 @@
               </Border.Background>
               <Grid RowDefinitions="*,Auto" Margin="14">
                 <Grid Grid.Row="0">
-                  <Border Width="124" Height="124" CornerRadius="28" Background="#22FFFFFF" BorderBrush="#3AFFFFFF"
-                          BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock x:Name="HeroInitial" Text="В" FontFamily="{StaticResource DisplayFont}" FontSize="72"
-                               FontWeight="Bold" Foreground="#E6FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <Border Width="128" Height="128" CornerRadius="30" Background="#1FFFFFFF" BorderBrush="#3AFFFFFF"
+                          BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          BoxShadow="0 10 28 0 #33000000">
+                    <c:InstanceCover x:Name="HeroCover" Width="126" Height="126" CornerRadius="29" Initials="В"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Border>
-                  <TextBlock Text="NEKO CRAFT" FontFamily="{StaticResource DisplayFont}" FontSize="10" FontWeight="Bold"
-                             LetterSpacing="1.8" Foreground="#8CFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Top"
-                             Margin="0,4,0,0"/>
+                  <Border Classes="pill" Background="#33000000" BorderBrush="#2EFFFFFF" BorderThickness="1"
+                          Padding="9,3" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,2,0,0">
+                    <TextBlock Text="NEKO CRAFT" FontFamily="{StaticResource DisplayFont}" FontSize="9.5" FontWeight="Bold"
+                               LetterSpacing="1.8" Foreground="#CFFFFFFF"/>
+                  </Border>
                 </Grid>
                 <Border Grid.Row="1" CornerRadius="12" Background="#26000000" BorderBrush="#2EFFFFFF" BorderThickness="1"
                         Padding="10,8">
@@ -234,40 +237,73 @@
 
           <TextBlock x:Name="NewsStatus" Text="Загружаем новости…" Classes="caption" Margin="0,-6,0,0"/>
 
-          <ItemsControl x:Name="NewsList">
+          <!-- Скелетон, пока грузятся новости -->
+          <ItemsControl x:Name="NewsSkeleton" IsVisible="True">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border Classes="card hoverable" Padding="12" Cursor="Hand" PointerPressed="NewsCard_PointerPressed" Tag="{Binding Url}">
+                <Border Classes="card" Padding="12">
                   <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-                    <Border Width="124" Height="78" CornerRadius="12" ClipToBounds="True" Background="#25303A"
-                            IsVisible="{Binding HasImage}">
-                      <Image Source="{Binding Image}" Stretch="UniformToFill"/>
-                    </Border>
-                    <Border Width="124" Height="78" CornerRadius="12" Background="{DynamicResource AccentSoftBrush}"
-                            BorderBrush="{DynamicResource AccentDeepBrush}" BorderThickness="1"
-                            IsVisible="{Binding !HasImage}">
+                    <Border Width="150" Height="92" CornerRadius="12" Background="{StaticResource InputBrush}" Opacity="0.75"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="9">
+                      <Border Height="10" Width="92" CornerRadius="5" Background="{StaticResource InputBrush}"/>
+                      <Border Height="15" Width="300" HorizontalAlignment="Left" CornerRadius="5" Background="{StaticResource InputBrush}"/>
+                      <Border Height="11" Width="240" HorizontalAlignment="Left" CornerRadius="5" Background="{StaticResource InputBrush}" Opacity="0.7"/>
+                      <Border Height="11" Width="180" HorizontalAlignment="Left" CornerRadius="5" Background="{StaticResource InputBrush}" Opacity="0.45"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <ItemsControl x:Name="NewsList" IsVisible="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Classes="card hoverable" Padding="12" Cursor="Hand" PointerPressed="NewsCard_PointerPressed" Tag="{Binding Url}"
+                        ToolTip.Tip="{Binding Title}">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <!-- Обложка новости: плавно проявляется после загрузки -->
+                    <Border Width="150" Height="92" CornerRadius="12" ClipToBounds="True" Background="#25303A"
+                            BorderBrush="{StaticResource StrokeSoftBrush}" BorderThickness="1">
                       <Grid>
-                        <TextBlock Text="{Binding FallbackGlyph}" FontFamily="{StaticResource DisplayFont}" FontSize="34"
-                                   FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.9"/>
+                        <Border Background="{DynamicResource AccentSoftBrush}" IsVisible="{Binding !HasImage}">
+                          <Grid>
+                            <Border Background="{StaticResource InputBrush}" Opacity="0.6" IsVisible="{Binding IsLoading}"/>
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4" Opacity="0.9">
+                              <c:Icon Glyph="news" Width="22" Height="22" Foreground="{DynamicResource AccentBrush}"
+                                      HorizontalAlignment="Center"/>
+                              <TextBlock Text="{Binding FallbackGlyph}" FontFamily="{StaticResource DisplayFont}" FontSize="10"
+                                         FontWeight="Bold" LetterSpacing="1.4" Foreground="{DynamicResource AccentBrush}"
+                                         HorizontalAlignment="Center" Opacity="0.8"/>
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                        <Image Source="{Binding Image}" Stretch="UniformToFill" IsVisible="{Binding HasImage}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                       </Grid>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                      <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
                         <Border Classes="pill accent" Padding="8,2">
                           <TextBlock Text="{Binding TagText}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                         </Border>
-                        <TextBlock Text="{Binding DateText}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                        <TextBlock Text="{Binding Source}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="130"/>
-                      </StackPanel>
-                      <TextBlock Text="{Binding Title}" Classes="h2" FontSize="15.5" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                        <TextBlock Grid.Column="1" Text="{Binding DateText}" Classes="caption" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Source}" Classes="caption" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" MaxLines="1" HorizontalAlignment="Right"/>
+                      </Grid>
+                      <TextBlock Text="{Binding Title}" Classes="h2" FontSize="15.5" TextWrapping="Wrap" MaxLines="2"
+                                 TextTrimming="CharacterEllipsis" LineHeight="19"/>
                       <TextBlock Text="{Binding Summary}" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" MaxLines="2"
-                                 TextTrimming="CharacterEllipsis"/>
+                                 TextTrimming="CharacterEllipsis" LineHeight="17"/>
                     </StackPanel>
-                    <Border Grid.Column="2" Width="28" Height="28" CornerRadius="9" Background="{StaticResource InputBrush}"
+                    <Border Grid.Column="2" Width="30" Height="30" CornerRadius="10" Background="{StaticResource InputBrush}"
                             BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" VerticalAlignment="Center">
                       <c:Icon Glyph="arrow_right" Width="14" Height="14" Foreground="{StaticResource TextMutedBrush}"
                               HorizontalAlignment="Center" VerticalAlignment="Center"/>

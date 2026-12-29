@@ -9,6 +9,27 @@ using NekoCraft.Launcher.Services;
 
 namespace NekoCraft.Launcher.Views;
 
+/// <summary>Строка списка аккаунтов: круглый аватар, статус сессии и быстрые действия.</summary>
+public sealed class AccountCardVm
+{
+    public Account Account { get; init; } = null!;
+    public string Name { get; init; } = string.Empty;
+    public string Initial { get; init; } = "?";
+    public string KindBadge { get; init; } = string.Empty;
+    public string UuidShortText { get; init; } = string.Empty;
+    public string StatusText { get; init; } = string.Empty;
+    public string LastUsedText { get; init; } = string.Empty;
+    public bool IsActive { get; init; }
+    public bool IsOffline { get; init; }
+    public bool CanActivate { get; init; }
+    public bool HasLastUsed { get; init; }
+    public IBrush AvatarBrush { get; init; } = Brushes.Gray;
+    public IBrush StatusBrush { get; init; } = Brushes.Gray;
+    public IBrush StatusForeground { get; init; } = Brushes.White;
+    public IBrush StatusPillBackground { get; init; } = Brushes.Transparent;
+    public IBrush StatusPillBorder { get; init; } = Brushes.Transparent;
+}
+
 public sealed class CapeVm
 {
     public string Name { get; init; } = string.Empty;
@@ -52,8 +73,13 @@ public partial class AccountsPage : UserControl, IPage
             ActiveInitial.Text = active?.Initial ?? "?";
             ActiveNameText.Text = active?.Name ?? "Офлайн-профиль";
             ActiveKindText.Text = active?.KindBadge ?? "Активный аккаунт не выбран";
-            ActiveAvatar.Background = active?.AvatarBrush ?? accent;
-            ActiveBadgeText.Text = active?.Kind is AccountKind.Microsoft or AccountKind.ElyBy ? "ОНЛАЙН" : "ЛОКАЛЬНЫЙ";
+            ActiveAvatar.Background = active is null ? accent : KindBrush(active.Kind);
+            ActiveDot.Fill = active is null ? accent : StatusColor(active).Brush;
+            ActiveBadgeText.Text = active is null
+                ? "НЕ ВЫБРАН"
+                : active.Kind is AccountKind.Microsoft or AccountKind.ElyBy ? "ОНЛАЙН" : "ЛОКАЛЬНЫЙ";
+            ActiveStatusText.Text = active is null ? "выберите аккаунт из списка ниже" : StatusColor(active).Label;
+            ActivePlayButton.IsEnabled = active is not null;
 
             var clientId = _services.Accounts.MicrosoftClientId;
             MsStatusText.Text = string.IsNullOrWhiteSpace(clientId)
@@ -61,8 +87,8 @@ public partial class AccountsPage : UserControl, IPage
                 : $"Client ID: {clientId[..Math.Min(8, clientId.Length)]}… · пароль вводится только на сайте Microsoft";
 
             var accounts = _services.Accounts.Accounts.ToList();
-            AccountsList.ItemsSource = null;
-            AccountsList.ItemsSource = accounts;
+            var cards = accounts.Select(BuildCard).ToList();
+            AccountsList.ItemsSource = cards;
             AccountsCountText.Text = accounts.Count == 0 ? string.Empty : $"{accounts.Count} шт.";
             EmptyAccountsText.IsVisible = accounts.Count == 0;
 
@@ -72,6 +98,79 @@ public partial class AccountsPage : UserControl, IPage
         {
             _refreshing = false;
         }
+    }
+
+    private static AccountCardVm BuildCard(Account account)
+    {
+        var status = StatusColor(account);
+        string uuid = account.ShortUuid;
+        var uuidText = uuid.Length == 0 ? "UUID не задан" : $"UUID {uuid}…";
+        var lastUsed = string.Empty;
+        var hasLastUsed = false;
+        if (account.LastUsedUtc is { } used)
+        {
+            var local = used.ToLocalTime();
+            lastUsed = local.Date == DateTime.Today
+                ? $"заходил сегодня в {local:HH:mm}"
+                : $"заходил {local:d MMM yyyy}";
+            hasLastUsed = true;
+        }
+        return new AccountCardVm
+        {
+            Account = account,
+            Name = account.Name,
+            Initial = account.Initial,
+            KindBadge = account.KindBadge,
+            UuidShortText = uuidText,
+            StatusText = status.Label,
+            LastUsedText = lastUsed,
+            HasLastUsed = hasLastUsed,
+            IsActive = account.IsActive,
+            IsOffline = account.IsOffline,
+            CanActivate = account.CanActivate,
+            AvatarBrush = KindBrush(account.Kind),
+            StatusBrush = status.Brush,
+            StatusForeground = status.Foreground,
+            StatusPillBackground = status.Background,
+            StatusPillBorder = status.Border
+        };
+    }
+
+    private static (string Label, IBrush Brush, IBrush Foreground, IBrush Background, IBrush Border) StatusColor(Account account)
+    {
+        if (account.IsOffline)
+            return ("ЛОКАЛЬНЫЙ", Solid("#9BA6B2"), Solid("#C3CCD6"), Solid("#1E242C"), Solid("#2D353F"));
+        if (account.ExpiresUtc is { } expires && expires <= DateTime.UtcNow)
+            return ("СЕССИЯ ИСТЕКЛА", Solid("#E8B04A"), Solid("#F3C46B"), Solid("#33291A"), Solid("#5A4520"));
+        return ("В СЕТИ", Solid("#4BD08B"), Solid("#7BE3A8"), Solid("#14352A"), Solid("#1F5A43"));
+    }
+
+    private static IBrush KindBrush(AccountKind kind)
+    {
+        var (from, to) = kind switch
+        {
+            AccountKind.Microsoft => ("#4B8FD8", "#1F4C7A"),
+            AccountKind.ElyBy => ("#19B583", "#0B5A42"),
+            _ => ("#6B7686", "#2E3642")
+        };
+        return new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.Parse(from), 0),
+                new GradientStop(Color.Parse(to), 1)
+            }
+        };
+    }
+
+    private static IBrush Solid(string hex) => new SolidColorBrush(Color.Parse(hex));
+
+    private void HeroPlay_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_services.Accounts.Active is null) return;
+        _ = _services.Launcher.PlaySelectedAsync();
     }
 
     private async Task ReloadCapesAsync()
@@ -146,7 +245,8 @@ public partial class AccountsPage : UserControl, IPage
 
     private async void Activate_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Button { DataContext: Account account }) return;
+        if (sender is not Button { DataContext: AccountCardVm vm }) return;
+        var account = vm.Account;
         try
         {
             await _services.Accounts.SetActiveAsync(account);
@@ -161,7 +261,8 @@ public partial class AccountsPage : UserControl, IPage
 
     private async void Rename_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Button { DataContext: Account account } || TopLevel.GetTopLevel(this) is not Window owner) return;
+        if (sender is not Button { DataContext: AccountCardVm vm } || TopLevel.GetTopLevel(this) is not Window owner) return;
+        var account = vm.Account;
         var nick = await InputDialog.ShowAsync(owner, new InputDialogOptions(
             "Переименовать офлайн-аккаунт",
             $"Новый ник для «{account.Name}». UUID пересчитается вместе с ником.",
@@ -192,7 +293,8 @@ public partial class AccountsPage : UserControl, IPage
 
     private async void Delete_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Button { DataContext: Account account }) return;
+        if (sender is not Button { DataContext: AccountCardVm vm }) return;
+        var account = vm.Account;
         var extra = account.Kind is AccountKind.Microsoft or AccountKind.ElyBy ? " Токены входа будут удалены с компьютера." : string.Empty;
         var ok = await _services.Ui.ConfirmAsync("Удалить аккаунт?", $"Аккаунт «{account.Name}» ({account.KindText}) исчезнет из лаунчера.{extra}", "Удалить");
         if (!ok) return;

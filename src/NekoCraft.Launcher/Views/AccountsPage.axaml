@@ -2,6 +2,63 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:NekoCraft.Launcher.Controls"
              x:Class="NekoCraft.Launcher.Views.AccountsPage">
+  <UserControl.Styles>
+    <Style Selector="Border.accountcard">
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.16"/>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.16"/>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.accountcard:pointerover">
+      <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
+      <Setter Property="BorderBrush" Value="#3D4553"/>
+    </Style>
+    <Style Selector="Border.accountcard.active">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Border.accountcard.active:pointerover">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
+    </Style>
+    <Style Selector="Border.avatarring">
+      <Setter Property="CornerRadius" Value="99"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+    </Style>
+    <Style Selector="Button.acc-icon">
+      <Setter Property="Width" Value="36"/>
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+    </Style>
+    <Style Selector="Button.acc-icon:pointerover">
+      <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+    <Style Selector="Button.acc-icon.danger:hover">
+      <Setter Property="Background" Value="{StaticResource DangerSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="#5B2A2E"/>
+      <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+    </Style>
+    <Style Selector="Border.heroavatar">
+      <Setter Property="CornerRadius" Value="99"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="BorderBrush" Value="#40FFFFFF"/>
+    </Style>
+  </UserControl.Styles>
+
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="28,22,28,28" Spacing="18">
       <!-- Заголовок -->
@@ -13,27 +70,47 @@
       </StackPanel>
 
       <!-- Активный аккаунт -->
-      <Border Classes="card" Padding="16">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-          <Border x:Name="ActiveAvatar" Width="52" Height="52" CornerRadius="14" Background="{DynamicResource AccentBrush}">
-            <TextBlock x:Name="ActiveInitial" Text="?" FontFamily="{StaticResource DisplayFont}" FontSize="26"
-                       FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
+      <Border Classes="card" Padding="18" BorderBrush="{DynamicResource AccentDeepBrush}" BorderThickness="1"
+              BoxShadow="0 10 26 0 #1A000000">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+          <Grid Width="60" Height="60">
+            <Border x:Name="ActiveAvatar" Classes="avatarring" Width="60" Height="60" Background="{DynamicResource AccentBrush}">
+              <TextBlock x:Name="ActiveInitial" Text="?" FontFamily="{StaticResource DisplayFont}" FontSize="28"
+                         FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <Border x:Name="ActiveDotBorder" Width="16" Height="16" CornerRadius="99" Background="{StaticResource InputBrush}"
+                    BorderBrush="{StaticResource CardBrush}" BorderThickness="3" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+              <Ellipse x:Name="ActiveDot" Width="7" Height="7" Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </Grid>
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Text="АКТИВНЫЙ АККАУНТ" FontSize="9.5" FontWeight="Bold" LetterSpacing="1.3"
                        Foreground="{StaticResource TextMutedBrush}"/>
-            <TextBlock x:Name="ActiveNameText" Text="Гость" FontSize="18" FontWeight="SemiBold"
+            <TextBlock x:Name="ActiveNameText" Text="Гость" FontSize="19" FontWeight="SemiBold"
                        Foreground="{StaticResource TextBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" MaxLines="1"/>
-            <TextBlock x:Name="ActiveKindText" Classes="secondary" FontSize="12.5"/>
-          </StackPanel>
-          <Border x:Name="ActiveBadge" Grid.Column="2" Classes="pill" Padding="12,5"
-                  Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" VerticalAlignment="Center">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-              <TextBlock x:Name="ActiveBadgeText" Text="АКТИВЕН" FontSize="10.5" FontWeight="Bold"
-                         Foreground="{DynamicResource AccentBrush}"/>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,3,0,0">
+              <TextBlock x:Name="ActiveKindText" Classes="secondary" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+              <TextBlock Text="·" Classes="caption" VerticalAlignment="Center"/>
+              <TextBlock x:Name="ActiveStatusText" Classes="caption" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"/>
             </StackPanel>
-          </Border>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button x:Name="ActivePlayButton" Classes="primary" Height="38" Padding="14,0" CornerRadius="10"
+                    Click="HeroPlay_Click" ToolTip.Tip="Запустить Minecraft с этим аккаунтом">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <c:Icon Glyph="play" Width="14" Height="14" Foreground="#FFFFFF"/>
+                <TextBlock Text="Играть" VerticalAlignment="Center" Foreground="#FFFFFF" FontWeight="SemiBold"/>
+              </StackPanel>
+            </Button>
+            <Border x:Name="ActiveBadge" Classes="pill" Padding="12,6"
+                    Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ActiveBadgeText" Text="АКТИВЕН" FontSize="10.5" FontWeight="Bold" LetterSpacing="0.4"
+                           Foreground="{DynamicResource AccentBrush}"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
         </Grid>
       </Border>
 
@@ -156,29 +233,62 @@
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Border Classes="card" Padding="14">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-                  <Border Width="44" Height="44" CornerRadius="12" Background="{Binding AvatarBrush}">
-                    <TextBlock Text="{Binding Initial}" FontFamily="{StaticResource DisplayFont}" FontSize="22"
-                               FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="9">
-                      <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="260"/>
+              <Border Classes="card accountcard" Classes.active="{Binding IsActive}" Padding="14">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                  <!-- Круглый аватар с индикатором статуса -->
+                  <Grid Width="52" Height="52">
+                    <Border Classes="avatarring" Width="52" Height="52" Background="{Binding AvatarBrush}">
+                      <TextBlock Text="{Binding Initial}" FontFamily="{StaticResource DisplayFont}" FontSize="24"
+                                 FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border Width="15" Height="15" CornerRadius="99" Background="{Binding AvatarBrush}"
+                            BorderBrush="{StaticResource CardBrush}" BorderThickness="3"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                      <Ellipse Width="6" Height="6" Fill="{Binding StatusBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                  </Grid>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding Name}" FontSize="15.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"
+                                 TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="260" VerticalAlignment="Center"/>
                       <Border Classes="pill" Padding="8,2" Background="{DynamicResource AccentSoftBrush}" BorderBrush="Transparent"
-                              IsVisible="{Binding IsActive}">
+                              IsVisible="{Binding IsActive}" VerticalAlignment="Center">
                         <TextBlock Text="АКТИВЕН" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                       </Border>
+                      <Border Classes="pill" Padding="8,2" Background="{Binding StatusPillBackground}"
+                              BorderBrush="{Binding StatusPillBorder}" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                          <Ellipse Width="6" Height="6" Fill="{Binding StatusBrush}" VerticalAlignment="Center"/>
+                          <TextBlock Text="{Binding StatusText}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusForeground}"/>
+                        </StackPanel>
+                      </Border>
                     </StackPanel>
-                    <TextBlock Text="{Binding KindBadge}" Classes="caption" Margin="0,2,0,0"/>
-                    <TextBlock Text="{Binding UuidWithDashes}" Classes="caption" FontSize="10.5" Margin="0,1,0,0"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding KindBadge}" Classes="caption" FontSize="11.5" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                      <TextBlock Text="·" Classes="caption" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding UuidShortText}" Classes="caption" FontSize="11" VerticalAlignment="Center"
+                                 TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                      <TextBlock Text="·" Classes="caption" VerticalAlignment="Center" IsVisible="{Binding HasLastUsed}"/>
+                      <TextBlock Text="{Binding LastUsedText}" Classes="caption" FontSize="11" VerticalAlignment="Center"
+                                 IsVisible="{Binding HasLastUsed}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                    </StackPanel>
                   </StackPanel>
                   <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Button Classes="primary" Content="Выбрать" Click="Activate_Click" Padding="14,8"
-                            IsVisible="{Binding CanActivate}"/>
-                    <Button Classes="ghost" Content="Переименовать" Click="Rename_Click" Padding="10,8"
-                            IsVisible="{Binding IsOffline}"/>
-                    <Button Classes="danger" Content="Удалить" Click="Delete_Click" Padding="10,8"/>
+                    <Button Classes="primary" Height="36" Padding="14,0" CornerRadius="10" Click="Activate_Click"
+                            IsVisible="{Binding CanActivate}" ToolTip.Tip="Сделать этот аккаунт активным">
+                      <StackPanel Orientation="Horizontal" Spacing="7">
+                        <c:Icon Glyph="log_in" Width="14" Height="14" Foreground="#FFFFFF"/>
+                        <TextBlock Text="Выбрать" VerticalAlignment="Center" Foreground="#FFFFFF" FontWeight="SemiBold"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="acc-icon" Click="Rename_Click" IsVisible="{Binding IsOffline}" ToolTip.Tip="Переименовать офлайн-профиль">
+                      <c:Icon Glyph="edit" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button Classes="acc-icon danger" Click="Delete_Click" ToolTip.Tip="Удалить аккаунт">
+                      <c:Icon Glyph="trash" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
                   </StackPanel>
                 </Grid>
               </Border>

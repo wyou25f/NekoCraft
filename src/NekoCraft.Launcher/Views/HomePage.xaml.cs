@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -10,8 +12,14 @@ using NekoCraft.Launcher.Services;
 
 namespace NekoCraft.Launcher.Views;
 
-public sealed class NewsCard
+/// <summary>Карточка новости на главной: обложка догружается асинхронно и плавно заменяет заглушку.</summary>
+public sealed class NewsCard : INotifyPropertyChanged
 {
+    private Bitmap? _image;
+    private bool _isLoading;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
     public string Title { get; init; } = string.Empty;
     public string Summary { get; init; } = string.Empty;
     public string TagText { get; init; } = string.Empty;
@@ -19,8 +27,34 @@ public sealed class NewsCard
     public string Source { get; init; } = string.Empty;
     public string Url { get; init; } = string.Empty;
     public string FallbackGlyph { get; init; } = "N";
-    public Bitmap? Image { get; init; }
+
+    public Bitmap? Image
+    {
+        get => _image;
+        set
+        {
+            if (ReferenceEquals(_image, value)) return;
+            _image = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasImage));
+        }
+    }
+
+    public bool IsLoading
+    {
+        get => _isLoading;
+        set
+        {
+            if (_isLoading == value) return;
+            _isLoading = value;
+            OnPropertyChanged();
+        }
+    }
+
     public bool HasImage => Image is not null;
+
+    private void OnPropertyChanged([CallerMemberName] string? name = null)
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 
 public partial class HomePage : UserControl, IPage
@@ -30,6 +64,7 @@ public partial class HomePage : UserControl, IPage
     private DateTime _newsLoadedUtc = DateTime.MinValue;
     private bool _loadingNews;
     private bool _subscribed;
+    private int _newsRequestId;
 
     public HomePage() : this(App.Services) { }
 
@@ -38,6 +73,7 @@ public partial class HomePage : UserControl, IPage
         _services = services;
         InitializeComponent();
         NewsList.ItemsSource = _news;
+        NewsSkeleton.ItemsSource = new[] { 0, 1, 2 };
         var statTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         statTimer.Tick += (_, _) => { if (VisualRoot is not null) RefreshStats(); };
         AttachedToVisualTree += (_, _) => statTimer.Start();
@@ -84,7 +120,10 @@ public partial class HomePage : UserControl, IPage
             HeroVersionChip.Text = "—";
             HeroLoaderChip.Text = "—";
             HeroModsChip.Text = "—";
-            HeroInitial.Text = "?";
+            HeroCover.Initials = "?";
+            HeroCover.CoverPreset = 0;
+            HeroCover.CoverPath = null;
+            HeroCover.GameRoot = null;
             HeroPlayButton.IsEnabled = false;
             StatVersion.Text = "—";
             StatLoader.Text = "—";
@@ -98,13 +137,18 @@ public partial class HomePage : UserControl, IPage
         HeroVersionChip.Text = "Minecraft " + inst.MinecraftVersion;
         HeroLoaderChip.Text = inst.LoaderText;
         HeroModsChip.Text = inst.ModsCount == 0 ? "Без модов" : $"{inst.ModsCount} модов";
-        HeroInitial.Text = inst.Initials;
+        HeroCover.Initials = inst.Initials;
+        HeroCover.CoverPreset = inst.EffectiveCoverPreset;
+        HeroCover.CoverPath = inst.CoverPath;
+        HeroCover.GameRoot = inst.GameRoot;
         HeroPlayButton.IsEnabled = true;
         StatVersion.Text = inst.MinecraftVersion;
         StatLoader.Text = inst.LoaderText;
         StatMods.Text = $"Модов: {inst.ModsCount}";
         StatPacks.Text = $"Паков: {inst.ResourcePacksCount}";
-        HeroStatusText.Text = "Готова";
+        HeroStatusText.Text = inst.IsCheckingInstall
+            ? "Проверяем…"
+            : inst.IsInstalled ? "Готова" : "Не установлена";
     }
 
     private void RefreshStats()
@@ -125,53 +169,88 @@ public partial class HomePage : UserControl, IPage
             : $"{account.KindText} · {account.Name}";
         HeroAccountInitial.Text = account?.Initial ?? (string.IsNullOrWhiteSpace(settings.Nickname) ? "?" : settings.Nickname[..1].ToUpperInvariant());
         HeroAccountName.Text = account is null ? (string.IsNullOrWhiteSpace(settings.Nickname) ? "Офлайн-профиль" : settings.Nickname) : account.Name;
-        HeroAccountKind.Text = account is null ? "локальный профиль" : $"{account.KindText} · онлайн";
+        HeroAccountKind.Text = account is null ? "локальный профиль" : $"{account.KindBadge} · профиль готов";
     }
 
     private async Task LoadNewsAsync(bool force)
     {
         if (_loadingNews) return;
         _loadingNews = true;
+        var requestId = ++_newsRequestId;
+        var showSkeleton = _news.Count == 0;
+        if (showSkeleton)
+        {
+            NewsSkeleton.IsVisible = true;
+            NewsList.IsVisible = false;
+        }
         NewsStatus.IsVisible = true;
         NewsStatus.Text = "Загружаем новости…";
         try
         {
             var items = await _services.News.GetNewsAsync(force);
+            if (requestId != _newsRequestId) return;
             _newsLoadedUtc = DateTime.UtcNow;
-            var cards = new List<NewsCard>();
-            foreach (var item in items.Take(6))
+
+            var cards = items.Take(6).Select(item => new NewsCard
             {
-                Bitmap? image = null;
-                if (item.HasImage && !string.IsNullOrWhiteSpace(item.ImageUrl))
-                {
-                    try { image = await _services.Images.GetAsync(item.ImageUrl!, 360); }
-                    catch { image = null; }
-                }
-                cards.Add(new NewsCard
-                {
-                    Title = item.Title,
-                    Summary = item.Summary,
-                    TagText = item.TagText,
-                    DateText = item.DateText,
-                    Source = item.Source,
-                    Url = item.ReadMoreUrl ?? string.Empty,
-                    FallbackGlyph = string.IsNullOrWhiteSpace(item.Category) ? "N" : item.Category.Trim()[..1].ToUpperInvariant(),
-                    Image = image
-                });
-            }
+                Title = item.Title,
+                Summary = item.Summary,
+                TagText = item.TagText,
+                DateText = item.DateText,
+                Source = item.Source,
+                Url = item.ReadMoreUrl ?? string.Empty,
+                FallbackGlyph = string.IsNullOrWhiteSpace(item.Category) ? "N" : item.Category.Trim()[..1].ToUpperInvariant(),
+                IsLoading = item.HasImage && !string.IsNullOrWhiteSpace(item.ImageUrl)
+            }).ToList();
+
             _news.Clear();
             foreach (var card in cards) _news.Add(card);
+
+            NewsSkeleton.IsVisible = false;
+            NewsList.IsVisible = _news.Count > 0;
             NewsStatus.IsVisible = _news.Count == 0;
             NewsStatus.Text = _news.Count == 0 ? "Пока нет свежих новостей. Загляните позже." : string.Empty;
+
+            // Обложки грузим параллельно: карточки уже на экране, каждая картинка появляется по готовности.
+            var sources = items.Take(6).ToList();
+            await Task.WhenAll(cards.Select(async (card, index) =>
+            {
+                var item = sources[index];
+                if (!card.IsLoading || string.IsNullOrWhiteSpace(item.ImageUrl))
+                {
+                    card.IsLoading = false;
+                    return;
+                }
+                try
+                {
+                    var bitmap = await _services.Images.GetAsync(item.ImageUrl, 420);
+                    if (requestId != _newsRequestId) return;
+                    await Dispatcher.UIThread.InvokeAsync(() =>
+                    {
+                        card.Image = bitmap;
+                        card.IsLoading = false;
+                    });
+                }
+                catch
+                {
+                    await Dispatcher.UIThread.InvokeAsync(() =>
+                    {
+                        card.Image = null;
+                        card.IsLoading = false;
+                    });
+                }
+            }));
         }
         catch (Exception ex)
         {
+            NewsSkeleton.IsVisible = false;
+            NewsList.IsVisible = _news.Count > 0;
             NewsStatus.IsVisible = true;
             NewsStatus.Text = "Не удалось загрузить новости: " + ex.Message;
         }
         finally
         {
-            _loadingNews = false;
+            if (requestId == _newsRequestId) _loadingNews = false;
         }
     }
 
