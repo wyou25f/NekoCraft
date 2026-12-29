@@ -279,6 +279,76 @@ public sealed class LaunchService
             var profileId = profileJson["id"]?.GetValue<string>() ?? MinecraftMetaService.FabricProfileId(instance.MinecraftVersion, loader!);
             layers.Add(new ProfileLayer(profileJson, profileId, _paths.MetaRoot));
         }
+        else if (instance.Loader == LoaderKind.Quilt)
+        {
+            var loader = instance.LoaderVersion;
+            var hasCachedProfile = !string.IsNullOrWhiteSpace(loader) && File.Exists(Path.Combine(
+                _paths.VersionsRoot, MinecraftMetaService.QuiltProfileId(instance.MinecraftVersion, loader),
+                MinecraftMetaService.QuiltProfileId(instance.MinecraftVersion, loader) + ".json"));
+
+            if (string.IsNullOrWhiteSpace(loader) || !hasCachedProfile)
+            {
+                ctx.SetPhase("Проверяем поддержку Quilt…");
+                QuiltSupport support;
+                try
+                {
+                    support = await _meta.GetQuiltSupportAsync(instance.MinecraftVersion, ctx.Token);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException and not LaunchException)
+                {
+                    throw new LaunchException(
+                        $"Не удалось проверить Quilt для Minecraft {instance.MinecraftVersion}: {Fmt.WithoutCodes(ex.Message)}", ex);
+                }
+
+                if (!support.IsSupported)
+                    throw new LaunchException(
+                        $"Quilt не поддерживает Minecraft {instance.MinecraftVersion}. " +
+                        "Выберите Fabric, Forge, NeoForge, LiteLoader или Vanilla.");
+                loader = support.LoaderVersion!;
+                if (!string.Equals(instance.LoaderVersion, loader, StringComparison.OrdinalIgnoreCase))
+                {
+                    instance.LoaderVersion = loader;
+                    await _instances.SaveAsync();
+                }
+            }
+
+            JsonObject quiltProfile;
+            try
+            {
+                quiltProfile = await _meta.GetQuiltProfileAsync(instance.MinecraftVersion, loader!, ctx.Token);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException and not LaunchException)
+            {
+                throw new LaunchException(
+                    $"Quilt не смог подготовить профиль для Minecraft {instance.MinecraftVersion}: {Fmt.WithoutCodes(ex.Message)}", ex);
+            }
+            var quiltId = quiltProfile["id"]?.GetValue<string>()
+                          ?? MinecraftMetaService.QuiltProfileId(instance.MinecraftVersion, loader!);
+            layers.Add(new ProfileLayer(quiltProfile, quiltId, _paths.MetaRoot));
+        }
+        else if (instance.Loader == LoaderKind.LiteLoader)
+        {
+            ctx.SetPhase("Готовим LiteLoader…");
+            if (string.IsNullOrWhiteSpace(instance.LoaderVersion)
+                && MinecraftMetaService.TryGetLiteLoaderBuild(instance.MinecraftVersion, out var liteBuild))
+            {
+                instance.LoaderVersion = liteBuild.Version;
+                await _instances.SaveAsync();
+            }
+
+            JsonObject liteProfile;
+            try
+            {
+                liteProfile = await _meta.GetLiteLoaderProfileAsync(instance.MinecraftVersion, ctx.Token);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException and not LaunchException)
+            {
+                throw new LaunchException(
+                    $"LiteLoader не смог подготовить профиль для Minecraft {instance.MinecraftVersion}: {Fmt.WithoutCodes(ex.Message)}", ex);
+            }
+            var liteId = liteProfile["id"]?.GetValue<string>() ?? "liteloader";
+            layers.Add(new ProfileLayer(liteProfile, liteId, _paths.MetaRoot));
+        }
         else if (instance.Loader == LoaderKind.OptiFine)
         {
             var optifineProfile = await _meta.FindInstalledOptiFineAsync(instance, ctx.Token);

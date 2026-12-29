@@ -81,11 +81,22 @@ public static class SelfTestRunner
             if (!optifineOld.IsAvailable)
                 throw new InvalidOperationException("OptiFine должен быть доступен для 1.12.2: " + optifineOld.StatusText);
 
+            var liteLoaderOld = old.Get(LoaderKind.LiteLoader);
+            if (!liteLoaderOld.IsAvailable)
+                throw new InvalidOperationException("LiteLoader должен быть доступен для 1.12.2: " + liteLoaderOld.StatusText);
+            if (!old.Options.Any(o => o.Kind == LoaderKind.Quilt))
+                throw new InvalidOperationException("Quilt отсутствует в списке загрузчиков.");
+
             var modern = await services.Meta.GetLoaderAvailabilityAsync("1.21.4");
             if (!modern.Get(LoaderKind.Fabric).IsAvailable)
                 throw new InvalidOperationException("Fabric должен быть доступен для 1.21.4: " + modern.Get(LoaderKind.Fabric).StatusText);
+            var liteLoaderModern = modern.Get(LoaderKind.LiteLoader);
+            if (liteLoaderModern.IsAvailable)
+                throw new InvalidOperationException("LiteLoader ошибочно доступен для 1.21.4.");
+            if (!modern.Options.Any(o => o.Kind == LoaderKind.Quilt))
+                throw new InvalidOperationException("Quilt отсутствует в списке загрузчиков 1.21.4.");
 
-            return $"1.12.2 → Forge {forgeOld.Version}, {optifineOld.VersionLabel}; Fabric скрыт ({fabricOld.Reason})";
+            return $"1.12.2 → Forge {forgeOld.Version}, {optifineOld.VersionLabel}, LiteLoader {liteLoaderOld.Version}; Fabric скрыт ({fabricOld.Reason}); Quilt: {modern.Get(LoaderKind.Quilt).StatusText}";
         });
 
         await Check("loader-neoforge", async () =>

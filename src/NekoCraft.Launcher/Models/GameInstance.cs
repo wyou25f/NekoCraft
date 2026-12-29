@@ -10,7 +10,9 @@ public enum LoaderKind
     Fabric,
     OptiFine,
     NeoForge,
-    ForgeOptiFine
+    ForgeOptiFine,
+    Quilt,
+    LiteLoader
 }
 
 public static class LoaderInfo
@@ -22,6 +24,8 @@ public static class LoaderInfo
         LoaderKind.Fabric => "Fabric",
         LoaderKind.OptiFine => "OptiFine",
         LoaderKind.ForgeOptiFine => "Forge + OptiFine",
+        LoaderKind.Quilt => "Quilt",
+        LoaderKind.LiteLoader => "LiteLoader",
         _ => "Vanilla"
     };
 
@@ -30,13 +34,15 @@ public static class LoaderInfo
         LoaderKind.Forge => "forge",
         LoaderKind.NeoForge => "neoforge",
         LoaderKind.Fabric => "fabric",
+        LoaderKind.Quilt => "quilt",
+        LoaderKind.LiteLoader => "liteloader",
         LoaderKind.ForgeOptiFine => "forge",
         _ => "minecraft"
     };
 
-    /// <summary>OptiFine — графика, а не загрузчик модов. Моды работают только с Forge/NeoForge/Fabric.</summary>
+    /// <summary>OptiFine и LiteLoader — не загрузчики модов в общем каталоге. Моды работают с Forge/NeoForge/Fabric/Quilt.</summary>
     public static bool SupportsMods(this LoaderKind kind)
-        => kind is LoaderKind.Forge or LoaderKind.NeoForge or LoaderKind.Fabric or LoaderKind.ForgeOptiFine;
+        => kind is LoaderKind.Forge or LoaderKind.NeoForge or LoaderKind.Fabric or LoaderKind.Quilt or LoaderKind.ForgeOptiFine;
 
     public static bool IsForgeFamily(this LoaderKind kind)
         => kind is LoaderKind.Forge or LoaderKind.NeoForge or LoaderKind.ForgeOptiFine;
@@ -76,6 +82,8 @@ public sealed class GameInstance : ObservableModel
     private string? _loaderVersion;
     private string? _optiFineVersion;
     private int _iconStyle;
+    private int _coverPreset;
+    private string? _coverPath;
     private string? _note;
     private DateTime? _lastPlayedUtc;
     private int? _memoryMb;
@@ -132,6 +140,23 @@ public sealed class GameInstance : ObservableModel
 
     /// <summary>Число 0..4, используемое градиентными кистями в UI.</summary>
     [JsonIgnore] public int IconStyleIndex => Math.Clamp(IconStyle, 0, 4);
+
+    /// <summary>Встроенный пресет обложки (0 — фирменный акцентный, 1..5 — цветные градиенты).</summary>
+    public int CoverPreset
+    {
+        get => _coverPreset;
+        set { if (Set(ref _coverPreset, value)) Raise(nameof(EffectiveCoverPreset)); }
+    }
+
+    /// <summary>Имя файла своей обложки внутри папки сборки (например, cover.png).</summary>
+    public string? CoverPath
+    {
+        get => _coverPath;
+        set { if (Set(ref _coverPath, value)) Raise(nameof(HasCoverImage)); }
+    }
+
+    [JsonIgnore] public bool HasCoverImage => !string.IsNullOrWhiteSpace(CoverPath);
+    [JsonIgnore] public int EffectiveCoverPreset => HasCoverImage ? 0 : Math.Clamp(CoverPreset, 0, 5);
 
     public string? Note
     {

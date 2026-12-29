@@ -48,6 +48,7 @@ public sealed class CurseForgeService
     {
         LoaderKind.Forge => LoaderForge,
         LoaderKind.Fabric => LoaderFabric,
+        LoaderKind.Quilt => LoaderQuilt,
         LoaderKind.NeoForge => LoaderNeoForge,
         _ => null
     };
@@ -294,6 +295,8 @@ public sealed class CurseForgeService
                 LoaderKind.Forge => "Forge",
                 LoaderKind.NeoForge => "NeoForge",
                 LoaderKind.Fabric => "Fabric",
+                LoaderKind.Quilt => "Quilt",
+                LoaderKind.LiteLoader => "LiteLoader",
                 _ => null
             };
             if (loaderName is not null && gameVersions.Count > 0 &&

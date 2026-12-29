@@ -2,102 +2,663 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:NekoCraft.Launcher.Controls"
         x:Class="NekoCraft.Launcher.Dialogs.CreateInstanceDialog"
-        Title="Новая сборка" Width="648">
+        Title="Новая сборка" Width="968">
+  <c:ModalDialog.Resources>
+    <!-- Логотипы загрузчиков: чистые векторные геометрии 24×24 -->
+    <StreamGeometry x:Key="VanillaLogo">M12 2 L21.5 7.2 V16.8 L12 22 L2.5 16.8 V7.2 Z M12 4.4 L4.7 8.4 L12 12.4 L19.3 8.4 Z M4.7 10.3 V15.8 L11 19.3 V13.2 Z M19.3 10.3 L13 13.2 V19.3 L19.3 15.8 Z</StreamGeometry>
+    <StreamGeometry x:Key="FabricLogo">M12 1.8 L22.2 12 L12 22.2 L1.8 12 Z M12 6 L6 12 L12 18 L18 12 Z M12 9.4 L14.6 12 L12 14.6 L9.4 12 Z</StreamGeometry>
+    <StreamGeometry x:Key="ForgeLogo">M12 1.5 L21.2 6.4 V13.4 C21.2 17.6 17.2 20.8 12 22.6 C6.8 20.8 2.8 17.6 2.8 13.4 V6.4 Z M12 5.4 L6.4 8.4 V13.2 C6.4 15.8 8.8 17.7 12 19.2 C15.2 17.7 17.6 15.8 17.6 13.2 V8.4 Z M12 9.2 C10.5 11 9.4 12.3 9.4 14 C9.4 15.6 10.6 16.7 12 17.2 C13.4 16.7 14.6 15.6 14.6 14 C14.6 12.3 13.5 11 12 9.2 Z</StreamGeometry>
+    <StreamGeometry x:Key="NeoForgeLogo">M3 3 H9.5 L12 6.6 L14.5 3 H21 L15 12 L21 21 H14.5 L12 17.4 L9.5 21 H3 L9 12 Z</StreamGeometry>
+    <StreamGeometry x:Key="QuiltLogo">M2.5 2.5 H10.5 V10.5 H2.5 Z M13.5 2.5 H21.5 V10.5 H13.5 Z M2.5 13.5 H10.5 V21.5 H2.5 Z M13.5 13.5 H21.5 V21.5 H13.5 Z M12 7.2 L16.8 12 L12 16.8 L7.2 12 Z</StreamGeometry>
+    <StreamGeometry x:Key="LiteLoaderLogo">M20.8 3.2 C13 3.4 6.2 8 3.6 15.6 L2.6 20.8 L7.8 19.8 C15.4 17.2 20 10.8 20.8 3.2 Z M16.6 7 L8.6 15 L7.2 13.6 L15.2 5.6 Z</StreamGeometry>
+
+    <!-- Пресеты обложек -->
+    <LinearGradientBrush x:Key="CoverPresetOcean" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#3B8AD9" Offset="0"/>
+      <GradientStop Color="#12304F" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CoverPresetSunset" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#E0863A" Offset="0"/>
+      <GradientStop Color="#5B2333" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CoverPresetAmethyst" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#9B7BFF" Offset="0"/>
+      <GradientStop Color="#2D1B5E" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CoverPresetTeal" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#1FC7B4" Offset="0"/>
+      <GradientStop Color="#0F3D3A" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CoverPresetGraphite" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#7B8798" Offset="0"/>
+      <GradientStop Color="#1A202C" Offset="1"/>
+    </LinearGradientBrush>
+
+    <DataTemplate x:Key="LoaderVersionTemplate">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <StackPanel VerticalAlignment="Center" Spacing="1">
+          <TextBlock Text="{Binding Version}" FontSize="13" FontWeight="SemiBold"
+                     Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding Note}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"
+                     TextTrimming="CharacterEllipsis" MaxLines="1"/>
+        </StackPanel>
+        <Border Grid.Column="1" Classes="pill accent" VerticalAlignment="Center" IsVisible="{Binding IsRecommended}">
+          <TextBlock Text="Рекомендуемая" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+        </Border>
+        <Border Grid.Column="1" Classes="pill amber" VerticalAlignment="Center" IsVisible="{Binding ShowLatestBadge}">
+          <TextBlock Text="Последняя" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource AmberBrush}"/>
+        </Border>
+      </Grid>
+    </DataTemplate>
+  </c:ModalDialog.Resources>
+
   <c:ModalDialog.Styles>
-    <Style Selector="Button.chip">
+    <Style Selector="Border.reveal">
+      <Setter Property="Opacity" Value="0"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+        </Transitions>
+      </Setter>
+    </Style>
+
+    <!-- Пресеты обложки -->
+    <Style Selector="Button.coverpreset">
+      <Setter Property="Width" Value="38"/>
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="Padding" Value="3"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+    <Style Selector="Button.coverpreset:pointerover">
+      <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
+      <Setter Property="BorderBrush" Value="#4A5260"/>
+    </Style>
+    <Style Selector="Button.coverpreset.selected">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Button.coverpreset.selected:pointerover">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
+    </Style>
+    <Style Selector="Button.mini">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+    </Style>
+    <Style Selector="Button.mini:pointerover">
+      <Setter Property="Background" Value="{StaticResource DangerSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="#5B2A2E"/>
+      <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+    </Style>
+
+    <!-- Селектор версии Minecraft -->
+    <Style Selector="Button.selector">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="14,10"/>
+      <Setter Property="MinHeight" Value="56"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
+    </Style>
+    <Style Selector="Button.selector:pointerover">
+      <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
+      <Setter Property="BorderBrush" Value="#3D4553"/>
+    </Style>
+    <Style Selector="Button.selector:pressed">
+      <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+
+    <!-- Выпадающий список версий -->
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="10,7"/>
+      <Setter Property="Margin" Value="0,1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+    </Style>
+
+    <!-- Карточки загрузчиков -->
+    <Style Selector="Button.loadercard">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="10"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="MinHeight" Value="84"/>
+      <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.loadercard:pointerover">
+      <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
+      <Setter Property="BorderBrush" Value="#3D4553"/>
+    </Style>
+    <Style Selector="Button.loadercard:pressed">
+      <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
+    </Style>
+    <Style Selector="Button.loadercard.selected">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Button.loadercard.selected:pointerover">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
+    </Style>
+    <Style Selector="Button.loadercard:disabled">
+      <Setter Property="Opacity" Value="0.5"/>
+    </Style>
+
+    <Style Selector="Button.channelchip">
+      <Setter Property="CornerRadius" Value="99"/>
+      <Setter Property="Padding" Value="10,6"/>
       <Setter Property="Background" Value="{StaticResource InputBrush}"/>
       <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}"/>
       <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-      <Setter Property="CornerRadius" Value="9"/>
-      <Setter Property="Padding" Value="13,8"/>
-      <Setter Property="FontSize" Value="12"/>
-      <Setter Property="Margin" Value="0,0,8,8"/>
     </Style>
-    <Style Selector="Button.chip:pointerover">
+    <Style Selector="Button.channelchip:pointerover">
       <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
-      <Setter Property="BorderBrush" Value="#3A414C"/>
+      <Setter Property="BorderBrush" Value="#3D4553"/>
       <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
     </Style>
-    <Style Selector="Button.chip.active">
+    <Style Selector="Button.channelchip.active">
       <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Button.channelchip.active:pointerover">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}"/>
     </Style>
   </c:ModalDialog.Styles>
 
   <Grid Margin="24">
-    <Border Classes="dialogcard" Width="600">
-      <Grid RowDefinitions="Auto,*,Auto">
+    <Border Classes="dialogcard" Width="920">
+      <Grid RowDefinitions="Auto,*,Auto,Auto">
         <!-- Шапка -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="24,20,24,12"
-              Background="Transparent" PointerPressed="Header_PointerPressed">
-          <Border Width="40" Height="40" CornerRadius="11" Background="{DynamicResource AccentSoftBrush}">
-            <c:Icon Glyph="layers" Width="20" Height="20" Foreground="{DynamicResource AccentBrush}"
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Margin="24,20,20,14">
+          <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource AccentSoftBrush}"
+                  BorderBrush="{DynamicResource AccentDeepBrush}" BorderThickness="1" VerticalAlignment="Center">
+            <c:Icon Glyph="layers" Width="22" Height="22" Foreground="{DynamicResource AccentBrush}"
                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock Text="Новая сборка" Classes="h2" FontSize="20"/>
-            <TextBlock Text="Выберите версию и загрузчик — основа скачается при первом запуске." Classes="caption" Margin="0,1,0,0"/>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+            <TextBlock Text="Новая сборка" Classes="h2" FontSize="19"/>
+            <TextBlock Text="Выберите версию, загрузчик и обложку — всё на одном экране"
+                       Classes="caption" FontSize="12" TextTrimming="CharacterEllipsis"/>
           </StackPanel>
-          <Button Grid.Column="2" Classes="iconbtn" Click="Cancel_Click" ToolTip.Tip="Закрыть (Esc)" VerticalAlignment="Top">
-            <c:Icon Glyph="x" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+          <Button Grid.Column="2" Classes="iconbtn" Click="Cancel_Click" ToolTip.Tip="Закрыть">
+            <c:Icon Glyph="close" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Button>
         </Grid>
 
         <!-- Тело -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="590">
-          <StackPanel Margin="24,4,24,16" Spacing="12">
-            <StackPanel>
-              <TextBlock Text="Название сборки" Classes="label"/>
-              <TextBox x:Name="NameBox" Watermark="Например, Выживание с друзьями" MaxLength="48" MinHeight="40"/>
+        <ScrollViewer Grid.Row="1" MaxHeight="576" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <Grid ColumnDefinitions="292,*" ColumnSpacing="24" Margin="24,2,24,10">
+
+            <!-- Левая колонка: обложка, название, память -->
+            <StackPanel Grid.Column="0" Spacing="16">
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Glyph="image" Width="12" Height="12" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Classes="overline" Text="ОБЛОЖКА СБОРКИ"/>
+                </StackPanel>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                  <Border Width="110" Height="110" CornerRadius="22" Background="{StaticResource InputBrush}"
+                          BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" Padding="3">
+                    <c:InstanceCover x:Name="CoverPreview" Width="102" Height="102" CornerRadius="19" Initials="НС"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                    <TextBlock Text="Пресеты" Classes="caption" FontSize="11"/>
+                    <WrapPanel Width="132" ItemHeight="38" ItemWidth="38">
+                      <Button x:Name="PresetButton0" Classes="coverpreset selected" Tag="0" Margin="0,0,6,6" Click="CoverPreset_Click"
+                              ToolTip.Tip="Фирменный акцент">
+                        <Border Width="28" Height="28" CornerRadius="7" Background="{DynamicResource AccentGradientBrush}"/>
+                      </Button>
+                      <Button x:Name="PresetButton1" Classes="coverpreset" Tag="1" Margin="0,0,6,6" Click="CoverPreset_Click"
+                              ToolTip.Tip="Океан">
+                        <Border Width="28" Height="28" CornerRadius="7" Background="{StaticResource CoverPresetOcean}"/>
+                      </Button>
+                      <Button x:Name="PresetButton2" Classes="coverpreset" Tag="2" Margin="0,0,6,6" Click="CoverPreset_Click"
+                              ToolTip.Tip="Закат">
+                        <Border Width="28" Height="28" CornerRadius="7" Background="{StaticResource CoverPresetSunset}"/>
+                      </Button>
+                      <Button x:Name="PresetButton3" Classes="coverpreset" Tag="3" Margin="0,0,6,6" Click="CoverPreset_Click"
+                              ToolTip.Tip="Аметист">
+                        <Border Width="28" Height="28" CornerRadius="7" Background="{StaticResource CoverPresetAmethyst}"/>
+                      </Button>
+                      <Button x:Name="PresetButton4" Classes="coverpreset" Tag="4" Margin="0,0,6,6" Click="CoverPreset_Click"
+                              ToolTip.Tip="Бирюза">
+                        <Border Width="28" Height="28" CornerRadius="7" Background="{StaticResource CoverPresetTeal}"/>
+                      </Button>
+                      <Button x:Name="PresetButton5" Classes="coverpreset" Tag="5" Margin="0,0,6,6" Click="CoverPreset_Click"
+                              ToolTip.Tip="Графит">
+                        <Border Width="28" Height="28" CornerRadius="7" Background="{StaticResource CoverPresetGraphite}"/>
+                      </Button>
+                    </WrapPanel>
+                  </StackPanel>
+                </Grid>
+                <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,8"
+                        Click="PickCover_Click">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:Icon Glyph="image_plus" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}"/>
+                    <TextBlock Text="Загрузить свою картинку" FontSize="12" Foreground="{Binding $parent[Button].Foreground}"/>
+                  </StackPanel>
+                </Button>
+                <Grid x:Name="UploadedRow" ColumnDefinitions="*,Auto" ColumnSpacing="6" IsVisible="False" Margin="4,-10,0,0">
+                  <TextBlock x:Name="UploadedNameText" Classes="caption" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                  <Button Grid.Column="1" Classes="mini" Click="RemoveCover_Click" ToolTip.Tip="Убрать картинку">
+                    <c:Icon Glyph="trash" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Button>
+                </Grid>
+              </StackPanel>
+
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Glyph="tag" Width="12" Height="12" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Classes="overline" Text="НАЗВАНИЕ"/>
+                </StackPanel>
+                <Grid>
+                  <TextBox x:Name="NameBox" Padding="38,8,12,8" MaxLength="48"
+                           Watermark="Например, «Мир с друзьями»" TextChanged="NameBox_TextChanged"/>
+                  <c:Icon Glyph="edit" Width="15" Height="15" Foreground="{StaticResource TextMutedBrush}"
+                          HorizontalAlignment="Left" VerticalAlignment="Center" Margin="13,0,0,0" IsHitTestVisible="False"/>
+                </Grid>
+                <TextBlock Text="Минимум 2 символа. Название можно изменить позже в настройках."
+                           Classes="caption" TextWrapping="Wrap"/>
+              </StackPanel>
+
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Glyph="ram" Width="12" Height="12" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Classes="overline" Text="ПАМЯТЬ"/>
+                </StackPanel>
+                <ComboBox x:Name="MemoryCombo" HorizontalAlignment="Stretch" SelectionChanged="MemoryCombo_SelectionChanged"/>
+                <TextBlock Text="Сколько ОЗУ выделять игре при запуске."
+                           Classes="caption" TextWrapping="Wrap"/>
+              </StackPanel>
             </StackPanel>
 
-            <StackPanel>
-              <TextBlock Text="Версия Minecraft" Classes="label"/>
-              <ComboBox x:Name="VersionCombo" HorizontalAlignment="Stretch" MinHeight="40" SelectionChanged="Version_Changed">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                      <TextBlock Text="{Binding Id}" FontWeight="SemiBold"/>
-                      <TextBlock Text="{Binding Type}" Classes="caption" VerticalAlignment="Center"/>
+            <!-- Правая колонка: версия, загрузчик -->
+            <StackPanel Grid.Column="1" Spacing="16">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Glyph="world" Width="12" Height="12" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Classes="overline" Text="ВЕРСИЯ MINECRAFT"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" x:Name="VersionCountText" Classes="caption" VerticalAlignment="Center" Text="Загружаем…"/>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button x:Name="ReleaseChip" Classes="channelchip active" Tag="release" Click="ChannelChip_Click"
+                          ToolTip.Tip="Стабильные релизы Minecraft">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <c:Icon Glyph="rocket" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+                      <TextBlock Text="Релизы" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                 Foreground="{Binding $parent[Button].Foreground}"/>
+                      <TextBlock x:Name="ReleaseCountText" Text="0" FontSize="10.5" FontWeight="SemiBold"
+                                 Foreground="{Binding $parent[Button].Foreground}" Opacity="0.75" VerticalAlignment="Center"/>
                     </StackPanel>
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-              <TextBlock x:Name="VersionStatus" Classes="caption" Margin="0,5,0,0" Text="Загружаем список версий…"/>
-            </StackPanel>
+                  </Button>
+                  <Button x:Name="SnapshotChip" Classes="channelchip" Tag="snapshot" Click="ChannelChip_Click"
+                          ToolTip.Tip="Еженедельные снапшоты — новые функции раньше всех">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <c:Icon Glyph="camera" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+                      <TextBlock Text="Снапшоты" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                 Foreground="{Binding $parent[Button].Foreground}"/>
+                      <TextBlock x:Name="SnapshotCountText" Text="0" FontSize="10.5" FontWeight="SemiBold"
+                                 Foreground="{Binding $parent[Button].Foreground}" Opacity="0.75" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="BetaChip" Classes="channelchip" Tag="old_beta" Click="ChannelChip_Click"
+                          ToolTip.Tip="Старые Beta-версии Minecraft">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <c:Icon Glyph="bug" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+                      <TextBlock Text="Beta" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                 Foreground="{Binding $parent[Button].Foreground}"/>
+                      <TextBlock x:Name="BetaCountText" Text="0" FontSize="10.5" FontWeight="SemiBold"
+                                 Foreground="{Binding $parent[Button].Foreground}" Opacity="0.75" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="AlphaChip" Classes="channelchip" Tag="old_alpha" Click="ChannelChip_Click"
+                          ToolTip.Tip="Старые Alpha-версии Minecraft">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <c:Icon Glyph="clock" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+                      <TextBlock Text="Alpha" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                 Foreground="{Binding $parent[Button].Foreground}"/>
+                      <TextBlock x:Name="AlphaCountText" Text="0" FontSize="10.5" FontWeight="SemiBold"
+                                 Foreground="{Binding $parent[Button].Foreground}" Opacity="0.75" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
 
-            <StackPanel>
-              <TextBlock Text="Загрузчик" Classes="label"/>
-              <WrapPanel x:Name="LoaderPanel"/>
-              <StackPanel x:Name="LoaderVersionRow" Margin="0,2,0,0">
-                <TextBlock x:Name="LoaderVersionLabel" Text="Версия загрузчика" Classes="label"/>
-                <TextBox x:Name="LoaderVersionBox" MinHeight="38" Watermark="Версия загрузчика"/>
+                <Button x:Name="VersionButton" Classes="selector" Click="VersionButton_Click" ToolTip.Tip="Открыть список версий">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border x:Name="VersionBadge" Width="36" Height="36" CornerRadius="10"
+                            Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
+                      <c:Icon x:Name="VersionBadgeIcon" Glyph="rocket" Width="18" Height="18"
+                              Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                      <TextBlock x:Name="VersionSelectedText" Text="Выберите версию" FontSize="14" FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                      <TextBlock x:Name="VersionSelectedCaption" Text="Список версий загружается…" FontSize="11"
+                                 Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                    </StackPanel>
+                    <c:Icon Grid.Column="2" Glyph="chevron_down" Width="16" Height="16"
+                            Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                  </Grid>
+                </Button>
+
+                <Popup x:Name="VersionPopup" Placement="BottomEdgeAlignedLeft"
+                       IsLightDismissEnabled="True" VerticalOffset="6" Closed="VersionPopup_Closed">
+                  <Border x:Name="VersionDropdown" Width="548" Classes="card" Padding="8" CornerRadius="14"
+                          Background="{StaticResource CardBrush}" BorderBrush="#3A414C" BorderThickness="1"
+                          BoxShadow="0 16 40 0 #99000000">
+                    <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                      <Grid>
+                        <TextBox x:Name="VersionSearchBox" Padding="34,7,10,7" MinHeight="36" FontSize="12.5"
+                                 Watermark="Поиск по версии, например 1.20.1" TextChanged="VersionSearchBox_TextChanged"/>
+                        <c:Icon Glyph="search" Width="14" Height="14" Foreground="{StaticResource TextMutedBrush}"
+                                HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False"/>
+                      </Grid>
+                      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="4,0">
+                        <TextBlock Text="Кликните версию, чтобы выбрать" Classes="caption" FontSize="10.5"/>
+                        <TextBlock Grid.Column="1" x:Name="VersionPopupCountText" Classes="caption" FontSize="10.5"/>
+                      </Grid>
+                      <Grid Grid.Row="2">
+                        <ListBox x:Name="VersionList" MaxHeight="300" Background="Transparent" BorderThickness="0"
+                                 Padding="0" SelectionMode="Single" SelectionChanged="VersionList_SelectionChanged"
+                                 PointerReleased="VersionList_PointerReleased"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                          <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <VirtualizingStackPanel/>
+                            </ItemsPanelTemplate>
+                          </ListBox.ItemsPanel>
+                          <ListBox.ItemTemplate>
+                            <DataTemplate>
+                              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <StackPanel VerticalAlignment="Center" Spacing="1">
+                                  <TextBlock Text="{Binding Id}" FontSize="13" FontWeight="SemiBold"
+                                             Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                  <TextBlock Text="{Binding DateText}" FontSize="10.5"
+                                             Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" CornerRadius="99" Padding="8,3" VerticalAlignment="Center"
+                                        Background="{Binding SoftBrush}">
+                                  <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <c:Icon Glyph="{Binding Icon}" Width="11" Height="11" Foreground="{Binding Brush}"/>
+                                    <TextBlock Text="{Binding Channel}" FontSize="10.5" FontWeight="SemiBold"
+                                               Foreground="{Binding Brush}"/>
+                                  </StackPanel>
+                                </Border>
+                              </Grid>
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel x:Name="VersionEmptyPanel" IsVisible="False" Margin="8,18,8,22" Spacing="6"
+                                    HorizontalAlignment="Center">
+                          <c:Icon Glyph="search" Width="22" Height="22" Foreground="{StaticResource TextMutedBrush}"
+                                  HorizontalAlignment="Center"/>
+                          <TextBlock Text="Ничего не нашлось" FontSize="12.5" FontWeight="SemiBold"
+                                     Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                          <TextBlock Text="Измените запрос или включите другой канал версий."
+                                     Classes="caption" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                      </Grid>
+                    </Grid>
+                  </Border>
+                </Popup>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock x:Name="VersionStatusText" Classes="caption" TextWrapping="Wrap"
+                             Text="Загружаем официальный список версий Minecraft…"/>
+                  <Button Grid.Column="1" x:Name="RetryVersionsButton" Classes="ghost" Padding="8,4" IsVisible="False"
+                          Click="RetryVersions_Click" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <c:Icon Glyph="refresh" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}"/>
+                      <TextBlock Text="Повторить" FontSize="11.5" Foreground="{Binding $parent[Button].Foreground}"/>
+                    </StackPanel>
+                  </Button>
+                </Grid>
               </StackPanel>
-              <StackPanel x:Name="OptiFineRow" Margin="0,10,0,0" IsVisible="False">
-                <TextBlock Text="Версия OptiFine" Classes="label"/>
-                <ComboBox x:Name="OptiFineCombo" HorizontalAlignment="Stretch" MinHeight="38"/>
+
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Glyph="mods" Width="12" Height="12" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Classes="overline" Text="ЗАГРУЗЧИК"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" x:Name="LoaderHeaderHint" Classes="caption" VerticalAlignment="Center"
+                             Text="сначала выберите версию"/>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                  <!-- Vanilla -->
+                  <Button x:Name="VanillaCard" Grid.Row="0" Grid.Column="0" Classes="loadercard selected"
+                          Tag="Vanilla" Click="LoaderCard_Click">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                      <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top">
+                        <Path Data="{StaticResource VanillaLogo}" Fill="{DynamicResource AccentBrush}" Width="20" Height="20"
+                              Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="Vanilla" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Text="Чистый Minecraft" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="VanillaCardStatus" Text="без загрузчика" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+
+                  <!-- Fabric -->
+                  <Button x:Name="FabricCard" Grid.Row="0" Grid.Column="1" Classes="loadercard"
+                          Tag="Fabric" Click="LoaderCard_Click">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                      <Border Width="36" Height="36" CornerRadius="10" Background="#2B2620" VerticalAlignment="Top">
+                        <Path Data="{StaticResource FabricLogo}" Fill="#E8C98F" Width="20" Height="20"
+                              Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="Fabric" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Text="Лёгкий загрузчик модов" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="FabricCardStatus" Text="проверяем…" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+
+                  <!-- Forge -->
+                  <Button x:Name="ForgeCard" Grid.Row="0" Grid.Column="2" Classes="loadercard"
+                          Tag="Forge" Click="LoaderCard_Click">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                      <Border Width="36" Height="36" CornerRadius="10" Background="#2E2218" VerticalAlignment="Top">
+                        <Path Data="{StaticResource ForgeLogo}" Fill="#F08A3C" Width="20" Height="20"
+                              Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="Forge" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Text="Классика моддинга" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="ForgeCardStatus" Text="проверяем…" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+
+                  <!-- NeoForge -->
+                  <Button x:Name="NeoForgeCard" Grid.Row="1" Grid.Column="0" Classes="loadercard"
+                          Tag="NeoForge" Click="LoaderCard_Click">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                      <Border Width="36" Height="36" CornerRadius="10" Background="#2E1D1D" VerticalAlignment="Top">
+                        <Path Data="{StaticResource NeoForgeLogo}" Fill="#FF7A6B" Width="20" Height="20"
+                              Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="NeoForge" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Text="Новое поколение Forge" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="NeoForgeCardStatus" Text="проверяем…" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+
+                  <!-- Quilt -->
+                  <Button x:Name="QuiltCard" Grid.Row="1" Grid.Column="1" Classes="loadercard"
+                          Tag="Quilt" Click="LoaderCard_Click">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                      <Border Width="36" Height="36" CornerRadius="10" Background="#271F33" VerticalAlignment="Top">
+                        <Path Data="{StaticResource QuiltLogo}" Fill="#B99CFF" Width="20" Height="20"
+                              Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="Quilt" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Text="Современный лёгкий загрузчик" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="QuiltCardStatus" Text="проверяем…" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+
+                  <!-- LiteLoader -->
+                  <Button x:Name="LiteLoaderCard" Grid.Row="1" Grid.Column="2" Classes="loadercard"
+                          Tag="LiteLoader" Click="LoaderCard_Click">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                      <Border Width="36" Height="36" CornerRadius="10" Background="#172B33" VerticalAlignment="Top">
+                        <Path Data="{StaticResource LiteLoaderLogo}" Fill="#5FD0EA" Width="20" Height="20"
+                              Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="LiteLoader" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Text="Лёгкие клиентские моды" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="LiteLoaderCardStatus" Text="проверяем…" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                </Grid>
+
+                <!-- Панель Vanilla -->
+                <Border x:Name="VanillaPanel" Classes="panel" Padding="14,12">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top">
+                      <c:Icon Glyph="sparkles" Width="16" Height="16" Foreground="{DynamicResource AccentBrush}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Text="Чистая ванильная сборка" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                      <TextBlock Text="Никаких загрузчиков и лишних настроек — Minecraft запустится как есть."
+                                 Classes="caption" TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <!-- Панель выбранного загрузчика -->
+                <Border x:Name="LoaderDetailPanel" Classes="panel reveal" Padding="14,12" IsVisible="False">
+                  <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock x:Name="LoaderDetailTitle" Text="Версия загрузчика" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
+                        <Border x:Name="LoaderStatePill" Classes="pill accent" VerticalAlignment="Center">
+                          <TextBlock x:Name="LoaderStateText" Text="загружаем…" FontSize="10" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
+                      </StackPanel>
+                      <Button Grid.Column="1" x:Name="ReloadLoaderButton" Classes="iconbtn" Width="30" Height="30"
+                              Padding="0" CornerRadius="8" Click="ReloadLoader_Click" ToolTip.Tip="Обновить список версий">
+                        <c:Icon Glyph="refresh" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Button>
+                    </Grid>
+
+                    <ComboBox x:Name="LoaderVersionCombo" HorizontalAlignment="Stretch" MinHeight="42"
+                              ItemTemplate="{StaticResource LoaderVersionTemplate}"
+                              SelectionChanged="LoaderVersionCombo_SelectionChanged"/>
+
+                    <TextBlock x:Name="LoaderDetailCaption" Classes="caption" TextWrapping="Wrap"/>
+
+                    <Border x:Name="OptiFineAddonPanel" IsVisible="False" Background="#22FFFFFF" CornerRadius="10" Padding="12,10">
+                      <StackPanel Spacing="8">
+                        <CheckBox x:Name="OptiFineCheck" Content="Добавить OptiFine поверх Forge"
+                                  Click="OptiFineCheck_Click"/>
+                        <TextBlock x:Name="OptiFineHintText" Classes="caption" TextWrapping="Wrap" Margin="28,0,0,0"
+                                   Text="OptiFine добавит шейдеры, динамическое освещение и оптимизацию."/>
+                        <StackPanel x:Name="OptiFineRow" Spacing="6" IsVisible="False" Margin="28,0,0,0">
+                          <TextBlock Text="Версия OptiFine" Classes="label" Margin="0"/>
+                          <ComboBox x:Name="OptiFineCombo" HorizontalAlignment="Stretch" MinHeight="40"
+                                    ItemTemplate="{StaticResource LoaderVersionTemplate}"
+                                    SelectionChanged="OptiFineCombo_SelectionChanged"/>
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </Border>
               </StackPanel>
-              <StackPanel x:Name="LoaderStatusPanel" Margin="0,8,0,0" Spacing="4"/>
             </StackPanel>
-
-            <StackPanel>
-              <TextBlock Text="Память для сборки" Classes="label"/>
-              <ComboBox x:Name="MemoryCombo" HorizontalAlignment="Stretch" MinHeight="38"/>
-            </StackPanel>
-
-            <Border x:Name="ErrorBox" Classes="errorbox" IsVisible="False">
-              <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
-            </Border>
-          </StackPanel>
+          </Grid>
         </ScrollViewer>
 
-        <!-- Подвал -->
-        <Border Grid.Row="2" BorderBrush="{StaticResource StrokeSoftBrush}" BorderThickness="0,1,0,0" Padding="24,12,24,18">
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-            <Button Content="Отмена" Click="Cancel_Click" Padding="18,9"/>
-            <Button x:Name="CreateButton" Classes="primary" Content="Создать сборку" Click="Create_Click" Padding="20,9"/>
-          </StackPanel>
+        <!-- Ошибка -->
+        <Border Grid.Row="2" x:Name="ErrorBox" Classes="errorbox" Margin="24,0,24,12" IsVisible="False">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+            <c:Icon Glyph="warning" Width="16" Height="16" Foreground="{StaticResource DangerBrush}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+            <TextBlock Grid.Column="1" x:Name="ErrorText" FontSize="12" Foreground="#FFB0B0" TextWrapping="Wrap"/>
+          </Grid>
+        </Border>
+
+        <!-- Футер -->
+        <Border Grid.Row="3" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,1,0,0" Padding="24,16,24,18">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <TextBlock x:Name="SummaryText" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"
+                         TextTrimming="CharacterEllipsis" MaxLines="1" Text="—"/>
+              <TextBlock Text="Всё необходимое скачается автоматически при первом запуске." FontSize="10.5"
+                         Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <Button x:Name="CancelButton" Click="Cancel_Click" Height="44" Padding="20,0" CornerRadius="12"
+                      Background="Transparent" BorderBrush="{StaticResource StrokeBrush}">
+                <TextBlock Text="Отмена" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+              </Button>
+              <Button x:Name="CreateButton" Classes="primary" Click="Create_Click" Height="44" Padding="22,0" CornerRadius="12">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Glyph="rocket" Width="16" Height="16" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="CreateButtonText" Text="Создать сборку" FontSize="13" FontWeight="Bold"
+                             Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
         </Border>
       </Grid>
     </Border>

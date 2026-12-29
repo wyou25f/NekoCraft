@@ -23,6 +23,32 @@ public sealed record FabricSupport(string? LoaderVersion)
     public bool IsSupported => !string.IsNullOrWhiteSpace(LoaderVersion);
 }
 
+/// <summary>Конкретная версия загрузчика для селектора в диалоге создания сборки.</summary>
+public sealed record LoaderVersionInfo(string Version, bool IsRecommended, bool IsLatest, string? Note = null)
+{
+    public bool HasBadge => IsRecommended || IsLatest;
+    public bool ShowLatestBadge => IsLatest && !IsRecommended;
+    public string Badge => IsRecommended ? "Рекомендуемая" : IsLatest ? "Последняя" : string.Empty;
+}
+
+public sealed record QuiltSupport(string? LoaderVersion, IReadOnlyList<LoaderVersionInfo> Versions)
+{
+    public bool IsSupported => !string.IsNullOrWhiteSpace(LoaderVersion);
+}
+
+/// <summary>Одна официальная сборка LiteLoader для конкретной версии Minecraft.</summary>
+public sealed record LiteLoaderBuild(
+    string MinecraftVersion,
+    string Version,
+    bool IsSnapshot,
+    bool LegacyIvy,
+    string LaunchWrapper,
+    string AsmAll,
+    string? JoptSimple = null)
+{
+    public string DisplayNote => IsSnapshot ? "snapshot-сборка" : "стабильная сборка";
+}
+
 public sealed record NeoForgeSupport(string? Version, bool IsLegacy)
 {
     public bool IsSupported => !string.IsNullOrWhiteSpace(Version);
@@ -73,20 +99,55 @@ public sealed class MinecraftMetaService
     private const string NeoForgeMavenMetadataUrl = "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml";
     private const string NeoForgeLegacyMavenMetadataUrl = "https://maven.neoforged.net/releases/net/neoforged/forge/maven-metadata.xml";
     private const string FabricApi = "https://meta.fabricmc.net/v2";
+    private const string QuiltApi = "https://meta.quiltmc.org/v3";
     private const string OptiFineApi = "https://bmclapi2.bangbang93.com/optifine";
+    private const string LiteLoaderSnapshots = "https://repo.mumfrey.com/content/repositories/snapshots";
+    private const string LiteLoaderReleasesV2 = "https://dl.liteloader.com/repo";
+    private const string LiteLoaderIvy = "https://dl.liteloader.com/versions";
+    private const string LiteLoaderIvyArchive = "https://web.archive.org/web/2024id_/http://dl.liteloader.com/versions";
+    private const string LiteLoaderTweakClass = "com.mumfrey.liteloader.launch.LiteLoaderTweaker";
+
+    private static readonly Dictionary<string, LiteLoaderBuild> LiteLoaderCatalog = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["1.5.2"] = new("1.5.2", "1.5.2_01", false, true, "1.5", "4.1", "4.5"),
+        ["1.6.2"] = new("1.6.2", "1.6.2_04", false, true, "1.8", "4.1"),
+        ["1.6.4"] = new("1.6.4", "1.6.4_01", false, true, "1.8", "4.1"),
+        ["1.7.2"] = new("1.7.2", "1.7.2_05", false, true, "1.9", "4.1"),
+        ["1.7.10"] = new("1.7.10", "1.7.10_04", false, true, "1.11", "5.0.3"),
+        ["1.8"] = new("1.8", "1.8", false, true, "1.11", "5.0.3"),
+        ["1.8.9"] = new("1.8.9", "1.8.9-SNAPSHOT", true, false, "1.11", "5.0.3"),
+        ["1.9"] = new("1.9", "1.9-SNAPSHOT", true, false, "1.11", "5.0.3"),
+        ["1.9.4"] = new("1.9.4", "1.9.4", false, false, "1.12", "5.0.3"),
+        ["1.10"] = new("1.10", "1.10-SNAPSHOT", true, false, "1.12", "5.0.3"),
+        ["1.10.2"] = new("1.10.2", "1.10.2", false, false, "1.12", "5.0.3"),
+        ["1.11"] = new("1.11", "1.11-SNAPSHOT", true, false, "1.12", "5.0.3"),
+        ["1.11.2"] = new("1.11.2", "1.11.2-SNAPSHOT", true, false, "1.12", "5.0.3"),
+        ["1.12"] = new("1.12", "1.12-SNAPSHOT", true, false, "1.12", "5.0.3"),
+        ["1.12.1"] = new("1.12.1", "1.12.1-SNAPSHOT", true, false, "1.12", "5.0.3"),
+        ["1.12.2"] = new("1.12.2", "1.12.2-SNAPSHOT", true, false, "1.12", "5.2")
+    };
 
     private readonly AppPaths _paths;
     private VersionManifest? _manifest;
     private readonly Dictionary<string, JsonObject> _versionCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, (DateTime Fetched, Dictionary<string, ForgePromotions> Promos)> _forgeCache = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, (DateTime Fetched, FabricSupport Support)> _fabricCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (DateTime Fetched, FabricSupport Support, IReadOnlyList<LoaderVersionInfo> Versions)> _fabricCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (DateTime Fetched, QuiltSupport Support)> _quiltCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, (DateTime Fetched, OptiFineSupport Support)> _optifineCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, (DateTime Fetched, IReadOnlyList<OptiFineVersion> Versions)> _optifineVersionsCache = new(StringComparer.OrdinalIgnoreCase);
     private (DateTime Fetched, List<string> Versions)? _forgeMaven;
     private (DateTime Fetched, List<string> Versions)? _neoForgeMaven;
     private (DateTime Fetched, List<string> Versions)? _neoForgeLegacyMaven;
+    private readonly Dictionary<string, string> _liteLoaderJarUrls = new(StringComparer.OrdinalIgnoreCase);
 
     public MinecraftMetaService(AppPaths paths) => _paths = paths;
+
+    public static bool TryGetLiteLoaderBuild(string minecraftVersion, out LiteLoaderBuild build)
+        => LiteLoaderCatalog.TryGetValue(minecraftVersion, out build!);
+
+    public static IReadOnlyList<LiteLoaderBuild> LiteLoaderBuilds => LiteLoaderCatalog.Values.ToList();
+
+    public static string LiteLoaderSupportedRange => "поддерживаются версии 1.5.2–1.12.2";
 
     public async Task<VersionManifest> GetManifestAsync(bool force = false, CancellationToken ct = default)
     {
@@ -243,17 +304,32 @@ public sealed class MinecraftMetaService
 
     public async Task<FabricSupport> GetFabricSupportAsync(string minecraftVersion, CancellationToken ct = default)
     {
+        await EnsureFabricLoadedAsync(minecraftVersion, ct);
+        return _fabricCache.TryGetValue(minecraftVersion, out var cached)
+            ? cached.Support
+            : new FabricSupport(null);
+    }
+
+    public async Task<IReadOnlyList<LoaderVersionInfo>> GetFabricLoaderVersionsAsync(string minecraftVersion, CancellationToken ct = default)
+    {
+        await EnsureFabricLoadedAsync(minecraftVersion, ct);
+        return _fabricCache.TryGetValue(minecraftVersion, out var cached)
+            ? cached.Versions
+            : Array.Empty<LoaderVersionInfo>();
+    }
+
+    private async Task EnsureFabricLoadedAsync(string minecraftVersion, CancellationToken ct)
+    {
         if (_fabricCache.TryGetValue(minecraftVersion, out var cached) &&
             DateTime.UtcNow - cached.Fetched < TimeSpan.FromHours(3))
-            return cached.Support;
+            return;
 
         var url = $"{FabricApi}/versions/loader/{Uri.EscapeDataString(minecraftVersion)}";
         using var response = await Net.Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
         if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.NotFound)
         {
-            var none = new FabricSupport(null);
-            _fabricCache[minecraftVersion] = (DateTime.UtcNow, none);
-            return none;
+            _fabricCache[minecraftVersion] = (DateTime.UtcNow, new FabricSupport(null), Array.Empty<LoaderVersionInfo>());
+            return;
         }
 
         response.EnsureSuccessStatusCode();
@@ -261,30 +337,178 @@ public sealed class MinecraftMetaService
         using var doc = JsonDocument.Parse(json);
         if (doc.RootElement.ValueKind != JsonValueKind.Array)
         {
-            var none = new FabricSupport(null);
-            _fabricCache[minecraftVersion] = (DateTime.UtcNow, none);
-            return none;
+            _fabricCache[minecraftVersion] = (DateTime.UtcNow, new FabricSupport(null), Array.Empty<LoaderVersionInfo>());
+            return;
         }
 
+        var ordered = new List<(string Version, bool Stable)>();
         string? stable = null;
-        string? fallback = null;
         foreach (var entry in doc.RootElement.EnumerateArray())
         {
             if (!entry.TryGetProperty("loader", out var loader)) continue;
             var version = loader.TryGetProperty("version", out var v) ? v.GetString() : null;
             if (string.IsNullOrWhiteSpace(version)) continue;
-            fallback ??= version;
-            if (loader.TryGetProperty("stable", out var stableFlag) && stableFlag.ValueKind == JsonValueKind.True)
+            var isStable = loader.TryGetProperty("stable", out var stableFlag) && stableFlag.ValueKind == JsonValueKind.True;
+            ordered.Add((version, isStable));
+            if (stable is null && isStable) stable = version;
+            if (ordered.Count >= 100) break;
+        }
+
+        var fallback = ordered.Count > 0 ? ordered[0].Version : null;
+        var recommended = stable ?? fallback;
+        var versions = new List<LoaderVersionInfo>(ordered.Count);
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            var item = ordered[i];
+            versions.Add(new LoaderVersionInfo(
+                item.Version,
+                string.Equals(item.Version, recommended, StringComparison.OrdinalIgnoreCase),
+                i == 0,
+                item.Stable ? null : "beta"));
+        }
+
+        _fabricCache[minecraftVersion] = (DateTime.UtcNow, new FabricSupport(recommended), versions);
+    }
+
+    /// <summary>Загружает список лоадеров Quilt для версии игры (Meta API + диск-кэш на 12 часов).</summary>
+    public async Task<QuiltSupport> GetQuiltSupportAsync(string minecraftVersion, CancellationToken ct = default)
+    {
+        if (_quiltCache.TryGetValue(minecraftVersion, out var cached) &&
+            DateTime.UtcNow - cached.Fetched < TimeSpan.FromHours(3))
+            return cached.Support;
+
+        var cacheFile = Path.Combine(_paths.MetaRoot, "quilt", "loader-" + SafeFilePart(minecraftVersion) + ".json");
+        var info = new FileInfo(cacheFile);
+        string? json = null;
+        if (info.Exists && DateTime.UtcNow - info.LastWriteTimeUtc < TimeSpan.FromHours(12))
+        {
+            try { json = await File.ReadAllTextAsync(cacheFile, ct); }
+            catch { json = null; }
+        }
+
+        if (json is null)
+        {
+            var url = $"{QuiltApi}/versions/loader/{Uri.EscapeDataString(minecraftVersion)}";
+            try
             {
-                stable = version;
-                break;
+                using var timeout = Net.Timeout(TimeSpan.FromSeconds(10), ct);
+                using var response = await Net.Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+                if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.NotFound)
+                {
+                    var none = new QuiltSupport(null, Array.Empty<LoaderVersionInfo>());
+                    _quiltCache[minecraftVersion] = (DateTime.UtcNow, none);
+                    return none;
+                }
+
+                response.EnsureSuccessStatusCode();
+                json = await response.Content.ReadAsStringAsync(timeout.Token);
+                Directory.CreateDirectory(Path.GetDirectoryName(cacheFile)!);
+                await File.WriteAllTextAsync(cacheFile, json, ct);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch
+            {
+                // Сеть подвела — используем даже устаревший кэш, если он есть.
+                if (info.Exists)
+                {
+                    try { json = await File.ReadAllTextAsync(cacheFile, ct); }
+                    catch { json = null; }
+                }
+                if (json is null) throw;
             }
         }
 
-        var support = new FabricSupport(stable ?? fallback);
-        _fabricCache[minecraftVersion] = (DateTime.UtcNow, support);
+        var support = ParseQuiltSupport(json!);
+        _quiltCache[minecraftVersion] = (DateTime.UtcNow, support);
         return support;
     }
+
+    private static QuiltSupport ParseQuiltSupport(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array)
+                return new QuiltSupport(null, Array.Empty<LoaderVersionInfo>());
+
+            var all = new List<string>();
+            foreach (var entry in doc.RootElement.EnumerateArray())
+            {
+                if (!entry.TryGetProperty("loader", out var loader)) continue;
+                var version = loader.TryGetProperty("version", out var v) ? v.GetString() : null;
+                if (string.IsNullOrWhiteSpace(version)) continue;
+                all.Add(version);
+                if (all.Count >= 100) break;
+            }
+
+            if (all.Count == 0) return new QuiltSupport(null, Array.Empty<LoaderVersionInfo>());
+            var stable = all.FirstOrDefault(v => !IsQuiltPrerelease(v));
+            var recommended = stable ?? all[0];
+            var versions = new List<LoaderVersionInfo>(all.Count);
+            for (var i = 0; i < all.Count; i++)
+            {
+                var version = all[i];
+                versions.Add(new LoaderVersionInfo(
+                    version,
+                    string.Equals(version, recommended, StringComparison.OrdinalIgnoreCase),
+                    i == 0,
+                    IsQuiltPrerelease(version) ? "beta" : null));
+            }
+            return new QuiltSupport(recommended, versions);
+        }
+        catch (JsonException)
+        {
+            return new QuiltSupport(null, Array.Empty<LoaderVersionInfo>());
+        }
+    }
+
+    private static bool IsQuiltPrerelease(string version)
+        => version.Contains("-beta", StringComparison.OrdinalIgnoreCase)
+           || version.Contains("-alpha", StringComparison.OrdinalIgnoreCase)
+           || version.Contains("-rc", StringComparison.OrdinalIgnoreCase)
+           || version.Contains("-pre", StringComparison.OrdinalIgnoreCase);
+
+    public async Task<IReadOnlyList<LoaderVersionInfo>> GetQuiltLoaderVersionsAsync(string minecraftVersion, CancellationToken ct = default)
+        => (await GetQuiltSupportAsync(minecraftVersion, ct)).Versions;
+
+    public async Task<JsonObject> GetQuiltProfileAsync(string minecraftVersion, string loaderVersion, CancellationToken ct = default)
+    {
+        var id = QuiltProfileId(minecraftVersion, loaderVersion);
+        var dir = Path.Combine(_paths.VersionsRoot, id);
+        var file = Path.Combine(dir, id + ".json");
+        if (_versionCache.TryGetValue(id, out var cached)) return cached;
+        if (File.Exists(file))
+        {
+            try
+            {
+                var node = JsonNode.Parse(await File.ReadAllTextAsync(file, ct)) as JsonObject;
+                if (node is not null)
+                {
+                    _versionCache[id] = node;
+                    return node;
+                }
+            }
+            catch { /* перекачаем профиль */ }
+        }
+
+        var url = $"{QuiltApi}/versions/loader/{Uri.EscapeDataString(minecraftVersion)}/{Uri.EscapeDataString(loaderVersion)}/profile/json";
+        var json = await Net.GetStringAsync(url, TimeSpan.FromSeconds(30), ct);
+        var profile = JsonNode.Parse(json) as JsonObject
+                      ?? throw new InvalidDataException("Quilt вернул пустой профиль.");
+        profile["id"] = id;
+        Directory.CreateDirectory(dir);
+        await File.WriteAllTextAsync(file, profile.ToJsonString(JsonFile.Options), ct);
+        _versionCache[id] = profile;
+        return profile;
+    }
+
+    public static string QuiltProfileId(string mc, string loader) => $"quilt-loader-{loader}-{mc}";
+
+    private static string SafeFilePart(string value)
+        => string.Concat(value.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
 
     public async Task<string> GetFabricLoaderVersionAsync(string minecraftVersion, CancellationToken ct = default)
     {
@@ -318,6 +542,42 @@ public sealed class MinecraftMetaService
         foreach (var candidate in matches)
             if (best is null || CompareDottedVersions(candidate, best) > 0) best = candidate;
         return new ForgeSupport(best, null, best);
+    }
+
+    /// <summary>Полный список версий Forge для выбранной версии Minecraft (новые сверху).</summary>
+    public async Task<IReadOnlyList<LoaderVersionInfo>> GetForgeLoaderVersionsAsync(string minecraftVersion, CancellationToken ct = default)
+    {
+        var promos = await GetForgePromotionsAsync(ct: ct);
+        var promo = promos.GetValueOrDefault(minecraftVersion);
+        var all = await GetForgeMavenVersionsAsync(ct);
+        var prefix = minecraftVersion + "-";
+        var matches = all
+            .Where(v => v.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            .Select(v => v[prefix.Length..])
+            .Where(v => v.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (promo?.Recommended is { Length: > 0 } rec && !matches.Contains(rec, StringComparer.OrdinalIgnoreCase))
+            matches.Add(rec);
+        if (promo?.Latest is { Length: > 0 } lat && !matches.Contains(lat, StringComparer.OrdinalIgnoreCase))
+            matches.Add(lat);
+        if (matches.Count == 0) return Array.Empty<LoaderVersionInfo>();
+
+        matches.Sort((a, b) => CompareDottedVersions(b, a));
+        var recommended = promo?.Recommended ?? promo?.Latest ?? matches[0];
+        var latest = promo?.Latest ?? matches[0];
+        if (!matches.Contains(latest, StringComparer.OrdinalIgnoreCase)) latest = matches[0];
+        if (!matches.Contains(recommended, StringComparer.OrdinalIgnoreCase)) recommended = latest;
+
+        var result = new List<LoaderVersionInfo>(Math.Min(matches.Count, 80));
+        foreach (var version in matches.Take(80))
+        {
+            var isRec = string.Equals(version, recommended, StringComparison.OrdinalIgnoreCase);
+            var isLat = string.Equals(version, latest, StringComparison.OrdinalIgnoreCase);
+            result.Add(new LoaderVersionInfo(version, isRec, isLat));
+        }
+        return result;
     }
 
     private async Task<List<string>> GetForgeMavenVersionsAsync(CancellationToken ct)
@@ -407,6 +667,47 @@ public sealed class MinecraftMetaService
         foreach (var candidate in stable)
             if (best is null || CompareDottedVersions(candidate, best) > 0) best = candidate;
         return new NeoForgeSupport(best, false);
+    }
+
+    /// <summary>Список версий NeoForge для выбранной версии Minecraft (стабильные и beta, новые сверху).</summary>
+    public async Task<IReadOnlyList<LoaderVersionInfo>> GetNeoForgeLoaderVersionsAsync(string minecraftVersion, CancellationToken ct = default)
+    {
+        var legacy = string.Equals(minecraftVersion, "1.20.1", StringComparison.OrdinalIgnoreCase);
+        string prefix;
+        if (legacy)
+        {
+            prefix = "1.20.1-";
+        }
+        else
+        {
+            var series = NeoForgeSeries(minecraftVersion);
+            if (series is null) return Array.Empty<LoaderVersionInfo>();
+            prefix = series + ".";
+        }
+
+        var raw = await GetNeoForgeMavenVersionsAsync(legacy, ct);
+        var matches = raw
+            .Where(v => v.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            .Select(v => legacy ? v[prefix.Length..] : v)
+            .Where(v => v.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (matches.Count == 0) return Array.Empty<LoaderVersionInfo>();
+
+        matches.Sort((a, b) => CompareDottedVersions(b, a));
+        var recommended = matches.FirstOrDefault(v => !IsUnstable(v));
+        var latest = matches[0];
+
+        var result = new List<LoaderVersionInfo>(Math.Min(matches.Count, 80));
+        foreach (var version in matches.Take(80))
+        {
+            result.Add(new LoaderVersionInfo(
+                version,
+                string.Equals(version, recommended, StringComparison.OrdinalIgnoreCase),
+                string.Equals(version, latest, StringComparison.OrdinalIgnoreCase),
+                IsUnstable(version) ? "beta" : null));
+        }
+        return result;
     }
 
     private static bool IsUnstable(string version)
@@ -615,6 +916,26 @@ public sealed class MinecraftMetaService
         return result;
     }
 
+    /// <summary>Версии OptiFine для селектора: стабильные и preview, новые сверху.</summary>
+    public async Task<IReadOnlyList<LoaderVersionInfo>> GetOptiFineLoaderVersionsAsync(string minecraftVersion, CancellationToken ct = default)
+    {
+        var all = (await GetOptiFineVersionsAsync(minecraftVersion, ct)).ToList();
+        if (all.Count == 0) return Array.Empty<LoaderVersionInfo>();
+        all.Sort((a, b) => CompareOptiFine(b, a));
+        var recommended = all.FirstOrDefault(v => !v.IsPreview) ?? all[0];
+        var latest = all[0];
+        var result = new List<LoaderVersionInfo>(Math.Min(all.Count, 80));
+        foreach (var item in all.Take(80))
+        {
+            result.Add(new LoaderVersionInfo(
+                item.Spec,
+                ReferenceEquals(item, recommended) || item.Spec == recommended.Spec,
+                ReferenceEquals(item, latest) || item.Spec == latest.Spec,
+                item.IsPreview ? $"{item.DisplayName} · preview" : item.DisplayName));
+        }
+        return result;
+    }
+
     private static List<OptiFineVersion> ParseOptiFineVersions(string json, string minecraftVersion)
     {
         var result = new List<OptiFineVersion>();
@@ -677,6 +998,196 @@ public sealed class MinecraftMetaService
         return (left.Length - i).CompareTo(right.Length - j);
     }
 
+    public IReadOnlyList<LoaderVersionInfo> GetLiteLoaderLoaderVersions(string minecraftVersion)
+    {
+        if (!LiteLoaderCatalog.TryGetValue(minecraftVersion, out var build))
+            return Array.Empty<LoaderVersionInfo>();
+        return new[] { new LoaderVersionInfo(build.Version, true, true, build.DisplayNote) };
+    }
+
+    public Task<IReadOnlyList<LoaderVersionInfo>> GetLoaderVersionsAsync(
+        LoaderKind kind, string minecraftVersion, CancellationToken ct = default)
+    {
+        return kind switch
+        {
+            LoaderKind.Forge or LoaderKind.ForgeOptiFine => GetForgeLoaderVersionsAsync(minecraftVersion, ct),
+            LoaderKind.NeoForge => GetNeoForgeLoaderVersionsAsync(minecraftVersion, ct),
+            LoaderKind.Fabric => GetFabricLoaderVersionsAsync(minecraftVersion, ct),
+            LoaderKind.Quilt => GetQuiltLoaderVersionsAsync(minecraftVersion, ct),
+            LoaderKind.OptiFine => GetOptiFineLoaderVersionsAsync(minecraftVersion, ct),
+            LoaderKind.LiteLoader => Task.FromResult(GetLiteLoaderLoaderVersions(minecraftVersion)),
+            _ => Task.FromResult<IReadOnlyList<LoaderVersionInfo>>(Array.Empty<LoaderVersionInfo>())
+        };
+    }
+
+    /// <summary>Находит рабочий URL jar-файла LiteLoader: официальный репозиторий, при недоступности — архив.</summary>
+    public async Task<string> ResolveLiteLoaderJarUrlAsync(string minecraftVersion, CancellationToken ct = default)
+    {
+        if (!LiteLoaderCatalog.TryGetValue(minecraftVersion, out var build))
+            throw new InvalidOperationException(
+                $"LiteLoader не выпускался для Minecraft {minecraftVersion} ({LiteLoaderSupportedRange}).");
+        if (_liteLoaderJarUrls.TryGetValue(minecraftVersion, out var cached)) return cached;
+
+        string url;
+        if (build.IsSnapshot)
+        {
+            var artifact = $"{minecraftVersion}-SNAPSHOT";
+            var metadataUrl = $"{LiteLoaderSnapshots}/com/mumfrey/liteloader/{artifact}/maven-metadata.xml";
+            var cacheFile = Path.Combine(_paths.MetaRoot, "liteloader", artifact + ".xml");
+            var info = new FileInfo(cacheFile);
+            string? xml = null;
+            if (info.Exists && DateTime.UtcNow - info.LastWriteTimeUtc < TimeSpan.FromHours(24))
+                xml = await File.ReadAllTextAsync(cacheFile, ct);
+            if (xml is null)
+            {
+                xml = await Net.GetStringAsync(metadataUrl, TimeSpan.FromSeconds(25), ct);
+                Directory.CreateDirectory(Path.GetDirectoryName(cacheFile)!);
+                await File.WriteAllTextAsync(cacheFile, xml, ct);
+            }
+
+            var doc = XDocument.Parse(xml);
+            var snapshot = doc.Descendants("snapshot").FirstOrDefault();
+            var timestamp = snapshot?.Element("timestamp")?.Value.Trim();
+            var buildNumber = snapshot?.Element("buildNumber")?.Value.Trim();
+            if (string.IsNullOrWhiteSpace(timestamp) || string.IsNullOrWhiteSpace(buildNumber))
+                throw new InvalidDataException($"LiteLoader не вернул номер сборки для {minecraftVersion}.");
+            url = $"{LiteLoaderSnapshots}/com/mumfrey/liteloader/{artifact}/liteloader-{minecraftVersion}-{timestamp}-{buildNumber}.jar";
+        }
+        else if (build.LegacyIvy)
+        {
+            var primary = $"{LiteLoaderIvy}/com/mumfrey/liteloader/{minecraftVersion}/liteloader-{minecraftVersion}.jar";
+            var archive = $"{LiteLoaderIvyArchive}/com/mumfrey/liteloader/{minecraftVersion}/liteloader-{minecraftVersion}.jar";
+            url = await PickReachableAsync(primary, archive, ct);
+        }
+        else
+        {
+            var v = build.Version;
+            var primary = $"{LiteLoaderReleasesV2}/com/mumfrey/liteloader/{v}/liteloader-{v}.jar";
+            var archive = $"https://web.archive.org/web/2024id_/http://dl.liteloader.com/repo/com/mumfrey/liteloader/{v}/liteloader-{v}.jar";
+            url = await PickReachableAsync(primary, archive, ct);
+        }
+
+        _liteLoaderJarUrls[minecraftVersion] = url;
+        return url;
+    }
+
+    private static async Task<string> PickReachableAsync(string primary, string fallback, CancellationToken ct)
+    {
+        try
+        {
+            using var timeout = Net.Timeout(TimeSpan.FromSeconds(8), ct);
+            using var request = new HttpRequestMessage(HttpMethod.Head, primary);
+            using var response = await Net.Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            if (response.IsSuccessStatusCode) return primary;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            // Основной хост недоступен — используем архивную копию.
+        }
+        return fallback;
+    }
+
+    /// <summary>Собирает и кэширует launchwrapper-профиль LiteLoader с tweakClass и библиотеками.</summary>
+    public async Task<JsonObject> GetLiteLoaderProfileAsync(string minecraftVersion, CancellationToken ct = default)
+    {
+        if (!LiteLoaderCatalog.TryGetValue(minecraftVersion, out var build))
+            throw new InvalidOperationException(
+                $"LiteLoader не выпускался для Minecraft {minecraftVersion} ({LiteLoaderSupportedRange}).");
+
+        var id = LiteLoaderProfileId(minecraftVersion, build.Version);
+        var dir = Path.Combine(_paths.VersionsRoot, id);
+        var file = Path.Combine(dir, id + ".json");
+        if (_versionCache.TryGetValue(id, out var cached)) return cached;
+        if (File.Exists(file))
+        {
+            try
+            {
+                var node = JsonNode.Parse(await File.ReadAllTextAsync(file, ct)) as JsonObject;
+                if (node is not null)
+                {
+                    _versionCache[id] = node;
+                    return node;
+                }
+            }
+            catch { /* пересоберём профиль */ }
+        }
+
+        var jarUrl = await ResolveLiteLoaderJarUrlAsync(minecraftVersion, ct);
+        const string marker = "com/mumfrey/liteloader/";
+        var markerIndex = jarUrl.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+        var relativeJarPath = markerIndex >= 0
+            ? jarUrl[(markerIndex + marker.Length)..]
+            : $"com/mumfrey/liteloader/{build.Version}/liteloader-{build.Version}.jar";
+
+        var libraries = new JsonArray
+        {
+            new JsonObject
+            {
+                ["name"] = $"com.mumfrey:liteloader:{build.Version}",
+                ["downloads"] = new JsonObject
+                {
+                    ["artifact"] = new JsonObject
+                    {
+                        ["path"] = relativeJarPath,
+                        ["url"] = jarUrl
+                    }
+                }
+            },
+            new JsonObject
+            {
+                ["name"] = $"net.minecraft:launchwrapper:{build.LaunchWrapper}",
+                ["url"] = "https://libraries.minecraft.net/"
+            },
+            new JsonObject
+            {
+                ["name"] = $"org.ow2.asm:asm-all:{build.AsmAll}",
+                ["url"] = "https://repo1.maven.org/maven2/"
+            }
+        };
+        if (!string.IsNullOrWhiteSpace(build.JoptSimple))
+        {
+            libraries.Add(new JsonObject
+            {
+                ["name"] = $"net.sf.jopt-simple:jopt-simple:{build.JoptSimple}",
+                ["url"] = "https://repo1.maven.org/maven2/"
+            });
+        }
+
+        var profile = new JsonObject
+        {
+            ["id"] = id,
+            ["inheritsFrom"] = minecraftVersion,
+            ["type"] = "release",
+            ["mainClass"] = "net.minecraft.launchwrapper.Launch",
+            ["arguments"] = new JsonObject
+            {
+                ["game"] = new JsonArray("--tweakClass", LiteLoaderTweakClass),
+                ["jvm"] = new JsonArray()
+            },
+            ["libraries"] = libraries
+        };
+
+        Directory.CreateDirectory(dir);
+        await File.WriteAllTextAsync(file, profile.ToJsonString(JsonFile.Options), ct);
+        _versionCache[id] = profile;
+        return profile;
+    }
+
+    public static string LiteLoaderProfileId(string mc, string version) => $"liteloader-{version}-{mc}";
+
+    private static LoaderOption CreateLiteLoaderOption(string minecraftVersion)
+    {
+        if (LiteLoaderCatalog.TryGetValue(minecraftVersion, out var build))
+            return new LoaderOption(LoaderKind.LiteLoader, "LiteLoader", true, build.Version,
+                $"LiteLoader {build.Version}", null);
+        return new LoaderOption(LoaderKind.LiteLoader, "LiteLoader", false, null, "LiteLoader",
+            $"LiteLoader не выпускался для Minecraft {minecraftVersion} · {LiteLoaderSupportedRange}");
+    }
+
     public async Task<LoaderAvailability> GetLoaderAvailabilityAsync(string minecraftVersion, CancellationToken ct = default)
     {
         var vanilla = new LoaderOption(LoaderKind.Vanilla, "Vanilla", true, null, "Без загрузчика", null);
@@ -724,7 +1235,19 @@ public sealed class MinecraftMetaService
             return new LoaderOption(LoaderKind.OptiFine, "OptiFine", true, best.Spec, label, null, best.IsPreview);
         }, ct);
 
-        var resolved = await Task.WhenAll(forgeTask, neoForgeTask, fabricTask, optifineTask);
+        var quiltTask = SafeOption(LoaderKind.Quilt, async () =>
+        {
+            var support = await GetQuiltSupportAsync(minecraftVersion, ct);
+            if (!support.IsSupported)
+                return new LoaderOption(LoaderKind.Quilt, "Quilt", false, null, "Quilt",
+                    $"Quilt не поддерживает Minecraft {minecraftVersion}");
+            return new LoaderOption(LoaderKind.Quilt, "Quilt", true, support.LoaderVersion,
+                $"Quilt {support.LoaderVersion}", null);
+        }, ct);
+
+        var liteLoaderTask = Task.FromResult(CreateLiteLoaderOption(minecraftVersion));
+
+        var resolved = await Task.WhenAll(forgeTask, neoForgeTask, fabricTask, quiltTask, liteLoaderTask, optifineTask);
         var options = new List<LoaderOption> { vanilla };
         options.AddRange(resolved);
 

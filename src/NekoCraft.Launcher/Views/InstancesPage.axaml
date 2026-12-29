@@ -52,7 +52,7 @@
               <c:Icon Glyph="layers" Width="26" Height="26" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <TextBlock Text="Сборок пока нет" Classes="h2" HorizontalAlignment="Center"/>
-            <TextBlock Text="Создайте Vanilla, Fabric, Forge или NeoForge — всё нужное скачается при первом запуске."
+            <TextBlock Text="Создайте Vanilla, Fabric, Forge, NeoForge, Quilt или LiteLoader — всё нужное скачается при первом запуске."
                        Classes="secondary" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center" FontSize="13"/>
             <Button Classes="primary" HorizontalAlignment="Center" Margin="0,6,0,0" Click="Create_Click" Padding="20,10">
               <StackPanel Orientation="Horizontal" Spacing="8">
@@ -85,9 +85,11 @@
                   <Border Width="68" Height="68" CornerRadius="18" Background="{DynamicResource AccentSoftBrush}"
                           BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" VerticalAlignment="Center">
                     <Grid>
-                      <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource DisplayFont}" FontSize="28"
-                                 FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
-                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      <c:InstanceCover Width="66" Height="66" CornerRadius="17"
+                                       CoverPreset="{Binding EffectiveCoverPreset}"
+                                       CoverPath="{Binding CoverPath}"
+                                       GameRoot="{Binding GameRoot}"
+                                       Initials="{Binding Initials}"/>
                       <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource BgBrush}"
                               BorderBrush="{DynamicResource AccentDeepBrush}" BorderThickness="1"
                               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4">

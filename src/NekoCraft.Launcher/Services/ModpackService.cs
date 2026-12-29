@@ -167,8 +167,15 @@ public sealed class ModpackService
             return (LoaderKind.Fabric, version);
         }
 
-        if (dependencies.ContainsKey("quilt-loader"))
-            throw new NotSupportedException("Модпаки на Quilt пока не поддерживаются — нужен Forge, NeoForge или Fabric.");
+        if (dependencies.TryGetValue("quilt-loader", out var quilt))
+        {
+            var version = string.IsNullOrWhiteSpace(quilt) ? null : quilt;
+            if (version is null)
+                version = (await _meta.GetQuiltSupportAsync(mcVersion, ct)).LoaderVersion;
+            if (string.IsNullOrWhiteSpace(version))
+                throw new InvalidOperationException($"Для Minecraft {mcVersion} не удалось определить версию Quilt.");
+            return (LoaderKind.Quilt, version);
+        }
 
         return (LoaderKind.Vanilla, null);
     }
